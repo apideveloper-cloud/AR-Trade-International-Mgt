@@ -133,6 +133,29 @@ export function applySeoMeta(m, meta, { forceNoindex = false } = {}) {
   return o;
 }
 
+/** Fills the {phone} / {fmt insideFee} tokens that FAQ and policy texts carry. Same rules as tk() in client/src/api.js. */
+export const fillTokens = (s, site = {}) => String(s ?? '')
+  .replace(/\{fmt (\w+)\}/g, (_, k) => (site[k] ? '৳ ' + Math.round(site[k]).toLocaleString('en-US') : 'free'))
+  .replace(/\{(\w+)\}/g, (m, k) => (site[k] != null ? String(site[k]) : m));
+/** Storefront content (settings k='content') with the tokens of the FAQs and policies filled in. */
+export function fillContent(content, site) {
+  const c = content || {}, fill = v => fillTokens(v, site);
+  return {
+    ...c,
+    faqs: (c.faqs || []).map(f => f && { ...f, q: fill(f.q), a: fill(f.a) }),
+    policies: (c.policies || []).map(p => p && { ...p, t: fill(p.t), secs: (p.secs || []).map(x => x && { ...x, h: fill(x.h), p: fill(x.p) }) })
+  };
+}
+
+/** Does the page at `path` belong in a sitemap, going by its seo_meta row? Not when it is noindex, or its canonical is another page. */
+export function sitemapAllowed(meta, path) {
+  const m = applySeoMeta({}, meta);
+  if (m.noindex) return false;
+  if (!m.canonical) return true;
+  const same = s => decodeURI(s).replace(/\/+$/, '') || '/';
+  try { const u = new URL(m.canonical); return !u.search && same(u.pathname) === same(path); } catch { return false; }
+}
+
 // ---------- product schema ----------
 const SCHEMA = 'https://schema.org/';
 /** stock_status ('auto' | in_stock | out_of_stock | preorder | backorder) -> availability URL; auto = stock > 0 as before. */

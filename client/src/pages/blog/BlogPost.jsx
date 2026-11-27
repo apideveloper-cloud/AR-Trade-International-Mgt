@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, copyText, fmtDate } from '../../api.js';
 import { NotFound } from '../info/NotFound.jsx';
+import { LoadFailed } from '../info/LoadFailed.jsx';
 import Card from './Card.jsx';
 import Sidebar from './Sidebar.jsx';
 import Progress from './Progress.jsx';
@@ -14,17 +15,19 @@ export default function BlogPost() {
   const [d, setD] = useState(null);
   const [all, setAll] = useState([]);
   const [missing, setMissing] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => { let live = true; api.get('/blog').then(r => { if (live) setAll(r.posts); }).catch(() => {}); return () => { live = false; }; }, []);
   useEffect(() => {
-    setD(null); setMissing(false); window.scrollTo(0, 0);
+    setD(null); setMissing(false); setFailed(false); window.scrollTo(0, 0);
     let live = true; // a slow answer for the previous article must not overwrite the one now open
-    api.get('/blog/' + slug).then(r => { if (!live) return; setD(r); document.title = r.post.metaTitle || r.post.title + ' | AR Trade International'; }).catch(() => { if (live) setMissing(true); });
+    api.get('/blog/' + slug).then(r => { if (!live) return; setD(r); document.title = r.post.metaTitle || r.post.title + ' | AR Trade International'; }).catch(e => { if (!live) return; if (e.status === 404) setMissing(true); else setFailed(true); });
     return () => { live = false; document.title = 'AR Trade International'; };
   }, [slug]);
   const body = useMemo(() => (d ? withToc(d.post.body) : { html: '', toc: [] }), [d]);
 
   if (missing) return <NotFound />;
+  if (failed) return <LoadFailed what="this article" />;
   if (!d) return <div className="blgx-spin"><span className="spin" /></div>;
   const { post, related } = d;
   const url = encodeURIComponent(window.location.href), tt = encodeURIComponent(post.title);

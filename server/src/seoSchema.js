@@ -141,9 +141,11 @@ export function policyMeta(policy) {
 }
 
 // ---------- robots / sitemap ----------
-export const robotsTxt = base => ['User-agent: *', 'Allow: /', 'Disallow: /admin', 'Disallow: /hub', 'Disallow: /email', 'Disallow: /field', 'Disallow: /api/', 'Disallow: /cart', 'Disallow: /checkout', 'Disallow: /account', 'Disallow: /track', 'Disallow: /success/',
-  'Disallow: /wishlist', 'Disallow: /compare', 'Disallow: /login', 'Disallow: /review/', 'Disallow: /*?sort=', 'Disallow: /*?q=', 'Disallow: /*?new=', '',
-  'Allow: /api/uploads/', '', `Sitemap: ${base}/sitemap.xml`, ''].join('\n');
+/** The public, read-only APIs the storefront needs to draw its pages. Google renders pages with JavaScript, so it must be allowed to fetch
+ *  these (otherwise it sees the "could not load the shop" screen). app.js sends X-Robots-Tag: noindex on them, so the raw JSON is not indexed. */
+export const PUBLIC_READ_APIS = ['/api/bootstrap', '/api/products/', '/api/bestsellers', '/api/blog', '/api/pages', '/api/jobs'];
+export const robotsTxt = base => ['User-agent: *', 'Allow: /', 'Disallow: /admin', 'Disallow: /hub', 'Disallow: /email', 'Disallow: /field', 'Disallow: /api/', 'Allow: /api/uploads/', ...PUBLIC_READ_APIS.map(p => 'Allow: ' + p), 'Disallow: /cart', 'Disallow: /checkout', 'Disallow: /account', 'Disallow: /track', 'Disallow: /success/',
+  'Disallow: /wishlist', 'Disallow: /compare', 'Disallow: /login', 'Disallow: /review/', 'Disallow: /*?sort=', 'Disallow: /*?q=', 'Disallow: /*?new=', '', `Sitemap: ${base}/sitemap.xml`, ''].join('\n');
 export const CHILD_SITEMAPS = ['/sitemap-products.xml', '/sitemap-categories.xml', '/sitemap-blog.xml', '/sitemap-pages.xml', '/sitemap-brands.xml'];
 const isoDay = d => (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}/.test(d) ? d.slice(0, 10) : '');
 /** One <url>; lastmod only when a real YYYY-MM-DD is given. */

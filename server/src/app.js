@@ -24,6 +24,7 @@ import { mountCareersRoutes } from './routes/careers.js';
 import { mountGrowthPublic } from './growth/siteFiles.js';
 import { mountReviewRequestRoutes } from './routes/reviewRequest.js';
 import { mountGrowthCallback } from './admin/growth.js';
+import { PUBLIC_READ_APIS } from './seoSchema.js';
 
 const app = express();
 app.set('trust proxy', 1); // behind Nginx: req.ip is the real client
@@ -41,6 +42,9 @@ app.use(express.json({ limit: '3mb' })); // everything else: small bodies (CV up
 app.use('/api', invalidateBootCacheOnWrite); // any write throws the kept /api/bootstrap catalogue away
 
 mountUploads(app);
+
+// search engines may fetch these to render the pages (see robots.txt) but must not list the JSON itself
+app.use(PUBLIC_READ_APIS.map(p => p.replace(/\/$/, '')), (req, res, next) => { res.set('X-Robots-Tag', 'noindex'); next(); });
 
 // storefront API
 mountCatalogRoutes(app);

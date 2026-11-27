@@ -9,7 +9,8 @@ import { logNotFound, startNotFoundFlush } from './notFoundLog.js';
 import { parseJson, wrap } from './util.js';
 import { legacySlug, productIdOf, productPath, productSlug } from './slug.js';
 
-import { makeSitemapCache, makeRedirectLookup, redirectTarget, NAME, PER_PAGE, SHORT, applyProductOverrides, applySeoMeta, availabilityOf, brandProducts, brandSlug, breadcrumbLd, conditionOf, customText, pagedTitle, parseFaq, pickText, validUntil, clip, collectionLd, esc, isAutoDesc, isAutoTitle, listTitle, pageUrl, pagesOf, parsePage, plain, productDescription, productTitle } from './seoHelpers.js';
+import { makeSitemapCache, makeRedirectLookup, redirectTarget, NAME, PER_PAGE, SHORT, applyProductOverrides, applySeoMeta, availabilityOf, brandProducts, brandSlug, breadcrumbLd, conditionOf, customText, pagedTitle, parseFaq, pickText, validUntil, clip, collectionLd, esc, isAutoDesc, isAutoTitle, listTitle, pageUrl, pagesOf, parsePage, plain, productDescription, productTitle, fillContent, sitemapAllowed } from './seoHelpers.js';
+import { legacyTarget } from './legacyUrls.js';
 import { faqDl, faqBlock, linkBlock, link, listFallback, notFoundFallback, pageFallback, policyBlocks, productFallback, productLine, textBlock } from './seoFallback.js';
 import { buildFeed, buildFeedTable, feedAccess } from './merchantFeed.js';
 import { readGrowth } from './growth/siteFiles.js';
@@ -83,11 +84,22 @@ const defaultBase = () => (process.env.SITE_URL || lastBase || 'https://artradei
 export function markSitemapDirty() { cache.markDirty(); }
 
 const policiesOf = async () => (parseJson((await pool.query('SELECT v FROM settings WHERE k = "content"'))[0][0]?.v) || {}).policies || [];
+/** (type, id, path) -> false for a page the owner set to noindex, or pointed at another canonical, in admin > SEO: a sitemap must not list it. */
+async function listedBy(...types) {
+  const rows = new Map();
+  try { for (const r of (await pool.query('SELECT * FROM seo_meta WHERE entity_type IN (?)', [types]))[0]) rows.set(r.entity_type + '|' + r.entity_id, r); }
+  catch (e) { if (e?.code !== 'ER_NO_SUCH_TABLE') throw e; }
+  return (type, id, path) => sitemapAllowed(rows.get(type + '|' + id), path);
+}
+/** The About page also takes noindex from its lead page, Company profile (see resolveMeta). */
+const aboutHidden = async () => !!(await pool.query("SELECT noindex FROM site_pages WHERE slug = 'company-profile' AND status = 'Published'"))[0][0]?.noindex;
+
 /** The entries of each child sitemap; lastmod is given only where a real date exists. */
 const KIDS = {
   '/sitemap-products.xml': async base => {
-    const [allProds] = await pool.query('SELECT id, name, slug, img, DATE_FORMAT(updated_at, "%Y-%m-%d") lm FROM products WHERE active = 1 ORDER BY id DESC');
-    const prods = published(allProds); // a product whose picture is missing is not published, so it is not offered to search engines either
+    const [allProds] = await pool.query('SELECT id, name, slug, img, noindex, DATE_FORMAT(updated_at, "%Y-%m-%d") lm FROM products WHERE active = 1 ORDER BY id DESC');
+    const listed = await listedBy('product');
+    const prods = published(allProds).filter(p => Number(p.noindex) !== 1 && listed('product', p.id, productPath(p))); // no picture = not published; noindex = not offered to search engines
     const alts = new Map(); // alt text of each product's first gallery picture
     try { for (const r of (await pool.query('SELECT product_id, alt FROM product_images ORDER BY product_id, position'))[0]) if (!alts.has(r.product_id)) alts.set(r.product_id, r.alt); } catch { /* no alt column yet */ }
     return prods.map(p => urlEntry(base + productPath(p), '0.7', p.img ? imageEntry(abs(base, p.img), alts.get(p.id)) : '', p.lm));
@@ -97,15 +109,25 @@ const KIDS = {
     for (const p of (await catalog()).prods) { const s = brandSlug(p.brand); if (s) count.set(s, (count.get(s) || 0) + 1); }
     let rows = [];
     try { [rows] = await pool.query('SELECT slug FROM brands WHERE hidden = 0'); } catch { rows = []; }
-    return rows.filter(b => b.slug && (count.get(b.slug) || 0) >= MIN_BRAND_PRODUCTS).map(b => urlEntry(base + '/brand/' + b.slug, '0.6')); // a brand with only one or two products is a thin page: not offered to search engines
+    const listed = await listedBy('brand');
+    return rows.filter(b => b.slug && (count.get(b.slug) || 0) >= MIN_BRAND_PRODUCTS && listed('brand', b.slug, '/brand/' + b.slug)).map(b => urlEntry(base + '/brand/' + b.slug, '0.6')); // a brand with only one or two products is a thin page: not offered to search engines
   },
-  '/sitemap-categories.xml': async base => (await pool.query('SELECT id FROM categories WHERE hidden = 0'))[0].map(c => urlEntry(base + '/shop/' + c.id, '0.8')),
-  '/sitemap-blog.xml': async base => (await pool.query('SELECT slug, DATE_FORMAT(COALESCE(updated_at, published), "%Y-%m-%d") d FROM blog_posts WHERE status = "Published" AND noindex = 0'))[0].map(p => urlEntry(base + '/blog/' + p.slug, '0.6', '', p.d)),
+  '/sitemap-categories.xml': async base => {
+    const listed = await listedBy('category');
+    return (await pool.query('SELECT id FROM categories WHERE hidden = 0'))[0].filter(c => listed('category', c.id, '/shop/' + c.id)).map(c => urlEntry(base + '/shop/' + c.id, '0.8'));
+  },
+  '/sitemap-blog.xml': async base => {
+    const [posts] = await pool.query('SELECT slug, DATE_FORMAT(COALESCE(updated_at, published), "%Y-%m-%d") d FROM blog_posts WHERE status = "Published" AND noindex = 0');
+    const listed = await listedBy('blog');
+    return posts.filter(p => listed('blog', p.slug, '/blog/' + p.slug)).map(p => urlEntry(base + '/blog/' + p.slug, '0.6', '', p.d));
+  },
   '/sitemap-pages.xml': async base => {
     const [pages] = await pool.query('SELECT slug, DATE_FORMAT(updated_at, "%Y-%m-%d") d FROM site_pages WHERE status = "Published" AND grp = "servicing" AND noindex = 0');
+    const listed = await listedBy('home', 'static', 'page');
+    const hideAbout = await aboutHidden();
     return [
-      ...Object.keys(STATIC).map(p => urlEntry(base + p, p === '/' ? '1.0' : '0.8')),
-      ...pages.map(p => urlEntry(base + '/services/' + p.slug, '0.7', '', p.d)),
+      ...Object.keys(STATIC).filter(p => !(p === '/about' && hideAbout) && listed(p === '/' ? 'home' : 'static', p === '/' ? 'home' : p.slice(1), p)).map(p => urlEntry(base + p, p === '/' ? '1.0' : '0.8')),
+      ...pages.filter(p => listed('page', p.slug, '/services/' + p.slug)).map(p => urlEntry(base + '/services/' + p.slug, '0.7', '', p.d)),
       ...(await policiesOf()).filter(x => x.k && x.t).map(x => urlEntry(base + '/policy/' + x.k, '0.4'))
     ];
   }
@@ -324,6 +346,10 @@ export function mountSeo(app, dist) {
     }
     const R = await resolveMeta({ base, p, query: req.query, qs: search(req) });
     if (R.redirect) return res.redirect(301, R.redirect);
+    if (R.status === 404) { // an address of the old website: send it to the page that replaced it
+      const old = await legacyTarget(shown, pool).catch(() => null);
+      if (old) return res.redirect(301, old + (old.includes('?') ? '' : search(req)));
+    }
     if (R.status === 404 && req.method === 'GET') { logNotFound(req.path, req.get('referer')); startNotFoundFlush(pool); } // 404 monitor (admin > SEO > 404s); the flusher starts on the first 404
     res.status(R.status).type('html').send(inject(template(dist), base, R.m, R.status));
   }));
@@ -336,7 +362,7 @@ async function resolveMeta({ base, p, query, qs }) {
     const site = parseJson((await pool.query('SELECT v FROM settings WHERE k = "site"'))[0][0]?.v) || {};
     const { cats, prods, S } = await catalog();
     // storefront content (FAQs, policies, social links, hero slides) and the Store block that home and contact both carry
-    const c = parseJson((await pool.query('SELECT v FROM settings WHERE k = "content"'))[0][0]?.v) || {};
+    const c = fillContent(parseJson((await pool.query('SELECT v FROM settings WHERE k = "content"'))[0][0]?.v), site); // FAQ and policy texts carry {phone}-style tokens
     const org = storeLd({ base, site, sameAs: sameAsOf(c.social), business: S?.business });
     // a text made from a template the owner changed in the SEO settings (an untouched default gives '' so the built-in text is used)
     const tpl = (type, field, entity, max, always) => customText({ templates: S.templates, defaults: DEFAULT_TEMPLATES, type, field, render: renderTemplate, vars: () => varsFor(type, entity, S), max, always });
