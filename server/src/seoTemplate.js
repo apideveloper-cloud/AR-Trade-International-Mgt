@@ -1,6 +1,7 @@
 // Pure SEO template engine. No database, no request.
 // Grammar: {var}  [optional group: dropped when any {var} directly inside is empty]  {if var}..{else}..{/if}  \[ \] \{ \} literals.
-import { clip, plain } from './seoHelpers.js';
+import { clip, customText, genuineClaim, plain } from './seoHelpers.js';
+import { cleanImported } from './importedText.js';
 
 export const TEMPLATE_VARS = [
   { key: 'product_name', label: 'Product name', example: 'HP 230A Black Toner Cartridge' },
@@ -34,24 +35,26 @@ export const TEMPLATE_LIMITS = { title: 60, description: 155, ogTitle: 90, ogDes
 //  product description:    today shortens the product name and keeps the tail; the template drops " and cash on delivery" first, then clips the whole text.
 //  category title:         same as the priced product title ("Name Price in Bangladesh | AR Trade" -> "Name Price in Bangladesh" -> "Name").
 //  category description:   the optional {description} is dropped before anything is cut (today the tail is cut).
+// {genuine} is filled only for a product that may be called genuine (genuineClaim); use it as {if genuine}
+const PRODUCT_TEXT = '{if price}Buy {product_name} at ৳{price} in Bangladesh. {if genuine}Genuine product, fast{else}Fast{/if} delivery in Dhaka[ and cash on delivery].{else}{product_name} from {site_name_full}, Dhaka. {if genuine}Genuine product with fast{else}Fast{/if} delivery in Dhaka. Call or message us for the latest price.{/if}';
 export const DEFAULT_TEMPLATES = {
   product: {
     title: '{product_name}{if price}[ – Price in BD][ {sep} {site_name_short}]{else}[ {sep} {site_name_short}[, Dhaka]]{/if}',
-    description: '{if price}Buy {product_name} at ৳{price} in Bangladesh. Genuine product, fast delivery in Dhaka[ and cash on delivery].{else}{product_name} from {site_name_full}, Dhaka. Genuine product with fast delivery in Dhaka. Call or message us for the latest price.{/if}',
+    description: PRODUCT_TEXT,
     ogTitle: '{product_name}{if price}[ – Price in BD]{/if}',
-    ogDescription: '{if price}Buy {product_name} at ৳{price} in Bangladesh. Genuine product, fast delivery in Dhaka[ and cash on delivery].{else}{product_name} from {site_name_full}, Dhaka. Genuine product with fast delivery in Dhaka. Call or message us for the latest price.{/if}'
+    ogDescription: PRODUCT_TEXT
   },
   category: {
     title: '{name}[ Price in Bangladesh][ {sep} {site_name_short}]',
-    description: 'Buy genuine {name_lower} online in Bangladesh.[ {description}] Best prices and fast delivery in Dhaka.',
+    description: 'Buy {name_lower} online in Bangladesh.[ {description}] Best prices and fast delivery in Dhaka.',
     ogTitle: '{name}[ Price in Bangladesh]',
-    ogDescription: 'Buy genuine {name_lower} online in Bangladesh.[ {description}] Best prices and fast delivery in Dhaka.'
+    ogDescription: 'Buy {name_lower} online in Bangladesh.[ {description}] Best prices and fast delivery in Dhaka.'
   },
   brand: {
     title: '{brand} Price in Bangladesh {sep} {site_name}',
-    description: 'Buy genuine {brand} printers, toner and accessories in Bangladesh from {site_name_full}, Dhaka.',
+    description: 'Buy {brand} printers, toner and accessories in Bangladesh from {site_name_full}, Dhaka.',
     ogTitle: '{brand} Price in Bangladesh',
-    ogDescription: 'Buy genuine {brand} printers, toner and accessories in Bangladesh from {site_name_full}, Dhaka.'
+    ogDescription: 'Buy {brand} printers, toner and accessories in Bangladesh from {site_name_full}, Dhaka.'
   },
   blog: {
     title: '{name} {sep} {site_name_full}',
@@ -67,11 +70,25 @@ export const DEFAULT_TEMPLATES = {
   },
   home: {
     title: 'AR Trade International | Printers, Toner & Copiers in Dhaka',
-    description: 'Buy genuine printer toner, ink, copiers, printers and computer accessories online in Bangladesh. Printer servicing and fast delivery in Dhaka.',
+    description: 'Buy printer toner, ink, copiers, printers and computer accessories online in Bangladesh. Printer servicing and fast delivery in Dhaka.',
     ogTitle: 'AR Trade International | Printers, Toner & Copiers in Dhaka',
-    ogDescription: 'Buy genuine printer toner, ink, copiers, printers and computer accessories online in Bangladesh. Printer servicing and fast delivery in Dhaka.'
+    ogDescription: 'Buy printer toner, ink, copiers, printers and computer accessories online in Bangladesh. Printer servicing and fast delivery in Dhaka.'
   }
 };
+
+// Saving the SEO settings stores every template, so the older defaults (they claimed "genuine" for everything) can be in the database.
+// A stored text equal to one of them was never written by the owner: it counts as today's default.
+const OLD_PRODUCT = '{if price}Buy {product_name} at ৳{price} in Bangladesh. Genuine product, fast delivery in Dhaka[ and cash on delivery].{else}{product_name} from {site_name_full}, Dhaka. Genuine product with fast delivery in Dhaka. Call or message us for the latest price.{/if}';
+const OLD = {
+  product: OLD_PRODUCT,
+  category: 'Buy genuine {name_lower} online in Bangladesh.[ {description}] Best prices and fast delivery in Dhaka.',
+  brand: 'Buy genuine {brand} printers, toner and accessories in Bangladesh from {site_name_full}, Dhaka.',
+  home: 'Buy genuine printer toner, ink, copiers, printers and computer accessories online in Bangladesh. Printer servicing and fast delivery in Dhaka.'
+};
+export const currentTemplate = (kind, field, text) => ((field === 'description' || field === 'ogDescription') && OLD[kind] === text ? DEFAULT_TEMPLATES[kind][field] : text);
+
+/** (type, field, entity, max, always) -> the text of a template the owner changed in the SEO settings S ('' for an untouched default, so the built-in text is used). */
+export const templateText = S => (type, field, entity, max, always) => customText({ templates: S?.templates, defaults: DEFAULT_TEMPLATES, type, field, render: renderTemplate, vars: () => varsFor(type, entity, S), max, always });
 
 // ---------- parser ----------
 function parse(src) {
@@ -207,7 +224,8 @@ export function varsFor(kind, entity, settings, now = new Date()) {
     v.price = money(e.price);
     if (Number(e.old_price) > Number(e.price) && Number(e.price) > 0) v.sale_price = money(e.price);
     v.stock_status = stockStatus(e);
-    v.short_description = oneLine(plain(e.short_desc));
+    v.short_description = oneLine(plain(cleanImported(e.short_desc)));
+    v.genuine = genuineClaim(v.product_name) ? 'yes' : '';
   } else if (kind === 'category') {
     v.name = oneLine(e.title ?? e.name); v.category = v.name; v.name_lower = v.name.toLowerCase();
     v.description = oneLine(plain(e.description)); v.short_description = v.description;

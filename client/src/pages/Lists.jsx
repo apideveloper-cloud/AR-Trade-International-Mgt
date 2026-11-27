@@ -28,7 +28,7 @@ export function Compare() {
   return (
     <ListPage title="Compare products" sub="Side-by-side specs for up to 3 products.">
       {!items.length ? (
-        <div className="empty2">Nothing to compare yet. Tap ⇄ on any product card to add it.<Link to="/shop/all" className="btn">Browse products</Link></div>
+        <div className="empty2">Nothing to compare yet. Tap ⇄ on any product card to add it.<Link to="/shop" className="btn">Browse products</Link></div>
       ) : (
         <div className="cmp">
           <div className="cmp-grid" style={{ gridTemplateColumns: `200px repeat(${items.length}, minmax(220px,1fr))` }}>

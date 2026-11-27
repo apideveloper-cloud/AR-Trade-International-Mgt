@@ -12,6 +12,13 @@ function usePersisted(key, init, storage = 'localStorage') {
   return [v, setV];
 }
 
+/** index.html starts this download before the app's code has arrived (window.__arBoot). It is used once; if that early try failed, the normal request is made. */
+function loadBootstrap() {
+  const early = window.__arBoot;
+  window.__arBoot = undefined;
+  return early ? early.catch(() => api.get('/bootstrap')) : api.get('/bootstrap');
+}
+
 /** Same pricing rules as the design's AR.totals; the server recomputes everything when the order is placed. */
 export function computeTotals(cartLines, site, { area = 'inside', deliveryBase, coupon = '', express = false, partial = 'split', member = false } = {}) {
   const lines = cartLines.map(({ p, qty }) => {
@@ -58,7 +65,7 @@ export function StoreProvider({ children }) {
   const timer = useRef();
 
   useEffect(() => {
-    api.get('/bootstrap').then(setData).catch(e => setError(e.message));
+    loadBootstrap().then(setData).catch(e => setError(e.message));
     if (getToken()) {
       api.get('/auth/me').then(r => setUser(r.user))
         .catch(e => { if (e.status === 401 || e.status === 403) setToken(null); }) // only a rejected session clears the flag; a network blip must not sign the customer out

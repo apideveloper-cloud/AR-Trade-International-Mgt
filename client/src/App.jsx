@@ -3,6 +3,7 @@ import { lazyPage } from './lazyPage.js';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { PageLoader } from './components/PageLoader.jsx';
 import { useStore } from './store.jsx';
+import { hideSplash } from './splash.js';
 import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
 import Chat from './components/Chat.jsx';
@@ -46,6 +47,9 @@ export default function App() {
   const { data, error } = useStore();
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  // the splash goes as soon as there is a real screen: the shop (or its failure screen), or a page that does not wait for the catalogue
+  const screenReady = !!data || !!error || /^\/(prefs\/|review\/|email|hub|admin|server-error|forbidden|maintenance|offline)/.test(pathname);
+  useEffect(() => { if (screenReady) hideSplash(); }, [screenReady]);
 
   const spin = <PageLoader label="Loading…" />;
   const errorScreens = { '/server-error': <ServerErrorPage />, '/forbidden': <ForbiddenPage />, '/maintenance': <MaintenancePage />, '/offline': <OfflinePage /> };

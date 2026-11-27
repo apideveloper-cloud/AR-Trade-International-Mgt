@@ -1,20 +1,29 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../api.js';
 
-/** Title, description and keywords for SPA navigation (crawlers get the same values server-side). Restored when leaving the product. */
+// what a page without a description of its own gets (the built-in home description of server/src/seo.js)
+const SITE_DESC = 'Buy printer toner, ink, copiers, printers and computer accessories online in Bangladesh. Printer servicing and fast delivery in Dhaka.';
+const metaTag = n => document.head.querySelector(`meta[name="${n}"]`);
+function setMeta(n, v) {
+  let m = metaTag(n);
+  if (!m) { m = document.createElement('meta'); m.name = n; document.head.appendChild(m); }
+  m.content = v;
+}
+
+/** Title, description and keywords for SPA navigation: the server resolves them, so they equal the ones in the page's HTML head. */
 export function useProductSeo(p, full) {
   useEffect(() => {
     if (!p) return undefined;
-    document.title = full?.metaTitle || `${p.name} | AR Trade International`;
-    const undo = [];
-    const set = (n, v) => {
-      if (!v) return;
-      let m = document.head.querySelector(`meta[name="${n}"]`);
-      if (m) { const was = m.content; undo.push(() => { m.content = was; }); } else { m = document.createElement('meta'); m.name = n; document.head.appendChild(m); undo.push(() => m.remove()); }
-      m.content = v;
+    const own = full && full.id === p.id ? full : null; // right after moving to another product the previous record is still here
+    document.title = own?.metaTitle || `${p.name} | AR Trade International`;
+    if (own?.metaDesc) setMeta('description', own.metaDesc);
+    if (own?.metaKeywords) setMeta('keywords', own.metaKeywords);
+    // leaving: not "what was there before", which after a direct visit is this product's own text from the server
+    return () => {
+      document.title = 'AR Trade International';
+      if (metaTag('description')) setMeta('description', SITE_DESC);
+      metaTag('keywords')?.remove();
     };
-    set('description', full?.metaDesc); set('keywords', full?.metaKeywords);
-    return () => { undo.forEach(f => f()); document.title = 'AR Trade International'; }; // leaving the product must not leave its description behind on the next page
   }, [p, full]);
 }
 

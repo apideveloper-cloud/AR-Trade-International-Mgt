@@ -4,7 +4,7 @@ import { SPEC_ICON } from './productHelpers.js';
 import DeliveryWarranty from './DeliveryWarranty.jsx';
 
 /** Description / Specification / Delivery & warranty tabs. `resetKey` returns to the Specification tab when the product changes. */
-export default function SpecTabs({ full, rows, dlv, site, resetKey }) {
+export default function SpecTabs({ full, rows, dlv, site, resetKey, genuine }) {
   const [tab, setTab] = useState('spec');
   useEffect(() => { setTab('spec'); }, [resetKey]);
   const tabs = [...(full && (full.description || full.short) ? [['desc', 'Description']] : []), ['spec', 'Specification'], ['ship', 'Delivery & warranty']];
@@ -19,7 +19,7 @@ export default function SpecTabs({ full, rows, dlv, site, resetKey }) {
             <div className="spec-note"><i>i</i>Please confirm your existing toner model matches before ordering.</div>
           </>
         )}
-        {tab === 'ship' && <DeliveryWarranty dlv={dlv} site={site} />}
+        {tab === 'ship' && <DeliveryWarranty dlv={dlv} site={site} genuine={genuine} />}
       </div>
     </div>
   );

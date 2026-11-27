@@ -4,6 +4,7 @@ import { popupAllowed, popupOpen } from '../../popupBus.js';
 import { useStore } from '../../store.jsx';
 import PopupShell from './PopupShell.jsx';
 import usePopupSlot from './usePopupSlot.js';
+import usePhone, { isPhone } from './usePhone.js';
 import './overlays.css';
 
 /** Newsletter popup: after a delay and on exit intent (once per session), then the double opt-in demo mail. */
@@ -11,6 +12,7 @@ export default function NewsletterPopup() {
   const { content, optIn, subscribed, optMail, say, site } = useStore();
   const [mode, setMode] = useState(null);
   const [err, setErr] = useState('');
+  const phone = usePhone();
   const pp = content.popup || { on: true, delay: 30, exit: true };
   const pmode = site.popupMode || 'one';
   const delay = Number(site.nlDelay ?? pp.delay ?? 30);
@@ -29,7 +31,7 @@ export default function NewsletterPopup() {
     };
     // the timed popup waits politely until nothing else is open
     let t = setTimeout(function tick() { show('timed'); if (!done) t = setTimeout(tick, 4000); }, Math.max(1, delay) * 1000);
-    const out = e => { if (exitOn && !e.relatedTarget && e.clientY <= 0) show('exit'); };
+    const out = e => { if (exitOn && !isPhone() && !e.relatedTarget && e.clientY <= 0) show('exit'); }; // no exit intent on phones
     document.addEventListener('mouseout', out);
     return () => { done = true; clearTimeout(t); document.removeEventListener('mouseout', out); };
   }, [pp.on, pmode, delay, exitOn, subscribed, optMail]);
@@ -48,6 +50,25 @@ export default function NewsletterPopup() {
     setErr('');
     try { await optIn(email, mode === 'exit' ? 'Exit-intent popup' : 'Newsletter popup'); close(); } catch (er) { bad(er.message); }
   };
+  if (phone) {
+    return (
+      <PopupShell sheet panelClass="pxpop-nl" label="Newsletter sign-up">
+        <button type="button" className="pxpop-x" onClick={close} title="Close" aria-label="Close sign-up">×</button>
+        <b className="pxpop-title">Get 10% off your first order</b>
+        <form onSubmit={submit} noValidate className="pxpop-form">
+          <div className="pxpop-row">
+            <input name="email" type="email" autoComplete="email" placeholder="Your email" aria-label="Email address" onChange={() => setErr('')} className={'pxpop-input' + (err ? ' is-err' : '')} />
+            <button className="pxpop-send">Send code</button>
+          </div>
+          <label className="pxpop-agree">
+            <input type="checkbox" name="agree" onChange={() => setErr('')} />
+            <span>I agree to receive marketing emails and can unsubscribe anytime. <Link to="/policy/privacy" onClick={close}>Privacy policy</Link></span>
+          </label>
+          {err && <div className="pxpop-err" role="alert">⚠ {err}</div>}
+        </form>
+      </PopupShell>
+    );
+  }
   return (
     <PopupShell onClose={close} bgClass="ov-nl-bg" panelClass="nl">
       <button className="x" onClick={close} title="Close" aria-label="Close">×</button>

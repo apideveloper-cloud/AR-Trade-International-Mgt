@@ -7,7 +7,7 @@ import { match } from './blogUtils.js';
  * Right-hand menu shared by the blog list and every article: search (live results), optional table of contents,
  * categories and the latest posts. On the list page the search drives the list through `onQ`.
  */
-export default function Sidebar({ posts, current, q, onQ, toc }) {
+export default function Sidebar({ posts, current, q, onQ, toc, waiting }) {
   const nav = useNavigate();
   const [local, setLocal] = useState('');
   const term = onQ ? q : local;
@@ -46,7 +46,7 @@ export default function Sidebar({ posts, current, q, onQ, toc }) {
         )}
       </form>
 
-      <div className="bs-card">
+      <div className={'bs-card' + (waiting ? ' blgx-wait-cats' : '')}>
         <h3>Categories</h3>
         <div className="bs-chips">
           <Link to="/blog" className={!curCat && !current ? 'on' : ''}>All<i>{posts.length}</i></Link>
@@ -54,7 +54,7 @@ export default function Sidebar({ posts, current, q, onQ, toc }) {
         </div>
       </div>
 
-      <div className="bs-card">
+      <div className={'bs-card' + (waiting ? ' blgx-wait-recent' : '')}>
         <h3>Latest posts</h3>
         <ul className="bs-recent">
           {recent.map((p, n) => (
@@ -72,7 +72,7 @@ export default function Sidebar({ posts, current, q, onQ, toc }) {
         <em>🖨</em>
         <b>Need toner or a printer?</b>
         <span>Same-day delivery in Dhaka · cash on delivery.</span>
-        <Link to="/shop/all">Shop products →</Link>
+        <Link to="/shop">Shop products →</Link>
       </div>
 
       {toc && toc.length > 1 && (

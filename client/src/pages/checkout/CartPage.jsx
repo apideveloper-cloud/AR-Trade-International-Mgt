@@ -41,7 +41,7 @@ export default function CartPage() {
     <section className="page ct-page">
       <div className="ct-head"><h1 className="h1 ct-h1">Your cart</h1>{cartLines.length > 0 && <ViewSwitch view={view} onChange={setView} />}</div>
       {!cartLines.length ? (
-        <div className="empty"><span className="ct-empty-t">Your cart is empty</span><Link to="/shop/all" className="btn btn-dark btn-pill ct-btn-start">Start shopping</Link></div>
+        <div className="empty"><span className="ct-empty-t">Your cart is empty</span><Link to="/shop" className="btn btn-dark btn-pill ct-btn-start">Start shopping</Link></div>
       ) : (
         <div className="cart-body">
           <div className={'cart-lines' + (view === 'grid' ? ' grid' : '')}>{t.lines.map(l => <CartLine key={l.id} l={l} setQty={setQty} />)}</div>
@@ -54,7 +54,7 @@ export default function CartPage() {
             <Row k="You save vs. regular price" v={fmt(t.saved)} cls="ct-save" />
             <div className="tot"><b className="ct-tot-l">Total (before delivery)</b><b>{fmt(totalBeforeDelivery(t))}</b></div>
             <Link to="/checkout" className="btn btn-blue ct-center">Proceed to checkout</Link>
-            <Link to="/shop/all" className="ct-more">Continue shopping</Link>
+            <Link to="/shop" className="ct-more">Continue shopping</Link>
           </aside>
         </div>
       )}

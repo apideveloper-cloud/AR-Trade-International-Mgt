@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { useStore } from '../../store.jsx';
 import { CHAT_DATA_SECTION, FACT, POL_META } from './policyData.js';
+import { NotFound } from './NotFound.jsx';
 
 /** "Still have a question?" card with call, WhatsApp and contact links. */
 function PolicyHelp({ site, wa }) {
@@ -21,7 +22,8 @@ export function Policy() {
   const { key } = useParams();
   const { content, tk, site } = useStore();
   const list = content.policies;
-  const pol = list.find(p => p.k === key) || list.find(p => p.k === 'privacy') || list[0];
+  const pol = list.find(p => p.k === key);
+  if (!pol) return <NotFound />;
   const meta = POL_META[pol.k] || { icon: '§', tone: 250, line: '' };
   const shown = pol.k === 'privacy' && !pol.secs.some(x => x.h === CHAT_DATA_SECTION.h) ? [...pol.secs, CHAT_DATA_SECTION] : pol.secs;
   const secs = shown.map(x => ({ h: tk(x.h), p: tk(x.p), fact: (FACT.exec(tk(x.p)) || [])[1] }));

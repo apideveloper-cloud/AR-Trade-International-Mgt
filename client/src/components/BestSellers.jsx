@@ -16,7 +16,7 @@ export default function BestSellers({ exclude, limit = 6 }) {
   const top = Math.max(1, ...list.map(p => p.sold));
   return (
     <section className="bs">
-      <div className="bs-hd"><h2>🔥 Best selling products</h2><Link to="/shop/all">View all →</Link></div>
+      <div className="bs-hd"><h2>🔥 Best selling products</h2><Link to="/shop">View all →</Link></div>
       <ol>
         {list.map((p, n) => {
           const off = offPct(p);

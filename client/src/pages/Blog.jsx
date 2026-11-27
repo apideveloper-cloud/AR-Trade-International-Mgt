@@ -5,6 +5,7 @@ import Card from './blog/Card.jsx';
 import Sidebar from './blog/Sidebar.jsx';
 import { match } from './blog/blogUtils.js';
 import './blog/blog.css';
+import { StaticFaq } from './info/PageExtra.jsx';
 
 export { default as BlogPost } from './blog/BlogPost.jsx';
 
@@ -52,6 +53,7 @@ export function Blog() {
         </div>
         <Sidebar posts={posts} q={q} onQ={setQ} />
       </div>
+      {!cat && !q && <StaticFaq id="blog" />}
     </section>
   );
 }

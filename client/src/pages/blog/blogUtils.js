@@ -19,6 +19,8 @@ export function withToc(html) {
       h.id = slugify(text, i);
       toc.push({ id: h.id, text, lvl: h.tagName === 'H3' ? 3 : 2 });
     });
+    // pictures further down load as the reader gets near them, so one that arrives late does not move the text being read
+    doc.querySelectorAll('#r img').forEach((img, i) => { img.setAttribute('decoding', 'async'); if (i > 0) img.setAttribute('loading', 'lazy'); });
     return { html: doc.getElementById('r').innerHTML, toc: toc.filter(t => t.lvl === 2).length > 1 ? toc.filter(t => t.lvl === 2) : toc.slice(0, 12) };
   } catch { return { html: cleanHtml(html), toc: [] }; }
 }

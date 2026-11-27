@@ -3,6 +3,7 @@ import { api } from '../../api.js';
 import { DEFAULT_FOOTER, withDefaults } from '../../data.js';
 import { useStore } from '../../store.jsx';
 import './info.css';
+import { StaticFaq } from './PageExtra.jsx';
 
 /** One contact detail box (label, main value, small note). `href` turns the value into a link. */
 function InfoBox({ label, value, href, note }) {
@@ -56,6 +57,7 @@ export function Contact() {
           <a href="https://www.google.com/maps/dir/?api=1&destination=159+Santinagar+Dhaka+1217" target="_blank" rel="noreferrer"><img src="/ar-icon-round.png" alt="" /><span><b className="inf-map-name">AR Trade International</b><small>Get directions →</small></span></a>
         </div>
       </div>
+      <StaticFaq id="contact" />
     </section>
   );
 }

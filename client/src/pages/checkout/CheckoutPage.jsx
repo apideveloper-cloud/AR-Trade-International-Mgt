@@ -66,7 +66,7 @@ export default function CheckoutPage() {
     return () => clearTimeout(timer);
   }, [review]);
 
-  if (!cartLines.length) return <section className="page"><div className="empty">Your cart is empty. <Link to="/shop/all" className="ct-link-bold">Browse products</Link></div></section>;
+  if (!cartLines.length) return <section className="page"><div className="empty">Your cart is empty. <Link to="/shop" className="ct-link-bold">Browse products</Link></div></section>;
 
   const saveDraft = () => { if (form.current) draft.current = Object.fromEntries(new FormData(form.current).entries()); };
   const pickDistrict = v => { setDistrict(v); setPartner(''); f.clr('district'); f.clr('partner'); };

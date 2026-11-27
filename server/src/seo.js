@@ -9,15 +9,20 @@ import { logNotFound, startNotFoundFlush } from './notFoundLog.js';
 import { parseJson, wrap } from './util.js';
 import { legacySlug, productIdOf, productPath, productSlug } from './slug.js';
 
-import { makeSitemapCache, makeRedirectLookup, redirectTarget, NAME, PER_PAGE, SHORT, applyProductOverrides, applySeoMeta, availabilityOf, brandProducts, brandSlug, breadcrumbLd, conditionOf, customText, pagedTitle, parseFaq, pickText, validUntil, clip, collectionLd, esc, isAutoDesc, isAutoTitle, listTitle, pageUrl, pagesOf, parsePage, plain, productDescription, productTitle, fillContent, sitemapAllowed } from './seoHelpers.js';
+import { makeSitemapCache, makeRedirectLookup, redirectTarget, NAME, PER_PAGE, SHORT, applyProductOverrides, applySeoMeta, availabilityOf, brandProducts, brandSlug, breadcrumbLd, conditionOf, pagedTitle, parseFaq, validUntil, clip, collectionLd, esc, listTitle, pageUrl, pagesOf, parsePage, plain, fillContent, sitemapAllowed, mostlyBangla } from './seoHelpers.js';
 import { legacyTarget } from './legacyUrls.js';
 import { faqDl, faqBlock, linkBlock, link, listFallback, notFoundFallback, pageFallback, policyBlocks, productFallback, productLine, textBlock } from './seoFallback.js';
 import { buildFeed, buildFeedTable, feedAccess } from './merchantFeed.js';
 import { readGrowth } from './growth/siteFiles.js';
 export { feedAccess };
-import { mergeSeoSettings, validateRobotsTxt } from './seoSettings.js';
-import { DEFAULT_TEMPLATES, renderTemplate, varsFor } from './seoTemplate.js';
-import { indexNowKeyOf, analyticsSnippet, NO_ANALYTICS, imageEntry, imageLd, CHILD_SITEMAPS, robotsFor, verifyTags, aggregateLd, faqLd, productVideoLd, heroImage, isVariantQuery, latestDay, offerExtras, policyMeta, productExtras, reviewsLd, robotsTxt, sameAsOf, serviceLd, sitemapIndex, storeLd, urlEntry, urlset } from './seoSchema.js';
+import { validateRobotsTxt } from './seoSettings.js';
+import { templateText } from './seoTemplate.js';
+import { loadSeoSettings, resetSeoStore, seoMeta } from './seoStore.js';
+import { productHead, sameNameCount } from './productMeta.js';
+import { introOf } from './pageExtra.js';
+import { cleanImported } from './importedText.js';
+import { ensureBrands } from './brands.js';
+import { indexNowKeyOf, analyticsSnippet, NO_ANALYTICS, imageEntry, imageLd, CHILD_SITEMAPS, robotsFor, verifyTags, aggregateLd, faqLd, productVideoLd, heroImage, isVariantQuery, latestDay, offerExtras, policyMeta, productExtras, reviewsLd, sameAsOf, serviceLd, sitemapIndex, storeLd, urlEntry, urlset } from './seoSchema.js';
 const baseUrl = req => (process.env.SITE_URL || `${req.get('x-forwarded-proto') || req.protocol}://${req.get('host')}`).replace(/\/$/, '');
 const LOGO = '/api/uploads/site/artrade-logo.png';
 const money = v => (v !== '' && v !== null && v !== undefined && Number.isFinite(Number(v)) ? String(Number(v)) : null);
@@ -31,25 +36,24 @@ const dec = s => { try { return decodeURIComponent(s); } catch { return s; } }; 
 const search = req => { const q = req.originalUrl.indexOf('?'); return q < 0 ? '' : req.originalUrl.slice(q); };
 const PRIVATE = /^\/(cart|checkout|success|account|login|track|wishlist|compare|reset|prefs|review|admin|hub|email|field)(\/|$)/;
 const STATIC = {
-  '/': ['AR Trade International | Printers, Toner & Copiers in Dhaka', 'Buy genuine printer toner, ink, copiers, printers and computer accessories online in Bangladesh. Printer servicing and fast delivery in Dhaka.'],
-  '/shop': ['Toner, Ink, Printers & Copiers in Bangladesh | AR Trade', 'Browse genuine toner cartridges, ink, printers, photocopiers and parts with best prices in Bangladesh. Fast delivery in Dhaka.'],
+  '/': ['AR Trade International | Printers, Toner & Copiers in Dhaka', 'Buy printer toner, ink, copiers, printers and computer accessories online in Bangladesh. Printer servicing and fast delivery in Dhaka.'],
+  '/shop': ['Toner, Ink, Printers & Copiers in Bangladesh | AR Trade', 'Browse toner cartridges, ink, printers, photocopiers and parts with best prices in Bangladesh. Fast delivery in Dhaka.'],
   '/services': ['Printer & Photocopier Servicing in Dhaka | AR Trade', 'Printer, photocopier and office-machine repair, servicing and maintenance contracts in Dhaka, Bangladesh.'],
-  '/about': ['About AR Trade International — Since 2011, Dhaka', 'AR Trade International supplies genuine toner, printers, copiers and office equipment and offers servicing in Dhaka, Bangladesh since 2011.'],
+  '/about': ['About AR Trade International — Since 2011, Dhaka', 'AR Trade International supplies toner, printers, copiers and office equipment and offers servicing in Dhaka, Bangladesh since 2011.'],
   '/contact': ['Contact AR Trade International — Santinagar, Dhaka', 'Call, WhatsApp, email or visit AR Trade International at 159 Santinagar, Dhaka-1217 for quotes, orders and printer servicing.'],
   '/faq': ['Frequently Asked Questions | AR Trade International', 'Answers about ordering, delivery, payment, warranty and servicing at AR Trade International.'],
-  '/offers': ['Offers & Deals on Toner and Printers | AR Trade International', 'Current offers and discounts on genuine toner, ink, printers and copiers in Bangladesh.'],
+  '/offers': ['Offers & Deals on Toner and Printers | AR Trade International', 'Current offers and discounts on toner, ink, printers and copiers in Bangladesh.'],
   '/blog': ['Blog — Printer, Toner & Office Tips | AR Trade', 'Guides and articles on printers, toner cartridges, copiers and office equipment from AR Trade International.'],
   '/careers': ['Careers at AR Trade International', 'Open positions and internships at AR Trade International, Dhaka.']
 };
 
 /** Categories and published products for the plain-HTML pages. Kept for 30 seconds: crawlers ask for many pages in a row. */
 let memo = { t: 0, cats: [], prods: [], S: {} };
-let metaMissing = 0;
 /** A brand page with fewer products than this is thin content: noindex,follow and left out of the sitemap (the data has stray model names in the brand field). */
 const MIN_BRAND_PRODUCTS = 3;
 
 /** Admin routes call this after saving SEO settings, brands or products: the next request reads everything again. */
-export function bustSeo() { markSitemapDirty(); memo = { t: 0, cats: [], prods: [], S: {} }; metaMissing = 0; redirectMissing = 0; redirects.clear(); }
+export function bustSeo() { markSitemapDirty(); memo = { t: 0, cats: [], prods: [], S: {} }; loading = null; resetSeoStore(); redirectMissing = 0; redirects.clear(); }
 let redirectMissing = 0;
 /** One seo_redirects row for a source path ({target, code}); null when none, or when the table does not exist (yet). */
 async function redirectRow(source) {
@@ -58,22 +62,22 @@ async function redirectRow(source) {
   catch (e) { if (e?.code === 'ER_NO_SUCH_TABLE') redirectMissing = Date.now() + 30000; return null; }
 }
 const redirects = makeRedirectLookup({ fetch: redirectRow });
-/** One seo_meta row ({} when none, or when the table does not exist yet). */
-async function seoMeta(type, id) {
-  if (Date.now() < metaMissing) return {};
-  try { const [[r]] = await pool.query('SELECT * FROM seo_meta WHERE entity_type = ? AND entity_id = ? LIMIT 1', [type, String(id)]); return r || {}; }
-  catch (e) { if (e?.code === 'ER_NO_SUCH_TABLE') metaMissing = Date.now() + 30000; return {}; }
-}
-/** settings k='seo' merged with the defaults; {} when missing or broken. */
-async function loadSeoSettings() {
-  try { return mergeSeoSettings(parseJson((await pool.query('SELECT v FROM settings WHERE k = "seo"'))[0][0]?.v) || {}) || {}; } catch { return {}; }
-}
-async function catalog() {
-  if (Date.now() - memo.t < 30000) return memo;
+let loading = null, brandsAt = 0;
+async function readCatalog() {
+  // a brand first seen after start-up gets its row (and so its page) here, at most every 10 minutes; adds only, and never fails the request
+  if (Date.now() - brandsAt >= 600000) { brandsAt = Date.now(); await ensureBrands(pool).catch(e => console.error('Brands were not refreshed:', e.message)); }
   const [cats] = await pool.query('SELECT id, title, description FROM categories WHERE hidden = 0 ORDER BY sort_order');
   const [rows] = await pool.query('SELECT id, category_id, name, slug, img, price, stock, popular, brand FROM products WHERE active = 1 ORDER BY popular DESC, id DESC');
-  memo = { t: Date.now(), cats, prods: published(rows), S: await loadSeoSettings() };
-  return memo;
+  return { t: Date.now(), cats, prods: published(rows), S: await loadSeoSettings() };
+}
+/** Callers that arrive while it is being read share that one read; a read that bustSeo() overtook is not kept. */
+function catalog() {
+  if (Date.now() - memo.t < 30000) return Promise.resolve(memo);
+  if (!loading) {
+    const p = readCatalog().then(r => { if (loading === p) memo = r; return r; }).finally(() => { if (loading === p) loading = null; });
+    loading = p;
+  }
+  return loading;
 }
 
 // ---------- sitemap / feed cache ----------
@@ -149,15 +153,18 @@ function sitemapDoc(base, path, force = false) {
 }
 const COUNT_KEY = { products: '/sitemap-products.xml', categories: '/sitemap-categories.xml', blog: '/sitemap-blog.xml', pages: '/sitemap-pages.xml', brands: '/sitemap-brands.xml' };
 const SITEMAP_PATHS = ['/sitemap.xml', ...CHILD_SITEMAPS];
+/** The public address of the site: the preferred domain of the SEO settings, else `fallback` (SITE_URL, or the address of the request). */
+const canonicalBase = (S, fallback) => String(S?.general?.preferredDomain || fallback).replace(/\/$/, '');
+const siteBase = async fallback => canonicalBase((await catalog().catch(() => ({ S: {} }))).S, fallback);
 /** Forces a rebuild of the index and every child sitemap; returns the status. */
 export async function rebuildSitemaps() {
-  const base = defaultBase();
+  const base = await siteBase(defaultBase());
   await Promise.all(SITEMAP_PATHS.map(p => sitemapDoc(base, p, true)));
   return sitemapStatus();
 }
 /** Every public page address listed in the child sitemaps (absolute, unique, no image entries): what IndexNow "submit all" sends. */
 export async function sitemapUrls() {
-  const base = defaultBase();
+  const base = await siteBase(defaultBase());
   const docs = await Promise.all(CHILD_SITEMAPS.map(p => sitemapDoc(base, p)));
   const out = new Set();
   for (const d of docs) for (const m of String(d.body || '').matchAll(/<loc>([^<]+)<\/loc>/g)) out.add(m[1].replace(/&amp;/g, '&'));
@@ -165,7 +172,7 @@ export async function sitemapUrls() {
 }
 /** { generatedAt (ISO | null), dirty, ttlMs, counts }. Builds once when nothing was built yet so the counts are real. */
 export async function sitemapStatus() {
-  const base = defaultBase();
+  const base = await siteBase(defaultBase());
   const missing = SITEMAP_PATHS.filter(p => !cache.peek(base + p)); // never built since the server started: build it once so the counts are real (a dirty one keeps its last known count)
   if (missing.length) await Promise.all(missing.map(p => sitemapDoc(base, p)));
   const es = SITEMAP_PATHS.map(p => cache.peek(base + p));
@@ -198,9 +205,8 @@ async function loadFeed(base) {
   try { merchant = (await readGrowth())?.merchant || {}; } catch { merchant = {}; }
   return buildFeed({ base, site, settings: S, products, categories, now: new Date(), merchant });
 }
-const feedBase = (S, base) => String(S?.general?.preferredDomain || base).replace(/\/$/, '');
 function feedDoc(base, force = false) {
-  return catalog().then(({ S }) => { const b = feedBase(S, base); return cache.get(b + '|feed|' + feedVer, async () => { const r = await loadFeed(b); return { body: r.xml, count: r.items.length, meta: { items: r.items, skipped: r.skipped, rows: r.rows, warnings: r.warnings } }; }, force); });
+  return catalog().then(({ S }) => { const b = canonicalBase(S, base); return cache.get(b + '|feed|' + feedVer, async () => { const r = await loadFeed(b); return { body: r.xml, count: r.items.length, meta: { items: r.items, skipped: r.skipped, rows: r.rows, warnings: r.warnings } }; }, force); });
 }
 /** { enabled, items, skipped:[{reason,count}], warnings:[{reason,count}], generatedAt } of the (cached) feed. */
 export async function feedStatus() {
@@ -216,7 +222,7 @@ export async function feedPreview(limit = 20) {
 /** Fresh (not the cached feed) build, kept 60 s: { items, rows, skipped:[{reason,count,sample:[{id,name}]}], warnings:[{reason,count,sample}] }. */
 export async function loadFeedReport(base = defaultBase()) {
   const { S } = await catalog();
-  const b = feedBase(S, base);
+  const b = canonicalBase(S, base);
   if (reportMemo && reportMemo.b === b && Date.now() - reportMemo.t < 60000) return reportMemo.r;
   const r = await loadFeed(b);
   const label = new Map();
@@ -275,7 +281,7 @@ export function inject(html, base, m, status = 200) {
     ...verifyTags(m.verification),
     h.canonical ? `<link rel="canonical" href="${esc(h.canonical)}">` : '',
     m.prev ? `<link rel="prev" href="${esc(m.prev)}">` : '', m.next ? `<link rel="next" href="${esc(m.next)}">` : '',
-    m.preload ? `<link rel="preload" as="image" href="${esc(abs(base, m.preload))}" fetchpriority="high">` : '', // the product picture is a CSS background, so the browser would find it late
+    m.preload ? `<link rel="preload" as="image" href="${esc(m.preload)}" fetchpriority="high">` : '', // the product picture is a CSS background, so the browser would find it late; the address stays as stored (relative), so it is fetched from the host being read even when the preferred domain differs
     `<meta property="og:site_name" content="${NAME}">`, `<meta property="og:type" content="${m.type || 'website'}">`,
     `<meta property="og:title" content="${esc(ogT)}">`, `<meta property="og:description" content="${esc(ogD)}">`, `<meta property="og:url" content="${esc(url)}">`,
     ogI ? `<meta property="og:image" content="${esc(abs(base, ogI))}">` : '',
@@ -289,17 +295,17 @@ export function inject(html, base, m, status = 200) {
   // the shell carries a generic description: remove it, the page has its own (two descriptions make Google pick one)
   // function replacers: a string replacement treats "$$", "$&", "$'" and "$`" in product text (for example "Save $$$") as patterns and corrupts the page
   let out = html.replace(/<meta name="description"[^>]*>\s*/g, '').replace(/<title>[^<]*<\/title>/, () => `<title>${esc(m.title)}</title>`).replace('</head>', () => tags + '\n</head>');
+  if (m.lang) out = out.replace(/<html lang="[^"]*"/, () => `<html lang="${m.lang}"`);
   if (m.fallback) out = out.replace('<div id="root"></div>', () => `<div id="root">${m.fallback}</div>`);
   return out;
 }
 
 export function mountSeo(app, dist) {
-  app.get('/robots.txt', wrap(async (req, res) => { const { S } = await catalog().catch(() => ({ S: {} })); res.type('text/plain').send(robotsFor(baseUrl(req), S.robots, validateRobotsTxt)); }));
+  app.get('/robots.txt', wrap(async (req, res) => { const { S } = await catalog().catch(() => ({ S: {} })); res.type('text/plain').send(robotsFor(canonicalBase(S, baseUrl(req)), S.robots, validateRobotsTxt)); }));
 
   // /sitemap.xml is an index of the child sitemaps; every document is cached (see makeSitemapCache) until markSitemapDirty() or 10 minutes
   const sendCached = (res, ent, type) => res.set('Last-Modified', new Date(ent.at).toUTCString()).set('Cache-Control', 'public, max-age=300').type(type).send(ent.body);
-  app.get('/sitemap.xml', wrap(async (req, res) => { const base = baseUrl(req); lastBase = base; sendCached(res, await sitemapDoc(base, '/sitemap.xml'), 'application/xml'); }));
-  for (const path of CHILD_SITEMAPS) app.get(path, wrap(async (req, res) => { const base = baseUrl(req); lastBase = base; sendCached(res, await sitemapDoc(base, path), 'application/xml'); }));
+  for (const path of SITEMAP_PATHS) app.get(path, wrap(async (req, res) => { lastBase = baseUrl(req); sendCached(res, await sitemapDoc(await siteBase(lastBase), path), 'application/xml'); }));
 
   // Google Merchant Center feed: 404 (normal not-found handling) until the merchantFeed flag is switched on
   // With a token set (Merchant settings) the feed needs ?token=...; a wrong or missing token is a plain 404 (the feed's existence is not revealed)
@@ -330,7 +336,6 @@ export function mountSeo(app, dist) {
   });
   // the HTML shell for every non-API page, with the right meta for the URL
   app.get(/^(?!\/api).*/, wrap(async (req, res) => {
-    const base = baseUrl(req);
     const p = req.path.replace(/\/+$/, '') || '/';
     // one address per page: lower case, no trailing slash (a second spelling would be a duplicate page for search engines)
     const shown = dec(p);
@@ -344,6 +349,7 @@ export function mountSeo(app, dist) {
       pool.query('UPDATE seo_redirects SET hits = hits + 1, last_hit = NOW() WHERE source = ?', [hitSource]).catch(() => {}); // not awaited, errors ignored
       return res.redirect(hit.code, redirectTarget(hit.target));
     }
+    const base = await siteBase(baseUrl(req));
     const R = await resolveMeta({ base, p, query: req.query, qs: search(req) });
     if (R.redirect) return res.redirect(301, R.redirect);
     if (R.status === 404) { // an address of the old website: send it to the page that replaced it
@@ -365,11 +371,11 @@ async function resolveMeta({ base, p, query, qs }) {
     const c = fillContent(parseJson((await pool.query('SELECT v FROM settings WHERE k = "content"'))[0][0]?.v), site); // FAQ and policy texts carry {phone}-style tokens
     const org = storeLd({ base, site, sameAs: sameAsOf(c.social), business: S?.business });
     // a text made from a template the owner changed in the SEO settings (an untouched default gives '' so the built-in text is used)
-    const tpl = (type, field, entity, max, always) => customText({ templates: S.templates, defaults: DEFAULT_TEMPLATES, type, field, render: renderTemplate, vars: () => varsFor(type, entity, S), max, always });
+    const tpl = templateText(S);
     const faqOf = meta => { const f = parseFaq(meta?.faq); return { f, ld: f.length ? faqLd(f) : null, html: faqDl(f) }; };
 
     /** A category / brand / all-products page: products of the requested page, canonical, prev/next, structured data and the plain-HTML copy. */
-    const listing = (cat, brand, meta = {}) => {
+    const listing = (cat, brand, meta = {}, brandLinks = []) => {
       const path = cat || brand ? p : '/shop';
       const { page, bad } = parsePage(query.page);
       if ('page' in query && (bad || page === 1)) { // one address for page 1: the plain one
@@ -386,20 +392,21 @@ async function resolveMeta({ base, p, query, qs }) {
       const builtTitle = listTitle(page, brand ? [`${brand.name} Price in Bangladesh | ${SHORT}`, `${brand.name} | ${SHORT}`] : cat ? [`${cat.title} Price in Bangladesh | ${SHORT}`, `${cat.title} | ${SHORT}`] : [STATIC['/shop'][0], `Shop All Products | ${SHORT}`], heading === 'All products' ? 'All Products' : heading);
       const customTitle = ent ? tpl(type, 'title', ent, 60, !!brand) : '';
       const title = customTitle ? pagedTitle(customTitle, page) : builtTitle;
-      const intro = brand ? `Buy genuine ${brand.name} products online in Bangladesh. ${brand.description || ''} Best prices and fast delivery in Dhaka.` : cat ? `Buy genuine ${cat.title.toLowerCase()} online in Bangladesh. ${cat.description || ''} Best prices and fast delivery in Dhaka.` : STATIC['/shop'][1];
+      const about = cat?.hidden ? '' : introOf(brand || cat); // the same text GET /api/page-extra gives
+      const intro = brand ? `Buy ${brand.name} products online in Bangladesh. ${about} Best prices and fast delivery in Dhaka.` : cat ? `Buy ${cat.title.toLowerCase()} online in Bangladesh. ${about} Best prices and fast delivery in Dhaka.` : STATIC['/shop'][1];
       const customDesc = ent ? tpl(type, 'description', ent, 155, !!brand) : '';
       const desc = clip((page > 1 ? `Page ${page} of ${pages}. ` : '') + (customDesc || intro).replace(/\s+/g, ' ').trim(), 155);
       const url = base + pageUrl(path, page);
       const trail = brand ? [['Home', '/'], [brand.name]] : cat ? [['Home', '/'], ['Shop', '/shop'], [cat.title]] : [['Home', '/'], ['Shop']];
-      const fq = page === 1 && !search ? faqOf(meta) : faqOf({});
+      const fq = page === 1 && !search && !cat?.hidden ? faqOf(meta) : faqOf({});
       const use = page > 1 ? { ...meta, meta_title: null, meta_description: null } : meta; // a hand-written title / description is for the first page only
       return { m: applySeoMeta({
-        path: pageUrl(path, page), title, desc, noindex: search || (!!brand && rows.length < MIN_BRAND_PRODUCTS), follow: search || (!!brand && rows.length < MIN_BRAND_PRODUCTS), canonical: search ? url : undefined, preload: slice[0]?.img || undefined, image: brand?.logo || undefined,
+        listImage: slice[0]?.img || undefined, path: pageUrl(path, page), title, desc, noindex: search || (!!brand && rows.length < MIN_BRAND_PRODUCTS), follow: search || (!!brand && rows.length < MIN_BRAND_PRODUCTS), canonical: search ? url : undefined, preload: slice[0]?.img || undefined, image: brand?.logo || undefined,
         prev: page > 1 ? base + pageUrl(path, page - 1) : undefined, next: page < pages ? base + pageUrl(path, page + 1) : undefined,
         ld: search ? undefined : [
           collectionLd({ name: heading, url, description: desc, total: rows.length, offset, items: slice.map(x => ({ name: x.name, url: base + productPath(x) })) }),
           breadcrumbLd(trail.map(([n, h]) => [n, base + (h || path)])), ...(fq.ld ? [fq.ld] : [])],
-        fallback: listFallback({ title: heading, intro: brand ? brand.description : cat?.description, trail, rows: slice, page, pages, path, cats, site, extra: fq.html })
+        fallback: listFallback({ title: heading, intro: about, trail, rows: slice, page, pages, path, cats, site, extra: fq.html + linkBlock('Shop by brand', brandLinks) })
       }, use) };
     };
 
@@ -429,6 +436,9 @@ async function resolveMeta({ base, p, query, qs }) {
         catch { [gal] = await pool.query('SELECT path FROM product_images WHERE product_id = ? ORDER BY position LIMIT 6', [x.id]); } // no alt column yet
         const [[rv]] = await pool.query('SELECT COUNT(*) n, AVG(rating) a FROM reviews WHERE product_id = ? AND status = "Approved"', [x.id]);
         const [[cat]] = (await pool.query('SELECT title FROM categories WHERE id = ?', [x.category_id]));
+        let brandPage = ''; // the brand page the plain-HTML copy links to, when there is a visible one
+        const bs = brandSlug(x.brand);
+        if (bs) { try { brandPage = (await pool.query('SELECT slug FROM brands WHERE slug = ? AND hidden = 0', [bs]))[0][0]?.slug || ''; } catch { /* no brands table yet */ } }
         const meta = await seoMeta('product', x.id);
         const fq = faqOf(meta);
         const items = (gal.length ? gal : [{ path: x.img }]).filter(g => g.path);
@@ -437,7 +447,7 @@ async function resolveMeta({ base, p, query, qs }) {
         const url = base + productPath(x);
         const prod = {
           '@context': 'https://schema.org', '@type': 'Product', name: x.name, image: imageLd(base, items), sku: x.sku || String(x.id), mpn: x.part || undefined, ...productExtras(x), category: cat?.title,
-          description: clip(plain(x.short_desc) || plain(x.description) || x.meta_desc || x.name, 500), brand: x.brand ? { '@type': 'Brand', name: x.brand } : undefined, url
+          description: clip(plain(cleanImported(x.short_desc)) || plain(cleanImported(x.description)) || cleanImported(x.meta_desc) || x.name, 500), brand: x.brand ? { '@type': 'Brand', name: x.brand } : undefined, url
         };
         if (x.price > 0) {
           prod.offers = {
@@ -462,18 +472,15 @@ async function resolveMeta({ base, p, query, qs }) {
         applyProductOverrides(prod, meta.schema_overrides); // only brand, mpn, gtin13, color, model, validated
         const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Home', item: base + '/' }, { '@type': 'ListItem', position: 2, name: cat?.title || 'Shop', item: `${base}/shop/${x.category_id}` }, { '@type': 'ListItem', position: 3, name: x.name, item: url }] };
-        // generated from the product data; a title or description written by hand in the admin is kept, the import's generated ones are replaced
-        const priced = x.price > 0;
-        const [[dn]] = await pool.query('SELECT COUNT(*) n FROM products WHERE active = 1 AND name = ? AND id <> ?', [x.name, x.id]);
-        const label = Number(dn.n) > 0 ? `${x.name} (${x.sku || x.id})` : x.name; // the same item listed twice must not share a title
-        // order: hand-written value, then a changed template, then the built-in text
-        const pv = { ...x, name: label, label, priced, category: cat?.title };
-        const title = (isAutoTitle(x.meta_title) ? '' : x.meta_title) || tpl('product', 'title', pv, 60) || productTitle(label, priced);
-        const desc = (isAutoDesc(x.meta_desc) ? '' : x.meta_desc) || tpl('product', 'description', pv, 155) || productDescription({ name: label, price: x.price, cod: site.payments?.COD !== false });
+        // the same resolution GET /api/products/:id gives the app (productMeta.js)
+        const { title, desc } = productHead({ x, category: cat?.title, twins: await sameNameCount(x), site, S, meta });
+        // with no price, review or rating Google rejects a Product block, so none is written (breadcrumb, questions and video stay)
+        const rich = prod.offers || prod.aggregateRating || prod.review;
+        const video = productVideoLd(x, base);
         const related = prods.filter(q => q.category_id === x.category_id && q.id !== x.id).slice(0, 8);
         m = {
-          path: p, type: 'product', title, desc, keywords: x.meta_keywords, image: imgs[0], imageAlt: imgAlt || undefined, preload: imgs[0], ld: [prod, crumbs, ...(fq.ld ? [fq.ld] : []), ...(productVideoLd(x, base) ? [productVideoLd(x, base)] : [])],
-          fallback: productFallback({ x, cat: cat ? { id: x.category_id, title: cat.title } : null, price: x.price, related, cats, site, desc: clip(plain(x.short_desc) || plain(x.description), 1500), extra: fq.html })
+          path: p, type: 'product', title, desc, keywords: x.meta_keywords, image: imgs[0], imageAlt: imgAlt || undefined, preload: items[0]?.path, ld: [...(rich ? [prod] : []), crumbs, ...(fq.ld ? [fq.ld] : []), ...(video ? [video] : [])],
+          fallback: productFallback({ x, cat: cat ? { id: x.category_id, title: cat.title } : null, price: x.price, related, cats, site, desc: clip(plain(cleanImported(x.short_desc)) || plain(cleanImported(x.description)), 1500), img: { src: items[0]?.path, alt: imgAlt || x.name }, brandPage, extra: fq.html })
         };
         m = applySeoMeta(m, meta, { forceNoindex: Number(x.noindex) === 1 });
       }
@@ -485,33 +492,42 @@ async function resolveMeta({ base, p, query, qs }) {
         m = { path: p, type: 'article', title: x.meta_title || tpl('blog', 'title', x, 60) || `${x.title} | ${NAME}`, desc, keywords: x.meta_keywords, noindex: !!x.noindex, image: x.cover, ld: [{ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: clip(String(x.title || ''), 110), description: clip(plain(desc), 300) || undefined, image: abs(base, x.cover || LOGO), datePublished: x.d, dateModified: x.dm || x.d, author: { '@type': !x.author || x.author === NAME ? 'Organization' : 'Person', name: x.author || NAME }, publisher: { '@type': 'Organization', name: NAME, logo: { '@type': 'ImageObject', url: base + '/api/uploads/site/artrade-logo.png' } }, mainEntityOfPage: base + p }] };
         m.ld.push(breadcrumbLd([['Home', base + '/'], ['Blog', base + '/blog'], [x.title, base + p]]));
         m.fallback = pageFallback({ title: x.title, intro: clip(plain(x.excerpt), 300), blocks: [textBlock('', clip(plain(x.body), 4000)), linkBlock('More from the blog', [link('/blog', 'All articles')]), fq.html], cats, site });
+        if (mostlyBangla(x.title + ' ' + plain(x.body))) m.lang = 'bn';
         if (fq.ld) m.ld.push(fq.ld);
         m = applySeoMeta(m, meta);
       }
     } else if ((r = p.match(/^\/services\/([^/]+)$/))) {
-      const [[x]] = await pool.query('SELECT title, excerpt, cover, body, meta_title, meta_desc, meta_keywords, noindex FROM site_pages WHERE slug = ? AND status = "Published"', [dec(r[1])]);
+      const [[x]] = await pool.query('SELECT grp, title, excerpt, cover, body, meta_title, meta_desc, meta_keywords, noindex FROM site_pages WHERE slug = ? AND status = "Published"', [dec(r[1])]);
       const meta = x ? await seoMeta('page', r[1] && dec(r[1])) : {}, fq = faqOf(meta);
       if (x) m = { path: p, title: x.meta_title || tpl('page', 'title', x, 60) || `${x.title} | ${NAME}`, desc: x.meta_desc || tpl('page', 'description', x, 155) || x.excerpt || clip(plain(x.body), 155), keywords: x.meta_keywords, noindex: !!x.noindex, image: x.cover };
       if (x) {
         m.fallback = pageFallback({ title: x.title, intro: clip(plain(x.excerpt), 300), blocks: [textBlock('', clip(plain(x.body), 4000)), linkBlock('Our servicing', [link('/services', 'Printer & photocopier servicing')]), fq.html], cats, site });
         m.ld = [serviceLd({ name: x.title, description: plain(x.excerpt) || plain(x.body), url: base + p, storeId: base + '/#store' }), breadcrumbLd([['Home', base + '/'], ['Services', base + '/services'], [x.title, base + p]]), ...(fq.ld ? [fq.ld] : [])];
+        if (mostlyBangla(x.title + ' ' + plain(x.body))) m.lang = 'bn';
         m = applySeoMeta(m, meta);
+        // a company or clients page also opens under /services/, but only the servicing pages are services to be found in search
+        if (x.grp !== 'servicing') { m.noindex = true; m.follow = !m.nofollow; }
       }
     } else if ((r = p.match(/^\/shop\/([^/]+)$/)) && r[1] !== 'all') {
-      const [[x]] = await pool.query('SELECT id, title, description FROM categories WHERE id = ?', [r[1]]);
+      const [[x]] = await pool.query('SELECT id, title, description, hidden FROM categories WHERE id = ?', [r[1]]);
       if (x) { const L = listing(x, null, await seoMeta('category', x.id)); if (L.redirect) return { redirect: L.redirect }; m = L.m; status = L.status || 200; }
     } else if ((r = p.match(/^\/brand\/([^/]+)$/))) {
       let b;
       try { [[b]] = await pool.query('SELECT slug, name, description, logo, hidden FROM brands WHERE slug = ?', [dec(r[1])]); } catch { b = undefined; } // no brands table yet: no brand pages
       if (b && !b.hidden && b.slug) { const L = listing(null, b, await seoMeta('brand', b.slug)); if (L.redirect) return { redirect: L.redirect }; m = L.m; status = L.status || 200; }
     } else if (p === '/shop' || p === '/shop/all') {
-      const L = listing(null, null, await seoMeta('static', 'shop'));
+      let brands = [];
+      try { [brands] = await pool.query('SELECT slug, name FROM brands WHERE hidden = 0 ORDER BY name'); } catch { /* no brands table yet */ }
+      const stocked = new Map();
+      for (const x of prods) { const s = brandSlug(x.brand); if (s) stocked.set(s, (stocked.get(s) || 0) + 1); }
+      const brandLinks = brands.filter(b => (stocked.get(b.slug) || 0) >= MIN_BRAND_PRODUCTS).map(b => link('/brand/' + b.slug, b.name));
+      const L = listing(null, null, await seoMeta('static', 'shop'), brandLinks);
       if (L.redirect) return { redirect: L.redirect };
       m = L.m; status = L.status || 200;
     } else if (STATIC[p]) {
       let [t, d] = STATIC[p];
       let kw = '', hide = false;
-      const meta = p === '/shop' ? {} : await seoMeta(p === '/' ? 'home' : 'static', p === '/' ? 'home' : p.slice(1));
+      const meta = await seoMeta(p === '/' ? 'home' : 'static', p === '/' ? 'home' : p.slice(1));
       const fq = p === '/faq' ? faqOf({}) : faqOf(meta);
       if (p === '/about') {
         // the About page is built from three admin pages; the Company profile leads, the keywords of all three are merged
@@ -530,7 +546,7 @@ async function resolveMeta({ base, p, query, qs }) {
       if (p === '/faq') blocks.push(faqBlock(c.faqs));
       blocks.push(fq.html);
       const faq = p === '/faq' ? faqLd(c.faqs) : null;
-      m = { path: p, title: t, desc: d, keywords: kw || undefined, noindex: hide, preload: p === '/' ? heroImage(c.slides) : undefined, fallback: hide ? undefined : pageFallback({ title: p === '/' ? `${NAME}: genuine toner, printers and copiers in Bangladesh` : t.split(/ [|—] /)[0], intro: d, blocks, cats, site }), ld: p === '/' ? [org, { '@context': 'https://schema.org', '@type': 'WebSite', '@id': base + '/#website', name: NAME, url: base, publisher: { '@id': base + '/#store' }, potentialAction: { '@type': 'SearchAction', target: `${base}/shop/all?q={search_term_string}`, 'query-input': 'required name=search_term_string' } }] : p === '/contact' ? [org, breadcrumbLd([['Home', base + '/'], ['Contact', base + '/contact']])] : p === '/faq' ? [faq, breadcrumbLd([['Home', base + '/'], ['FAQ', base + '/faq']])].filter(Boolean) : p === '/services' ? [breadcrumbLd([['Home', base + '/'], ['Services', base + '/services']])] : undefined };
+      m = { path: p, title: t, desc: d, keywords: kw || undefined, noindex: hide, preload: p === '/' ? heroImage(c.slides) : undefined, fallback: hide ? undefined : pageFallback({ title: p === '/' ? `${NAME}: toner, printers and copiers in Bangladesh` : t.split(/ [|—] /)[0], intro: d, blocks, cats, site }), ld: p === '/' ? [org, { '@context': 'https://schema.org', '@type': 'WebSite', '@id': base + '/#website', name: NAME, url: base, publisher: { '@id': base + '/#store' }, potentialAction: { '@type': 'SearchAction', target: `${base}/shop/all?q={search_term_string}`, 'query-input': 'required name=search_term_string' } }] : p === '/contact' ? [org, breadcrumbLd([['Home', base + '/'], ['Contact', base + '/contact']])] : p === '/faq' ? [faq, breadcrumbLd([['Home', base + '/'], ['FAQ', base + '/faq']])].filter(Boolean) : p === '/services' ? [breadcrumbLd([['Home', base + '/'], ['Services', base + '/services']])] : undefined };
       if (fq.ld) m.ld = [...(m.ld || []), fq.ld];
       m = applySeoMeta(m, meta);
     }
@@ -550,6 +566,8 @@ async function resolveMeta({ base, p, query, qs }) {
     } else if (PRIVATE.test(p)) m.noindex = true;
     if (status === 404 && !m.fallback) { m.fallback = notFoundFallback({ cats, site }); m.noindex = true; m.follow = false; } // keep 404 + noindex,nofollow, but give crawlers and people real links
 
+    // a page with no picture of its own is shared with the picture set in the SEO settings, else a listing's first product, else the logo
+    if (status === 200 && !m.image && !m.ogImage) m.image = S?.general?.defaultOgImage || m.listImage || LOGO;
     m.verification = S.verification;
     return { m, status };
 }
@@ -557,7 +575,7 @@ async function resolveMeta({ base, p, query, qs }) {
 /** What the live handler would put in the head for a URL (admin "preview"). Same resolution as a real request; writes nothing,
  *  counts no hit and follows no redirect (a URL that would be redirected by the page rules answers status 301 plus `redirect`). */
 export async function previewMeta(pathname, query = {}) {
-  const base = (process.env.SITE_URL || '').replace(/\/$/, '');
+  const base = await siteBase(process.env.SITE_URL || '');
   const p = String(pathname || '/').split(/[?#]/)[0].replace(/\/+$/, '') || '/';
   const qs = new URLSearchParams(Object.entries(query || {}).flatMap(([k, v]) => [].concat(v).map(x => [k, String(x)]))).toString();
   const R = await resolveMeta({ base, p, query: query || {}, qs: qs ? '?' + qs : '' });

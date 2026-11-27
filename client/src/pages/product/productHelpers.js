@@ -12,12 +12,16 @@ export function nameParts(name) {
   return [['pn-main', n.slice(0, m.index).trim()], ['pn-sub', n.slice(m.index).trim()]];
 }
 
+/** May the page call it genuine? Only when the name says original / genuine and not compatible, China made or refilled.
+ *  Keep equal to genuineClaim in server/src/seoHelpers.js. */
+export const genuineClaim = name => !/compatible|china|refill|remanufactur/i.test(String(name || '')) && /\b(?:original|genuine)\b/i.test(String(name || ''));
+
 /** A product without the flag counts as Yes. */
 export const hasWarranty = x => !(x && x.warranty === false);
 
 function baseSpecs(p) {
   return [['Brand', p.brand], ['Part no.', p.part], ['Technology', p.tech], ['Printing colour', p.color], ['Page yield / capacity', p.yield], ['Compatible printers', p.compat], ...(p.extra || [])]
-    .filter(r => r[1] && r[1] !== '—').concat([['Warranty', hasWarranty(p) ? 'Yes — 100% original product' : 'No']]);
+    .filter(r => r[1] && r[1] !== '—').concat([['Warranty', !hasWarranty(p) ? 'No' : genuineClaim(p.name) ? 'Yes — 100% original product' : 'Yes']]);
 }
 
 /** All specification rows: the product's own, then the extra ones from the full record that are not already listed. */

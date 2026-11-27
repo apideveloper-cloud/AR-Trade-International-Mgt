@@ -9,6 +9,7 @@ import Pager from './shop/Pager.jsx';
 import FilterSidebar from './shop/FilterSidebar.jsx';
 import { SkeletonCard, SkeletonRow } from './shop/Skeletons.jsx';
 import './shop/shop.css';
+import { PageFaq, PageIntro, usePageExtra } from './info/PageExtra.jsx';
 
 const VIEWS = [['grid', '▦', 'Grid'], ['list', '☰', 'List']];
 const isOnSale = p => p.old && p.price && p.old > p.price;
@@ -28,13 +29,15 @@ export default function Shop() {
   const [sort, setSort] = useState('pop');
   const [view, setView] = useState(() => { try { return localStorage.getItem('arShopView') || 'grid'; } catch { return 'grid'; } });
   const [boot, setBoot] = useState(true);
+  const [filtersOpen, setFiltersOpen] = useState(false); // phones only: the filter column is folded behind a button
+  const filtersBtn = useRef(null);
   const set = patch => setF(s => ({ ...s, ...patch }));
 
   // the design resets filters and shows a short skeleton whenever the category or search changes
   // (the page number is not part of this: moving to page 2 of a filtered list must keep the filters)
   const searchNoPage = (() => { const u = new URLSearchParams(search); u.delete('page'); return u.toString(); })();
   useEffect(() => {
-    setF(FILTERS0); setBoot(true);
+    setF(FILTERS0); setBoot(true); setFiltersOpen(false);
     const t = setTimeout(() => setBoot(false), 200);
     return () => clearTimeout(t);
   }, [cat, searchNoPage]);
@@ -86,6 +89,13 @@ export default function Shop() {
   const setV = v => { setView(v); try { localStorage.setItem('arShopView', v); } catch { /* storage unavailable */ } };
   const skels = boot ? Array.from({ length: Math.min(PG, items.length || 8) }, (_, i) => i) : [];
 
+  // the intro and questions search engines are given: not on search results or "new arrivals"; the questions only on the plain first page
+  const extraType = q || onlyNew ? null : cat === 'all' ? 'static' : current ? 'category' : null;
+  const extra = usePageExtra(extraType, cat === 'all' ? 'shop' : cat);
+  const intro = extraType ? String(current?.d || '').replace(/<[^>]*>/g, ' ').trim() || extra.intro : ''; // the category text is in the start-up data, so it is there at once
+  const showFaq = !!extraType && page === 1 && sort === 'pop' && !nAct && !['sort', 'view', 'order'].some(k => sp.has(k));
+  const closeFilters = () => { setFiltersOpen(false); filtersBtn.current?.focus(); };
+
   if (!boot && page > 1 && items.length > 0 && offset >= items.length) {
     const u = new URLSearchParams(sp); u.delete('page');
     const qs = u.toString();
@@ -96,15 +106,16 @@ export default function Shop() {
     <section className="page shpx-page">
       <div className="crumbs"><Link to="/">Home</Link><span>/</span><span>{title}</span></div>
       <div className="shop-top">
-        <div className="shpx-head"><h1 className="h1">{title}</h1><span className="shpx-count">{items.length} products</span></div>
+        <div className="shpx-head"><h1 className="h1">{title}</h1><span className="shpx-count">{items.length} products</span><PageIntro text={intro} /></div>
         <div className="shop-tools">
+          <button type="button" ref={filtersBtn} className={'shpx-filt-btn' + (filtersOpen ? ' on' : '')} aria-expanded={filtersOpen} aria-controls="shpx-filters" onClick={() => setFiltersOpen(o => !o)}><span aria-hidden="true">☰</span>Filters{nAct > 0 && <b>{nAct}</b>}</button>
           <button className="toggle" onClick={() => set({ inStock: !f.inStock })}><span className={'sw' + (f.inStock ? ' on' : '')} />In stock only</button>
-          <div className="seg">{VIEWS.map(([k, i, t]) => <button key={k} className={'dark' + (view === k ? ' on' : '')} title={t} onClick={() => setV(k)}><span className="shpx-vi">{i}</span>{t}</button>)}</div>
-          <div className="seg"><span className="lab">Sort</span>{SORTS.map(([k, i, t]) => <button key={k} className={sort === k ? 'on' : ''} onClick={() => setSort(k)}><span className="shpx-si">{i}</span>{t}</button>)}</div>
+          <div className="seg">{VIEWS.map(([k, i, t]) => <button key={k} className={'dark' + (view === k ? ' on' : '')} title={t} aria-label={t + ' view'} aria-pressed={view === k} onClick={() => setV(k)}><span className="shpx-vi">{i}</span><span className="shpx-vt">{t}</span></button>)}</div>
+          <div className="seg shpx-sort"><span className="lab">Sort</span>{SORTS.map(([k, i, t]) => <button key={k} className={sort === k ? 'on' : ''} onClick={() => setSort(k)}><span className="shpx-si">{i}</span>{t}</button>)}</div>
         </div>
       </div>
       <div className="shop-body">
-        <FilterSidebar {...{ cats, cat, products, f, set, setF, nAct, pLo, pHi, bands, nStock, nSale, nNew, brandsHere }} />
+        <FilterSidebar {...{ cats, cat, products, f, set, setF, nAct, pLo, pHi, bands, nStock, nSale, nNew, brandsHere }} open={filtersOpen} onClose={closeFilters} count={items.length} />
         <div className="shop-main">
           {!items.length && !boot && (
             <div className="empty shpx-empty">
@@ -128,6 +139,7 @@ export default function Shop() {
             </div>
           )}
           <Pager where="bottom" {...pagerProps} />
+          {showFaq && <PageFaq faq={extra.faq} />}
         </div>
       </div>
     </section>

@@ -3,6 +3,7 @@ import { productPath } from '../../slug.js';
 import { BuyAction } from '../../components/ProductCard.jsx';
 import { fmt, offPct } from '../../api.js';
 import { useStore } from '../../store.jsx';
+import { genuineClaim } from '../product/productHelpers.js';
 import './shop.css';
 
 /** One product in the list view. */
@@ -16,7 +17,7 @@ export default function ListRow({ p }) {
         <div className="shpx-tags"><span className="bk">{p.brand}</span>{p.isNew && <span className="b-new">New</span>}</div>
         <Link to={productPath(p)}><h3>{p.name}</h3></Link>
         <span className="shpx-spec">{p.spec}</span>
-        <div className="tick"><span>✓ Genuine product</span><span>✓ Cash on delivery</span><span>✓ Dhaka next-day</span></div>
+        <div className="tick">{genuineClaim(p.name) && <span>✓ Genuine product</span>}<span>✓ Cash on delivery</span><span>✓ Dhaka next-day</span></div>
       </div>
       <div className="rt">
         <div className="pr"><b>{p.price ? fmt(p.price) : 'On request'}</b>{off > 0 && <s>{fmt(p.old)}</s>}</div>

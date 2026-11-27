@@ -1,9 +1,23 @@
 /* Blog pages: classes moved out of inline styles (prefix blgx- is unique to this area). */
 .a-msg.err.blgx-err { margin: 40px; }
-.blgx-spin { padding: 80px; text-align: center; }
+/* at least a full screen tall: a short loader pulls the footer into view and the article then pushes it away (layout shift) */
+.blgx-spin { min-height: 100vh; box-sizing: border-box; padding: 80px; text-align: center; }
 .bpost .crumbs.blgx-crumbs { margin-bottom: 18px; }
 .bpost .crumbs .blgx-crumb-cur { color: #16181d; }
 .bpost .bp-hd .by .sh a.blgx-fb { background: #1877f2; }
 .bpost .bp-hd .by .sh a.blgx-x { background: #0f1419; }
 .bpost .bp-hd .by .sh a.blgx-in { background: #0a66c2; }
 .bpost .bp-hd .by .sh a.blgx-wa { background: #25d366; }
+
+/* the side menu's lists arrive separately from the article: keep their room until they do */
+.bs-card.blgx-wait-cats { min-height: 190px; }
+.bs-card.blgx-wait-recent { min-height: 446px; }
+
+@media (max-width: 1000px) {
+  /* an article reads first on narrow screens: its menu goes under the text, so it can no longer push the article down when it fills in */
+  .bpost .bl-side { order: 0; }
+}
+@media (max-width: 700px) {
+  .bs-search label button { width: 44px; height: 44px; margin-right: -12px; }
+  .bl-filter button, .bl-more { min-height: 44px; }
+}

@@ -2,6 +2,7 @@
 // anything missing is left out, nothing is invented.
 import { NAME, clip, esc, plain } from './seoHelpers.js';
 import { dateText, embedUrl, thumbnailUrl, youtubeId } from './growth/youtube.js';
+import { cleanImported } from './importedText.js';
 
 const CTX = 'https://schema.org';
 const has = v => v !== undefined && v !== null && String(v).trim() !== '';
@@ -120,10 +121,13 @@ export function videoLd({ id, name, description, uploadDate, thumbnail, embed, u
 export function productVideoLd(x, base) {
   const id = youtubeId(x?.video_url);
   if (!id || !dateText(x.video_date)) return null;
-  return videoLd({ id, name: x.video_title || x.name, description: plain(x.short_desc) || x.name, uploadDate: x.video_date });
+  return videoLd({ id, name: x.video_title || x.name, description: plain(cleanImported(x.short_desc)) || x.name, uploadDate: x.video_date });
 }
-/** Real https social links from content.social. */
-export const sameAsOf = social => Object.values(social || {}).filter(u => /^https?:\/\//.test(u || ''));
+/** Real social links from content.social. A bare site address (https://x.com, https://www.youtube.com/) names no profile and is left out. */
+export const sameAsOf = social => Object.values(social || {}).filter(u => {
+  if (!/^https?:\/\//.test(u || '')) return false;
+  try { const p = new URL(u); return p.pathname !== '/' || !!p.search; } catch { return false; }
+});
 
 // ---------- category URL variants ----------
 /** ?sort= ?view= ?order= (and search ?q= ?new=) are variants of the clean category page: noindex,follow + canonical to the clean URL. */
@@ -143,7 +147,7 @@ export function policyMeta(policy) {
 // ---------- robots / sitemap ----------
 /** The public, read-only APIs the storefront needs to draw its pages. Google renders pages with JavaScript, so it must be allowed to fetch
  *  these (otherwise it sees the "could not load the shop" screen). app.js sends X-Robots-Tag: noindex on them, so the raw JSON is not indexed. */
-export const PUBLIC_READ_APIS = ['/api/bootstrap', '/api/products/', '/api/bestsellers', '/api/blog', '/api/pages', '/api/jobs'];
+export const PUBLIC_READ_APIS = ['/api/bootstrap', '/api/products/', '/api/bestsellers', '/api/blog', '/api/pages', '/api/jobs', '/api/page-extra'];
 export const robotsTxt = base => ['User-agent: *', 'Allow: /', 'Disallow: /admin', 'Disallow: /hub', 'Disallow: /email', 'Disallow: /field', 'Disallow: /api/', 'Allow: /api/uploads/', ...PUBLIC_READ_APIS.map(p => 'Allow: ' + p), 'Disallow: /cart', 'Disallow: /checkout', 'Disallow: /account', 'Disallow: /track', 'Disallow: /success/',
   'Disallow: /wishlist', 'Disallow: /compare', 'Disallow: /login', 'Disallow: /review/', 'Disallow: /*?sort=', 'Disallow: /*?q=', 'Disallow: /*?new=', '', `Sitemap: ${base}/sitemap.xml`, ''].join('\n');
 export const CHILD_SITEMAPS = ['/sitemap-products.xml', '/sitemap-categories.xml', '/sitemap-blog.xml', '/sitemap-pages.xml', '/sitemap-brands.xml'];

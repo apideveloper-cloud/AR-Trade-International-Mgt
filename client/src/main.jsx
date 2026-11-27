@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App.jsx';
 import { ErrorBoundary } from './pages/ErrorPages.jsx';
 import { StoreProvider } from './store.jsx';
+import { hideSplash } from './splash.js';
 import './styles.css';
 import './styles/policy-footer-rails.css';
 import './styles/popups-toasts.css';
@@ -20,14 +21,5 @@ createRoot(document.getElementById('root')).render(
   </BrowserRouter>
 );
 
-// hide the splash once the app has painted (at least ~1.2s so it does not flash), first visit per session only
-const splash = document.getElementById('splash');
-if (splash) {
-  const born = performance.now();
-  const hide = () => setTimeout(() => {
-    splash.classList.add('out');
-    try { sessionStorage.setItem('arSplash', '1'); } catch { /* private mode */ }
-    setTimeout(() => splash.remove(), 700);
-  }, Math.max(0, 1200 - (performance.now() - born)));
-  if (document.readyState === 'complete') hide(); else window.addEventListener('load', hide);
-}
+// App.jsx hides the splash as soon as there is something to show; this is only the way out if that never happens (a very slow network)
+setTimeout(hideSplash, 6000);

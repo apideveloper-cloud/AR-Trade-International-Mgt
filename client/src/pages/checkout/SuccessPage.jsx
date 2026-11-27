@@ -64,7 +64,7 @@ export default function SuccessPage() {
         </div>
         <div className="ct-succ-btns">
           <Link className="btn btn-dark btn-pill ct-pad14-24" to={`/account/orders/${o.id}`}>Track this order</Link>
-          <Link className="btn btn-ghost btn-pill ct-btn-cont" to="/shop/all">Continue shopping</Link>
+          <Link className="btn btn-ghost btn-pill ct-btn-cont" to="/shop">Continue shopping</Link>
         </div>
       </div>
     </section>

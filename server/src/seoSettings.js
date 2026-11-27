@@ -1,5 +1,5 @@
 // Pure SEO settings: defaults, whitelist + validation, merge, robots.txt check. No database. null / '' means "not set": downstream code omits it.
-import { DEFAULT_TEMPLATES } from './seoTemplate.js';
+import { DEFAULT_TEMPLATES, currentTemplate } from './seoTemplate.js';
 
 export const SEO_FLAGS = { aiGenerate: false, indexNow: false, merchantFeed: false };
 
@@ -51,7 +51,7 @@ export function normaliseSeoSettings(input) {
       if (typeof row[f] !== 'string') { err(`templates.${k}.${f} must be text`); continue; }
       const v = row[f].replace(/[\u0000-\u001F\u007F]/g, ' ').trim();
       if (v.length > 300) err(`templates.${k}.${f} is longer than 300 characters`);
-      else if (v) s.templates[k][f] = v; // empty = use the default
+      else if (v) s.templates[k][f] = currentTemplate(k, f, v); // empty = use the default
     }
   }
 

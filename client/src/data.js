@@ -29,7 +29,7 @@ export const MENUS = [
 ];
 
 /** About Us links, shown in the footer instead of the menu bar. */
-export const ABOUT_LINKS = [int('Message from Managing Director', '/about'), int('Company Profile', '/about'), int('Vision and Mission', '/about'), ext('Our Corporate Clients', 'https://artradeinternational.com/our-clients/'), int('Our All Product Catalog', '/shop/all'), ext('Our Team', 'https://artradeinternational.com/our-team/'), ext('Our Events', 'https://artradeinternational.com/our-events/'), int('Careers', '/careers')];
+export const ABOUT_LINKS = [int('Message from Managing Director', '/about'), int('Company Profile', '/about'), int('Vision and Mission', '/about'), ext('Our Corporate Clients', 'https://artradeinternational.com/our-clients/'), int('Our All Product Catalog', '/shop'), ext('Our Team', 'https://artradeinternational.com/our-team/'), ext('Our Events', 'https://artradeinternational.com/our-events/'), int('Careers', '/careers')];
 
 export const CAT_TINT = { toner: 220, 'copier-toner': 350, ink: 300, printer: 85, copier: 258, computer: 200, scanner: 150, camera: 25, network: 180, parts: 60 };
 export const CAT_FALLBACK = {
@@ -74,7 +74,7 @@ export const DEFAULT_ABOUT = {
   mission: 'Serve public and private sector customers — production, trade, banks, government and NGOs — with modern technology products and dependable support.'
 };
 export const DEFAULT_FOOTER = {
-  tagline: 'Computers, printers, photocopiers and genuine toner for businesses across Bangladesh, since 2011.',
+  tagline: 'Computers, printers, photocopiers and toner for businesses across Bangladesh, since 2011.',
   hours: 'Sat–Thu · 10:00–20:00',
   mobileBanking: 'bKash · Nagad · Upay: 01929-360846',
   email2: 'artrade46@gmail.com'

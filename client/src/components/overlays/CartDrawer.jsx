@@ -10,7 +10,7 @@ function EmptyCart({ onClose }) {
     <div className="ov-cart-empty">
       <span className="ov-cart-empty-ic">⌂</span>
       <b className="ov-cart-empty-title">Your cart is empty</b>
-      <Link to="/shop/all" onClick={onClose} className="btn btn-grad">Browse products →</Link>
+      <Link to="/shop" onClick={onClose} className="btn btn-grad">Browse products →</Link>
     </div>
   );
 }

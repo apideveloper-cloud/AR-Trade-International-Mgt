@@ -3,16 +3,16 @@ import { fmtK, FILTERS0 } from './constants.js';
 import './shop.css';
 
 /** Left column: categories, price range and bands, availability, brand and the WhatsApp help box. */
-export default function FilterSidebar({ cats, cat, products, f, set, setF, nAct, pLo, pHi, bands, nStock, nSale, nNew, brandsHere }) {
+export default function FilterSidebar({ cats, cat, products, f, set, setF, nAct, pLo, pHi, bands, nStock, nSale, nNew, brandsHere, open, onClose, count }) {
   const sideCats = [{ id: 'all', t: 'All products' }, ...cats];
   return (
-    <aside className="side">
+    <aside id="shpx-filters" className={'side' + (open ? ' shpx-open' : '')} aria-label="Filters">
       <div className="sbox cat-side">
         <div className="hd"><span><i>☰</i>Categories</span><small>{cats.length} groups</small></div>
         {sideCats.map(c => {
           const ini = c.id === 'all' ? '✦' : c.t.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
           return (
-            <Link key={c.id} to={'/shop/' + c.id} className={'cat-link' + (c.id === cat ? ' on' : '')}>
+            <Link key={c.id} to={c.id === 'all' ? '/shop' : '/shop/' + c.id} className={'cat-link' + (c.id === cat ? ' on' : '')}>
               <span className="ini">{ini}</span><span className="nm">{c.t}</span><span className="ct">{c.id === 'all' ? products.length : products.filter(p => p.cat === c.id).length}</span>
             </Link>
           );
@@ -44,6 +44,7 @@ export default function FilterSidebar({ cats, cat, products, f, set, setF, nAct,
         <div className="chips">{['all', ...brandsHere].map(b => <button key={b} className={'fchip lg' + (f.brand === b ? ' on' : '')} onClick={() => set({ brand: b })}>{b === 'all' ? 'All brands' : b}</button>)}</div>
       </div>
       <div className="help"><b>Can't find your model?</b><span>Send us your printer model — we'll confirm the right toner in minutes.</span><a href="https://wa.me/8801977554401" target="_blank" rel="noreferrer">WhatsApp us</a></div>
+      <button type="button" className="shpx-filt-done" onClick={onClose}>Show {count} {count === 1 ? 'product' : 'products'}</button>
     </aside>
   );
 }

@@ -1,4 +1,5 @@
 import { Component, useEffect } from 'react';
+import { hideSplash } from '../splash.js';
 
 // The other error screens share the look of the 404 page. They use plain links on purpose: a full page load also clears a crashed app.
 const PHONE = '+880 1977-554401';
@@ -89,6 +90,6 @@ export const LoadFailedPage = () => (typeof navigator !== 'undefined' && navigat
 export class ErrorBoundary extends Component {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
-  componentDidCatch(err) { console.error(err); }
+  componentDidCatch(err) { console.error(err); hideSplash(); }
   render() { return this.state.failed ? <ServerErrorPage /> : this.props.children; }
 }

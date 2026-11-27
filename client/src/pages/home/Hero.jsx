@@ -56,6 +56,9 @@ export default function Hero() {
   const [prev, setPrev] = useState(null);
   const [tick, setTick] = useState(0);
   const paused = useRef(false);
+  // at first only the slide on screen is filled, so the other banners do not compete with it on a slow connection; they follow before the first change
+  const [warm, setWarm] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setWarm(true), 3000); return () => clearTimeout(t); }, []);
   const go = n => {
     const k = ((n % slides.length) + slides.length) % slides.length;
     setI(cur => { if (cur !== k) { setPrev(cur); setTick(t => t + 1); } return k; });
@@ -68,11 +71,11 @@ export default function Hero() {
 
   return (
     <div className="hero" onMouseEnter={() => { paused.current = true; }} onMouseLeave={() => { paused.current = false; }}>
-      <h1 className="seo-h1">AR Trade International: genuine toner, printers and copiers in Bangladesh</h1>{/* the one page heading, whatever the first slide is (an image slide has none) */}
+      <h1 className="seo-h1">AR Trade International: toner, printers and copiers in Bangladesh</h1>{/* the one page heading, whatever the first slide is (an image slide has none) */}
       <div key={tick} className={'sweep' + (tick ? ' go' : '')} />
       {slides.map((s, k) => (
         <div key={k} className={'slide' + (k === i ? ' on' : k === prev ? ' was' : '')} aria-hidden={k !== i}>
-          {s.type === 'image' ? <ImageSlide s={s} /> : <DesignSlide s={s} k={k} tk={tk} />}
+          {(warm || k === i || k === prev) && (s.type === 'image' ? <ImageSlide s={s} /> : <DesignSlide s={s} k={k} tk={tk} />)}
         </div>
       ))}
       <div className="dots">{slides.map((_, k) => <button key={k} type="button" title="Slide" aria-label={`Go to slide ${k + 1}`} onClick={() => go(k)} style={{ width: k === i ? 26 : 7, background: k === i ? '#fff' : 'rgba(255,255,255,.5)' }} />)}</div>

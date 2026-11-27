@@ -13,11 +13,11 @@ import './blog.css';
 export default function BlogPost() {
   const { slug } = useParams();
   const [d, setD] = useState(null);
-  const [all, setAll] = useState([]);
+  const [all, setAll] = useState(null); // null while the list is on its way: the side menu reserves its space
   const [missing, setMissing] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  useEffect(() => { let live = true; api.get('/blog').then(r => { if (live) setAll(r.posts); }).catch(() => {}); return () => { live = false; }; }, []);
+  useEffect(() => { let live = true; api.get('/blog').then(r => { if (live) setAll(r.posts); }).catch(() => { if (live) setAll([]); }); return () => { live = false; }; }, []);
   useEffect(() => {
     setD(null); setMissing(false); setFailed(false); window.scrollTo(0, 0);
     let live = true; // a slow answer for the previous article must not overwrite the one now open
@@ -67,7 +67,7 @@ export default function BlogPost() {
             </div>
           )}
         </article>
-        <Sidebar posts={all} current={post.slug} toc={body.toc} />
+        <Sidebar posts={all || []} waiting={all === null} current={post.slug} toc={body.toc} />
       </div>
     </section>
   );

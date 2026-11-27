@@ -1,5 +1,6 @@
 /* Servicing pages (landing + detail). Prefix sv-. Rules are doubled-up (.sv .x) so they beat the shared info-pages.css / blog.css rules the old inline styles overrode. */
-.sv-loading { padding: 80px; text-align: center; }
+/* at least a full screen tall, so the footer is not pulled into view and then pushed away when the page arrives */
+.sv-loading { min-height: 100vh; box-sizing: border-box; padding: 80px; text-align: center; }
 .sv.sv-page { max-width: 1600px; margin: 0 auto; padding: 24px 28px 40px; display: flex; flex-direction: column; gap: 28px; }
 
 /* hero */
@@ -40,4 +41,5 @@
 /* detail page */
 .sv-detail.bpost { max-width: 900px; }
 .sv-detail .crumbs { margin-bottom: 18px; }
+.sv-detail .svc-cover { aspect-ratio: 16 / 9; } /* room is kept before the picture arrives (it is contained, never cropped) */
 .sv-detail .sv-crumb-cur { color: #16181d; }

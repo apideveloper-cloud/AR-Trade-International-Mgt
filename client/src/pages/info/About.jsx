@@ -2,6 +2,7 @@ import ClientLogos from '../../components/ClientLogos.jsx';
 import { DEFAULT_ABOUT, withDefaults } from '../../data.js';
 import { useStore } from '../../store.jsx';
 import './info.css';
+import { StaticFaq } from './PageExtra.jsx';
 
 /** Vision / Mission card. */
 function VisionCard({ title, text }) {
@@ -37,6 +38,7 @@ export function About() {
         </div>
       </div>
       <ClientLogos />
+      <StaticFaq id="about" />
     </section>
   );
 }

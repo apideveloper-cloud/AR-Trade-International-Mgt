@@ -17,14 +17,14 @@ const navHtml = cats => `<nav aria-label="Main">${list([
 const footHtml = site => `<footer><p>${esc(NAME)}${site.address ? ' – ' + esc(site.address) : ''}${site.phone ? '. Phone: ' + esc(site.phone) : ''}</p></footer>`;
 const crumbs = items => `<nav aria-label="Breadcrumb"><ol>${items.map(([name, href]) => `<li>${href ? a(href, name) : esc(name)}</li>`).join('')}</ol></nav>`;
 
-export function productFallback({ x, cat, price, related, cats, site, desc, extra = '' }) {
+export function productFallback({ x, cat, price, related, cats, site, desc, img, brandPage, extra = '' }) {
   const spec = [['Brand', x.brand], ['Part number', x.part], ['SKU', x.sku], ['Technology', x.tech], ['Colour', x.color], ['Page yield', x.yield_info], ['Compatible printers', x.compat], ['Warranty', x.warranty_text]]
     .filter(([, v]) => String(v || '').trim());
   return wrap(`${navHtml(cats)}<main>${crumbs([['Home', '/'], [cat?.title || 'Shop', cat ? '/shop/' + cat.id : '/shop'], [x.name]])}
-<article><h1>${esc(x.name)}</h1>
+<article><h1>${esc(x.name)}</h1>${img?.src ? `\n<img src="${esc(img.src)}" alt="${esc(img.alt || x.name)}">` : ''}
 <p>${Number(price) > 0 ? `Price: ${taka(price)}. ${stockText(x)}` : 'Price on request: call or message us for the latest price.'}</p>
 ${desc ? `<section><h2>About this product</h2><p>${esc(desc)}</p></section>` : ''}
-${spec.length ? `<section><h2>Specifications</h2><dl>${spec.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(String(v).slice(0, 400))}</dd>`).join('')}</dl></section>` : ''}
+${spec.length ? `<section><h2>Specifications</h2><dl>${spec.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${k === 'Brand' && brandPage ? a('/brand/' + brandPage, v) : esc(String(v).slice(0, 400))}</dd>`).join('')}</dl></section>` : ''}
 ${related.length ? `<section><h2>More ${esc(cat?.title || 'products')}</h2>${list(related.map(productLine))}</section>` : ''}${extra}</article></main>${footHtml(site)}`);
 }
 

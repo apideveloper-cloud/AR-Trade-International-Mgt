@@ -21,7 +21,7 @@ import SpecTabs from './SpecTabs.jsx';
 import RelatedProducts from './RelatedProducts.jsx';
 import HowToOrder from './HowToOrder.jsx';
 import StickyBuyBar from './StickyBuyBar.jsx';
-import { galleryViews, hasWarranty, specRows, stockInfo } from './productHelpers.js';
+import { galleryViews, genuineClaim, hasWarranty, specRows, stockInfo } from './productHelpers.js';
 import { useFullRecord, useProductSeo, useReviews, useRevealed, useScrolledPast } from './useProductEffects.js';
 import '../../productStyles.css';
 import './product-extra.css';
@@ -54,6 +54,7 @@ export default function Product() {
 
   if (!p) return <NotFound />;
   const warranty = hasWarranty(full && 'warranty' in full ? full : p); // admin: Product Entry > Warranty (Yes | No)
+  const genuine = genuineClaim(p.name);
   const views = galleryViews(full);
   const cat = cats.find(c => c.id === p.cat);
   const buyable = !!p.price && p.stock > 0;
@@ -73,13 +74,13 @@ export default function Product() {
       <div className="pdp2-grid">
         <div className="pdp2-gal">
           <Gallery p={p} views={views} view={view} setView={setView} stock={stock} off={offPct(p)} onExpand={() => setBox(true)} />
-          <TrustCards warranty={warranty} />
+          <TrustCards warranty={warranty} genuine={genuine} />
         </div>
 
         <div className="pdp2-info">
-          <ProductSummary p={p} cat={cat} prev={prev} next={next} rv={rv} off={offPct(p)} stock={stock} rows={rows} works={works} dlv={dlv} />
+          <ProductSummary p={p} cat={cat} prev={prev} next={next} rv={rv} off={offPct(p)} stock={stock} rows={rows} works={works} dlv={dlv} warranty={warranty} />
           <BuyBox ref={buyRef} p={p} buyable={buyable} qty={qty} setQty={setQty} wa={wa} />
-          <DeliveryPerks site={site} />
+          <DeliveryPerks site={site} genuine={genuine} warranty={warranty} />
           {offers.length > 0 && <OfferRail offers={offers} resetKey={id} />}
           <ShareRow name={p.name} />
         </div>
@@ -87,7 +88,7 @@ export default function Product() {
 
       <div className="pd-lower">
         <div className="pd-left">
-          <SpecTabs full={full} rows={rows} dlv={dlv} site={site} resetKey={id} />
+          <SpecTabs full={full} rows={rows} dlv={dlv} site={site} resetKey={id} genuine={genuine} />
           <ProductVideo video={full?.video || p.video || null} />
           <Reviews pid={p.id} data={rv} user={user} onLogin={() => setLoginOpen(true)} onSubmitted={loadRv} />
           <RelatedProducts p={p} products={products} />

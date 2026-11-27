@@ -6,6 +6,7 @@ import { copyText, fmt, offPct } from '../../api.js';
 import { useStore } from '../../store.jsx';
 import PopupShell from './PopupShell.jsx';
 import usePopupSlot from './usePopupSlot.js';
+import usePhone from './usePhone.js';
 import './overlays.css';
 
 /** Home-page "Mega Toner Sale" popup, shown once per browser session (as in the design). */
@@ -14,6 +15,7 @@ export default function PromoPopup() {
   const { products, site } = useStore();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const phone = usePhone();
   useEffect(() => {
     if (pathname !== '/') return undefined;
     const mode = site.popupMode || 'one';
@@ -24,11 +26,31 @@ export default function PromoPopup() {
     return () => clearTimeout(t);
   }, [pathname, site.popupMode, site.promoDelay]);
   usePopupSlot('promo', open);
+  // the phone sheet leaves the page usable, so the visitor can move on while it is open: it belongs to the home page only
+  useEffect(() => {
+    if (!open || !phone || pathname === '/') return;
+    try { sessionStorage.setItem('arPromoSeen', '1'); } catch { /* storage unavailable */ }
+    setOpen(false);
+  }, [open, phone, pathname]);
   if (!open) return null;
 
   const src = products.filter(p => p.img && p.old && p.price).map(p => ({ p, off: offPct(p) })).sort((a, b) => b.off - a.off);
   const close = () => { try { sessionStorage.setItem('arPromoSeen', '1'); } catch { /* storage unavailable */ } setOpen(false); };
   const copy = () => copyText(site.coupon).then(ok => { if (ok) setCopied(true); });
+
+  if (phone) {
+    return (
+      <PopupShell sheet panelClass="pxpop-promo" label="Mega Toner Sale offer">
+        <button type="button" className="pxpop-x" onClick={close} title="Close" aria-label="Close offer">×</button>
+        <b className="pxpop-title">Mega Toner Sale: up to {src.length ? src[0].off : 20}% off</b>
+        <div className="pxpop-row">
+          <span className="pxpop-code">Extra {site.couponPct}% off with code <b>{site.coupon}</b></span>
+          <button type="button" className="pxpop-copy" onClick={copy}>{copied ? 'Copied ✓' : 'Copy'}</button>
+        </div>
+        <Link to="/offers" className="pxpop-cta" onClick={close}>Shop the offer now →</Link>
+      </PopupShell>
+    );
+  }
 
   return (
     <PopupShell onClose={close} panelClass="promo-pop">

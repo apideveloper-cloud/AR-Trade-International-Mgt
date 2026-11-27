@@ -24,7 +24,7 @@ export default function SummaryAside({ c }) {
       <div className="tot"><b className="ct-tot-l">Total</b><b>{fmt(shownTotal)}</b></div>
       <span className="ct-vat-note">Excluding all Govt VAT &amp; taxes</span>
       <button className="btn btn-blue ct-place" disabled={busy}>{busy ? 'Placing order…' : online ? 'Pay & place order' : 'Place order'}</button>
-      <div className="trust"><span>🔒 Secure checkout</span><span>🚚 Fast delivery</span><span>✓ Genuine products</span></div>
+      <div className="trust"><span>🔒 Secure checkout</span><span>🚚 Fast delivery</span><span>✓ Cash on delivery</span></div>
       <span className="ct-call">We will call you on your mobile number to confirm this order.</span>
     </aside>
   );

@@ -98,7 +98,9 @@ test('storeLd: minimal settings keep the current block; extras only when present
   assert.equal(b.openingHoursSpecification.length, 1);
   assert.deepEqual(b.sameAs, ['https://fb.com/x']);
   assert.ok(!('geo' in storeLd({ base, site: { delivery: { office: { lat: '', lng: '' } } } })));
-  assert.deepEqual(sameAsOf({ facebook: 'https://f', x: '', y: 'javascript:1' }), ['https://f']);
+  assert.deepEqual(sameAsOf({ facebook: 'https://facebook.com/artrade', x: '', y: 'javascript:1' }), ['https://facebook.com/artrade']);
+  // a bare site address names no profile
+  assert.deepEqual(sameAsOf({ x: 'https://x.com', youtube: 'https://www.youtube.com/', li: 'https://www.linkedin.com/company/ar', fb: 'https://facebook.com/profile.php?id=7', bad: 'https://' }), ['https://www.linkedin.com/company/ar', 'https://facebook.com/profile.php?id=7']);
 });
 
 test('isVariantQuery', () => {

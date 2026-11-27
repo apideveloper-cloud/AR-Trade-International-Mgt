@@ -28,3 +28,9 @@
 .m-list .m-call { margin-top: 14px; justify-content: center; border: 0; border-radius: 14px; background: linear-gradient(135deg, #3aa0ff, #4f6bff); color: #fff; }
 @keyframes mFade { from { opacity: 0; } } @keyframes mSlide { from { transform: translateX(-100%); } }
 @media (prefers-reduced-motion: reduce) { .m-scrim, .m-drawer { animation: none; } }
+
+/* Phones: iOS zooms the page when a focused field has text under 16px. Storefront only (.site, the sign-in box and the chat); admin pages have none of these. */
+@media (max-width: 700px) {
+  .site input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), .site select, .site textarea,
+  .login input:not([type="checkbox"]), .chat input:not([type="checkbox"], [type="radio"]), .chat select, .chat textarea { font-size: 16px !important; }
+}

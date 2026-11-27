@@ -1,3 +1,4 @@
+import { startTransition, useEffect, useState } from 'react';
 import CategoryRails from '../components/CategoryRails.jsx';
 import ClientLogos from '../components/ClientLogos.jsx';
 import { useStore } from '../store.jsx';
@@ -12,10 +13,19 @@ import PriceAlert from './home/PriceAlert.jsx';
 import Services from './home/Services.jsx';
 import './home/home.css';
 
+let drawnOnce = false; // after the first time, coming back to Home draws the whole page at once
+
 /** Storefront home page: hero, perks, category/product sections (each toggled from Admin), brands, clients, price alert. */
 export default function Home() {
   const { content, site } = useStore();
   const sec = content.sections;
+  // the first screens are drawn first; everything further down follows just after, in small slices that do not freeze the phone
+  const [rest, setRest] = useState(drawnOnce);
+  useEffect(() => {
+    if (rest) return undefined;
+    const t = setTimeout(() => startTransition(() => { drawnOnce = true; setRest(true); }), 120);
+    return () => clearTimeout(t);
+  }, [rest]);
   return (
     <div className="hm-page">
       <section className="hero-row">
@@ -31,13 +41,17 @@ export default function Home() {
       )}
       {sec.categories && <Categories />}
       {sec.popular && <Popular />}
-      <CategoryRails />
-      {sec.offer && site.showOffer !== false && <Offer />}
-      {sec.fresh && <Fresh />}
-      {sec.services && <Services />}
-      {sec.brands && <Brands />}
-      {sec.clients !== false && <section className="sec hm-pt-36"><ClientLogos variant="marquee" eyebrow="TRUSTED BY" title="Our corporate clients" /></section>}
-      {sec.alert && <PriceAlert />}
+      {rest && (
+        <>
+          <CategoryRails />
+          {sec.offer && site.showOffer !== false && <Offer />}
+          {sec.fresh && <Fresh />}
+          {sec.services && <Services />}
+          {sec.brands && <Brands />}
+          {sec.clients !== false && <section className="sec hm-pt-36"><ClientLogos variant="marquee" eyebrow="TRUSTED BY" title="Our corporate clients" /></section>}
+          {sec.alert && <PriceAlert />}
+        </>
+      )}
     </div>
   );
 }

@@ -1,0 +1,15 @@
+/* Intro text and FAQ block shared by the list and info pages. Prefix pxtra-. */
+.pxtra-intro { max-width: 560px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.pxtra-intro p { margin: 0; color: #4d5466; font-size: 14px; line-height: 1.55; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.pxtra-intro p.pxtra-open { display: block; }
+.pxtra-intro button { border: 0; background: transparent; padding: 4px 0; font-size: 13px; font-weight: 700; color: oklch(0.45 0.16 252); }
+.pxtra-faq { width: 100%; max-width: 860px; display: flex; flex-direction: column; gap: 10px; margin: 28px auto 0; text-align: left; }
+.pxtra-faq h2 { margin: 0 0 4px; font-size: 24px; font-weight: 800; letter-spacing: -.02em; color: var(--navy); }
+.pxtra-faq .faq summary { overflow-wrap: anywhere; }
+.pxtra-faq .faq p { white-space: pre-line; }
+@media (max-width: 760px) {
+  .pxtra-intro p { -webkit-line-clamp: 2; }
+  .pxtra-intro button { min-height: 44px; margin: -8px 0; }
+  .pxtra-faq h2 { font-size: 20px; }
+  .pxtra-faq .faq summary { padding: 10px 0; margin: -10px 0; }
+}

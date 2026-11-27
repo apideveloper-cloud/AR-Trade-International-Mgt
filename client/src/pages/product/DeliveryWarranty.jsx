@@ -3,7 +3,7 @@ import { fmt } from '../../api.js';
 const TRACK = ['Order placed', 'Confirmation call', 'Packed & dispatched', 'Delivered'];
 
 /** The "Delivery & warranty" tab: fee table, order tracker and warranty cover. */
-export default function DeliveryWarranty({ dlv, site }) {
+export default function DeliveryWarranty({ dlv, site, genuine }) {
   return (
     <div className="dw">
       <section className="dw-card">
@@ -20,9 +20,9 @@ export default function DeliveryWarranty({ dlv, site }) {
         </ol>
       </section>
       <section className="dw-card">
-        <header><h3>Warranty &amp; returns</h3><span>100% original products</span></header>
+        <header><h3>Warranty &amp; returns</h3>{genuine && <span>100% original product</span>}</header>
         <div className="dw-cols">
-          <div><h4 className="ok">Covered</h4><ul><li>Manufacturer defects</li><li>Warranty per manufacturer &amp; BCS policy</li><li>Genuine, sealed original stock</li></ul></div>
+          <div><h4 className="ok">Covered</h4><ul><li>Manufacturer defects</li><li>Warranty per manufacturer &amp; BCS policy</li>{genuine && <li>Genuine, sealed original stock</li>}</ul></div>
           <div><h4 className="no">Not covered</h4><ul><li>Physical damage</li><li>Water damage</li><li>Burn damage</li></ul></div>
         </div>
         <div className="dw-foot"><i>i</i>Prices of tech products may change without notice due to market volatility.</div>

@@ -1,12 +1,16 @@
 // Public content: servicing / clients / company pages and the blog, both managed from the admin console.
 import { pool } from '../db.js';
 import { fail, parseJson, wrap } from '../util.js';
+import { pageExtra } from '../pageExtra.js';
 
 const pageOut = r => ({ id: r.id, slug: r.slug, group: r.grp, title: r.title, metaTitle: r.meta_title || '', excerpt: r.excerpt, cover: r.cover, images: parseJson(r.images) || [], body: r.body });
 const blogOut = r => ({ slug: r.slug, title: r.title, category: r.category, cover: r.cover, excerpt: r.excerpt, date: r.published, author: r.author });
 const BLOG_LIST_COLS = 'slug, title, category, cover, excerpt, author, DATE_FORMAT(published, "%Y-%m-%d") AS published';
 
 export function mountContentRoutes(app) {
+  // intro text and questions of a category, brand or static page (empty for anything unknown or hidden)
+  app.get('/api/page-extra', wrap(async (req, res) => res.json(await pageExtra(req.query.type, req.query.id))));
+
   app.get('/api/pages', wrap(async (req, res) => {
     const g = ['servicing', 'clients', 'company'].includes(req.query.group) ? req.query.group : null;
     const [rows] = await pool.query(`SELECT * FROM site_pages WHERE status = 'Published' ${g ? 'AND grp = ?' : ''} ORDER BY grp, sort_order, id`, g ? [g] : []);

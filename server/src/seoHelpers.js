@@ -21,10 +21,21 @@ export function productTitle(name, priced) {
   return options.find(t => t.length <= 60) || clip(n, 60);
 }
 
+/** May a product be called genuine? Only when its own name says original / genuine and not that it is compatible, China made or refilled
+ *  (the shop sells both kinds). Keep equal to genuineClaim in client/src/pages/product/productHelpers.js. */
+export const genuineClaim = name => !/compatible|china|refill|remanufactur/i.test(String(name || '')) && /\b(?:original|genuine)\b/i.test(String(name || ''));
+
+/** True when a text is mostly Bangla: more Bangla characters than Latin letters (the page is then served as lang="bn"). */
+export const mostlyBangla = text => {
+  const s = String(text || '');
+  return (s.match(/[ঀ-৿]/g) || []).length > (s.match(/[A-Za-z]/g) || []).length;
+};
+
 /** Meta description of at most 155 characters: what it is, the price (when there is one), and the real benefits. */
 export function productDescription({ name, price, cod = true }) {
   const n = oneLine(name), priced = Number(price) > 0;
-  const tail = priced ? ` Genuine product, fast delivery in Dhaka${cod ? ' and cash on delivery' : ''}.` : ' Genuine product with fast delivery in Dhaka. Call or message us for the latest price.';
+  const claim = genuineClaim(n);
+  const tail = priced ? ` ${claim ? 'Genuine product, fast' : 'Fast'} delivery in Dhaka${cod ? ' and cash on delivery' : ''}.` : ` ${claim ? 'Genuine product with fast' : 'Fast'} delivery in Dhaka. Call or message us for the latest price.`;
   const make = nm => (priced ? `Buy ${nm} at ${taka(price)} in Bangladesh.` : `${nm} from ${NAME}, Dhaka.`) + tail;
   let d = make(n);
   if (d.length > 155) d = make(clip(n, Math.max(10, n.length - (d.length - 155) - 1)));
@@ -260,7 +271,7 @@ export const redirectTarget = t => { const s = String(t || ''); return /^https:\
  * Keeps built documents ({ body, count, meta }) until markDirty() is called or ttlMs passes. A rebuild is lazy (on the next get) and one
  * in-flight build per key is shared by concurrent callers. A build that started before markDirty() is stored but stays stale.
  */
-export function makeSitemapCache({ now = Date.now, ttlMs = 600000 } = {}) {
+export function makeSitemapCache({ now = Date.now, ttlMs = 600000, max = 60 } = {}) {
   let version = 0;
   const entries = new Map(), flight = new Map();
   const valid = e => !!e && e.version === version && now() - e.at < ttlMs;
@@ -277,6 +288,7 @@ export function makeSitemapCache({ now = Date.now, ttlMs = 600000 } = {}) {
       const p = (async () => {
         const r = await build();
         const ent = { body: r.body, count: r.count ?? 0, meta: r.meta, at: now(), version: v };
+        if (!entries.has(key) && entries.size >= max) entries.delete(entries.keys().next().value); // a key holds the address asked for: made-up Host headers must not grow this without end
         entries.set(key, ent);
         return ent;
       })().finally(() => flight.delete(key));

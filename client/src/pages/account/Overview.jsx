@@ -35,7 +35,7 @@ export default function Overview({ orders, profile, reminders }) {
         <div className="ac-card ac-card-flush">
           <CardHead title="Recent orders" right={<Link to="/account/orders" className="ac-link">View all →</Link>} />
           {orders === null && <Loading />}
-          {orders && !recent.length && <div className="ac-empty-note">No orders yet. <Link to="/shop/all" className="ac-link-strong">Start shopping</Link></div>}
+          {orders && !recent.length && <div className="ac-empty-note">No orders yet. <Link to="/shop" className="ac-link-strong">Start shopping</Link></div>}
           {recent.map(o => (
             <Link key={o.id} to={'/account/orders/' + o.id} className="ac-row">
               <Thumb src={o.items[0]?.img} size={44} />

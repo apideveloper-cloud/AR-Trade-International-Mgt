@@ -3,6 +3,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import { productPath } from './slug.js';
 import { NAME, clip, dayOf, esc, plain } from './seoHelpers.js';
+import { cleanImported } from './importedText.js';
 
 export const FEED_CAP = 5000;
 const CTRL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
@@ -60,7 +61,7 @@ export function feedItem(p, ctx) {
     id: line(p.sku) || String(p.id),
     title: clip(name, 150),
     // the imported catalogue text often starts with "Short:" and is a long spec dump: drop the marker and keep the first 1,500 characters
-    description: clip((line(p.description) || line(p.short_desc)).replace(/^Short:\s*/i, '') || `${name} from ${c.siteName}, Dhaka, Bangladesh.`, 1500),
+    description: clip((line(cleanImported(p.description)) || line(cleanImported(p.short_desc))).replace(/^Short:\s*/i, '') || `${name} from ${c.siteName}, Dhaka, Bangladesh.`, 1500),
     link: c.base + productPath(p),
     image_link: imgs[0],
     availability: availabilityText(p)

@@ -49,16 +49,16 @@ test('default product description equals productDescription() whenever today ful
     const want = productDescription({ name: x.name, price: x.price });
     assert.ok(got.length <= 155, got);
     const priced = Number(x.price) > 0;
-    const full = priced ? `Buy ${v.product_name} at ৳${v.price} in Bangladesh. Genuine product, fast delivery in Dhaka and cash on delivery.` : `${v.product_name} from AR Trade International, Dhaka. Genuine product with fast delivery in Dhaka. Call or message us for the latest price.`;
+    const full = priced ? `Buy ${v.product_name} at ৳${v.price} in Bangladesh. Fast delivery in Dhaka and cash on delivery.` : `${v.product_name} from AR Trade International, Dhaka. Fast delivery in Dhaka. Call or message us for the latest price.`;
     if (full.length <= 155) { assert.equal(got, want, x.name); n++; }
   }
   assert.ok(n >= 8);
 });
 
 test('documented description difference: too long drops COD wording instead of shortening the name', () => {
-  const name = 'Canon imageRUNNER ADVANCE DX C5840i Colour Multifunction Photocopier';
+  const name = 'Canon imageRUNNER ADVANCE DX C5840i Colour Multifunction Photocopier Machine A3 Series';
   const got = renderTemplate(DEFAULT_TEMPLATES.product.description, varsFor('product', { name, price: 450000 }, settings), { max: 155 });
-  assert.ok(got.endsWith('fast delivery in Dhaka.') && got.length <= 155 && !/cash on delivery/.test(got), got);
+  assert.ok(got.endsWith('Fast delivery in Dhaka.') && got.length <= 155 && !/cash on delivery/.test(got), got);
 });
 
 test('grammar: variables, optional groups, if/else, escapes', () => {
@@ -117,11 +117,11 @@ test('default templates for category, brand, blog, page, home', () => {
   const t = DEFAULT_TEMPLATES;
   const cat = varsFor('category', { title: 'Toner Cartridges', description: 'Original toner.' }, settings);
   assert.equal(renderTemplate(t.category.title, cat, { max: 60 }), 'Toner Cartridges Price in Bangladesh | AR Trade');
-  assert.equal(renderTemplate(t.category.description, cat, { max: 155 }), 'Buy genuine toner cartridges online in Bangladesh. Original toner. Best prices and fast delivery in Dhaka.');
-  assert.equal(renderTemplate(t.category.description, varsFor('category', { title: 'Ink' }, settings), { max: 155 }), 'Buy genuine ink online in Bangladesh. Best prices and fast delivery in Dhaka.');
+  assert.equal(renderTemplate(t.category.description, cat, { max: 155 }), 'Buy toner cartridges online in Bangladesh. Original toner. Best prices and fast delivery in Dhaka.');
+  assert.equal(renderTemplate(t.category.description, varsFor('category', { title: 'Ink' }, settings), { max: 155 }), 'Buy ink online in Bangladesh. Best prices and fast delivery in Dhaka.');
   const b = varsFor('brand', { name: 'HP' }, settings);
   assert.equal(renderTemplate(t.brand.title, b, { max: 60 }), 'HP Price in Bangladesh | AR Trade International');
-  assert.equal(renderTemplate(t.brand.description, b), 'Buy genuine HP printers, toner and accessories in Bangladesh from AR Trade International, Dhaka.');
+  assert.equal(renderTemplate(t.brand.description, b), 'Buy HP printers, toner and accessories in Bangladesh from AR Trade International, Dhaka.');
   assert.equal(renderTemplate(t.blog.title, varsFor('blog', { title: 'Tips' }, settings)), 'Tips | AR Trade International');
   assert.equal(renderTemplate(t.page.title, varsFor('page', { title: 'About' }, settings)), 'About | AR Trade International');
   assert.equal(renderTemplate(t.home.title, varsFor('home', null, settings)), 'AR Trade International | Printers, Toner & Copiers in Dhaka');

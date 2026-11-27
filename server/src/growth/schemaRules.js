@@ -90,7 +90,8 @@ function productRules(p, out) {
   if (!filled(p.name)) out.push({ type: 'Product', severity: 'error', code: 'product_name_missing', detail: 'Product has no name' });
   if (!filled(p.image)) out.push({ type: 'Product', severity: 'error', code: 'product_image_missing', detail: `Product ${n} has no image` });
   const offers = arr(p.offers).filter(isObj);
-  if (!offers.length) out.push({ type: 'Product', severity: 'error', code: 'product_offers_missing', detail: `Product ${n} has no offers` });
+  // Google accepts a Product with only a review or a rating (a price-0 product page with neither has no Product block at all, so nothing to report here)
+  if (!offers.length && !filled(p.aggregateRating) && !filled(p.review)) out.push({ type: 'Product', severity: 'error', code: 'product_offers_missing', detail: `Product ${n} has no offers` });
   offers.forEach((o, i) => offerRules(o, out, offers.length > 1 ? `offer ${i + 1}` : ''));
   if (!filled(p.brand)) out.push({ type: 'Product', severity: 'warning', code: 'product_brand_missing', detail: `Product ${n} has no brand` });
   if (!['sku', 'gtin', 'gtin8', 'gtin12', 'gtin13', 'gtin14', 'mpn'].some(k => filled(p[k]))) out.push({ type: 'Product', severity: 'warning', code: 'product_identifier_missing', detail: `Product ${n} has no sku, gtin or mpn` });

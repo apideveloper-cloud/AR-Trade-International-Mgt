@@ -24,7 +24,7 @@ export default function Categories() {
   const top = cards.slice(0, 3), rest = cards.slice(3);
   return (
     <section className="sec">
-      <SectionHead kick={L.catKick} title={L.catTitle}><Link to="/shop/all" className="btn hm-browse-btn">Browse all products →</Link></SectionHead>
+      <SectionHead kick={L.catKick} title={L.catTitle}><Link to="/shop" className="btn hm-browse-btn">Browse all products →</Link></SectionHead>
       <div className="cat-grid hm-cat-grid">
         {top.map((c, k) => k === 0 ? (
           <Link key={c.id} to={'/shop/' + c.id} className="cat-feat hm-cat-wide">

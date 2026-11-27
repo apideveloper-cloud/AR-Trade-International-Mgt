@@ -1,5 +1,6 @@
 /* Shop page: classes moved out of inline styles (prefix shpx- is unique to this area). */
 .page.shpx-page { padding: 24px 28px 40px; }
+.shpx-filt-btn, .shpx-filt-done { display: none; }
 .shop-top .shpx-head { display: flex; flex-direction: column; gap: 6px; }
 .shop-top .shpx-count { color: #5d6270; font-size: 14px; }
 .seg button .shpx-vi { font-size: 14px; line-height: 1; }
@@ -34,3 +35,34 @@
 .lrow .shimmer.shpx-skr-img { aspect-ratio: 1; border-radius: 14px; }
 .lrow .shimmer.shpx-skr-mid { height: 60px; border-radius: 8px; }
 .lrow .shimmer.shpx-skr-btn { height: 40px; width: 140px; border-radius: 999px; }
+
+/* Phones: the filter column folds behind the "Filters" button and the blocks above the grid are tightened,
+   so the products show on the first screen. */
+@media (max-width: 760px) {
+  .page.shpx-page { padding: 12px 14px 32px; }
+  .shpx-page .crumbs { margin-bottom: 8px; }
+  .shpx-page .shop-top { margin-bottom: 12px; gap: 10px; }
+  .shop-top .shpx-head { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; width: 100%; }
+  .shpx-page .shpx-head .h1 { font-size: 26px; line-height: 1.15; }
+  .shpx-head .pxtra-intro { flex-basis: 100%; }
+  .shpx-page .shop-tools { width: 100%; gap: 8px; }
+  .shop-tools .shpx-filt-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px; border: 1px solid var(--navy); border-radius: 999px; background: var(--navy); color: #fff; font-size: 13.5px; font-weight: 800; }
+  .shpx-filt-btn b { min-width: 20px; height: 20px; border-radius: 999px; background: #fff; color: var(--navy); display: grid; place-items: center; font-size: 11px; }
+  .shpx-page .shop-tools .toggle { min-height: 44px; padding-right: 10px; gap: 7px; font-size: 12.5px; }
+  .shpx-page .shop-tools .seg { padding: 2px; }
+  .shpx-page .shop-tools .seg button { min-height: 40px; }
+  .shop-tools .seg button .shpx-vt { display: none; }
+  .shop-tools .seg button .shpx-vi { min-width: 16px; text-align: center; }
+  .shpx-page .shop-tools .seg.shpx-sort { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .shpx-page .shop-body { gap: 14px; }
+  .shop-body .side { display: none; position: static; flex-basis: 100%; max-width: none; }
+  .shop-body .side.shpx-open { display: flex; }
+  .side .shpx-filt-done { display: block; min-height: 48px; border: 0; border-radius: 14px; background: var(--navy); color: #fff; font-size: 15px; font-weight: 800; }
+  .side .cat-link, .side .chk { min-height: 44px; }
+  .side .fchip { min-height: 44px; padding-left: 14px; padding-right: 14px; }
+  .side .minmax label { min-height: 44px; }
+  .side .range { height: 32px; }
+  .side .active-f button { min-height: 44px; }
+  .shpx-page .shop-pg.top { display: none; } /* the same links are under the grid */
+  .shpx-page .shop-pg-a { min-width: 44px; height: 44px; }
+}

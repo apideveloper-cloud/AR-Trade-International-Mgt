@@ -9,7 +9,7 @@ export function NotFound() {
   const { pathname } = useLocation();
   const nav = useNavigate();
   const [q, setQ] = useState('');
-  const submit = e => { e.preventDefault(); nav('/shop/all' + (q.trim() ? '?q=' + encodeURIComponent(q.trim()) : '')); };
+  const submit = e => { e.preventDefault(); nav(q.trim() ? '/shop/all?q=' + encodeURIComponent(q.trim()) : '/shop'); };
   return (
     <section className="nf" style={{ '--nf-h': 238 }}>
       <CodeArt a="4" b="4" glyph="question" />
@@ -27,7 +27,7 @@ export function NotFound() {
       )}
       <div className="nf-actions">
         <Link to="/" className="btn btn-dark btn-pill">Back to home</Link>
-        <Link to="/shop/all" className="btn btn-pill nf-alt">Browse all products</Link>
+        <Link to="/shop" className="btn btn-pill nf-alt">Browse all products</Link>
         <Link to="/contact" className="nf-link">Need help? Contact us →</Link>
       </div>
     </section>

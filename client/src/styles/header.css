@@ -1,5 +1,5 @@
 /* promo + header */
-.promo { position: relative; background: linear-gradient(90deg, #0b1631, #13265a 50%, #0b1631); color: #e8edf8; overflow: hidden; white-space: nowrap; font-family: var(--bn); font-size: 13px; padding: 8px 0; }
+.promo { position: relative; background: linear-gradient(90deg, #0b1631, #13265a 50%, #0b1631); color: #e8edf8; overflow: hidden; white-space: nowrap; font-family: var(--bn); font-size: 13px; line-height: 21px; padding: 8px 0; }
 .promo > div { display: inline-flex; gap: 56px; animation: marq 45s linear infinite; padding-left: 56px; }
 .promo i { font-style: normal; color: oklch(0.78 0.12 230); }
 .hdr { z-index: 40; background: #fff; color: var(--navy); box-shadow: 0 1px 0 #e6e9f0, 0 14px 30px -26px rgba(11,22,49,.45); position: sticky; top: 0; }

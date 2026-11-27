@@ -8,6 +8,7 @@ import Pager from '../shop/Pager.jsx';
 import '../shop/shop.css';
 import './brand.css';
 import { NotFound } from '../info/NotFound.jsx';
+import { PageFaq, PageIntro, usePageExtra } from '../info/PageExtra.jsx';
 
 /** Crawlable brand page (/brand/:slug): all products of one brand, 24 per page with ?page=N, same pager as the Shop. */
 export default function BrandPage() {
@@ -20,6 +21,7 @@ export default function BrandPage() {
 
   const items = useMemo(() => products.filter(p => brandSlug(p.brand) === slug).sort((a, b) => b.popular - a.popular), [products, slug]);
   const name = items.length ? items[0].brand : '';
+  const extra = usePageExtra(items.length ? 'brand' : null, slug);
 
   // scroll to the top when only the page number changed
   const prev = useRef({ page, slug });
@@ -40,7 +42,7 @@ export default function BrandPage() {
     <section className="page shpx-page brdp-page">
       <div className="crumbs"><Link to="/">Home</Link><span>/</span><span>{name}</span></div>
       <div className="shop-top">
-        <div className="shpx-head"><h1 className="h1">{name}</h1><span className="shpx-count">{items.length} {items.length === 1 ? 'product' : 'products'}</span></div>
+        <div className="shpx-head"><h1 className="h1">{name}</h1><span className="shpx-count">{items.length} {items.length === 1 ? 'product' : 'products'}</span><PageIntro text={extra.intro} /></div>
       </div>
       <div className="shop-body">
         <div className="shop-main">
@@ -52,6 +54,7 @@ export default function BrandPage() {
             <span className="shpx-showing">Showing {offset + 1}–{offset + shown.length} of {items.length}</span>
           </div>
           <Pager where="bottom" {...pagerProps} />
+          {page === 1 && !['q', 'sort', 'view', 'order'].some(k => sp.has(k)) && <PageFaq faq={extra.faq} />}
         </div>
       </div>
     </section>

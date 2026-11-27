@@ -26,7 +26,7 @@ export default function Family() {
             <div className="ac-fam-head"><span className="ac-fam-av" style={{ background: COLORS[i % 4] }}>{f.name[0]}</span><div className="ac-col-plain"><b className="ac-title-sm">{f.name}</b><span className="ac-hint">{f.relation} · {f.phone}</span></div></div>
             <span className="ac-hint">Delivers to: <b className="ac-fam-addr">{f.address}</b></span>
             <div className="ac-row-btns">
-              <button className="ac-btn dark sm" onClick={() => { try { sessionStorage.setItem('ar_order_for', JSON.stringify(f)); } catch { /* storage unavailable */ } nav('/shop/all'); }}>Order for {f.name.split(' ')[0]}</button>
+              <button className="ac-btn dark sm" onClick={() => { try { sessionStorage.setItem('ar_order_for', JSON.stringify(f)); } catch { /* storage unavailable */ } nav('/shop'); }}>Order for {f.name.split(' ')[0]}</button>
               <button className="ac-btn ghost sm ac-s52" onClick={async () => { try { await acc.del('/family/' + f.id); } catch (er) { say(er.message); } load(); }}>Remove</button>
             </div>
           </div>

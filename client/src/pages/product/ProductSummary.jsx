@@ -2,11 +2,12 @@ import { Link } from 'react-router-dom';
 import { productPath } from '../../slug.js';
 import { fmt } from '../../api.js';
 import { Stars } from '../../components/Reviews.jsx';
-import { nameParts } from './productHelpers.js';
+import { genuineClaim, nameParts } from './productHelpers.js';
 import './product-extra.css';
 
 /** Category tag, SKU, previous/next arrows, name, rating line, price, stock meter, key specs and compatible printers. */
-export default function ProductSummary({ p, cat, prev, next, rv, off, stock, rows, works, dlv }) {
+export default function ProductSummary({ p, cat, prev, next, rv, off, stock, rows, works, dlv, warranty }) {
+  const claim = genuineClaim(p.name) ? ['Genuine product', warranty && 'Official warranty'].filter(Boolean).join(' · ') : warranty ? 'Warranty available' : '';
   return (
     <>
       <div className="pd-top">
@@ -14,7 +15,7 @@ export default function ProductSummary({ p, cat, prev, next, rv, off, stock, row
         <div className="pd-nav"><Link to={productPath(prev)} title="Previous product" aria-label="Previous product">‹</Link><Link to={productPath(next)} title="Next product" aria-label="Next product">›</Link></div>
       </div>
       <h1 className="pn">{nameParts(p.name).map(([k, t], i) => <span key={k} className={k}>{i ? ' ' : ''}{t}</span>)}</h1>
-      <div className="pd-rate"><a href="#reviews" className="rate-link"><Stars value={rv ? rv.avg : 0} size={15} /><b>{rv && rv.count ? rv.avg.toFixed(1) : ''}</b><span>{rv && rv.count ? `(${rv.count} review${rv.count > 1 ? 's' : ''})` : 'No reviews yet'}</span></a><span>Genuine product · Official warranty</span><span className="chip2">✓ Cash on delivery</span></div>
+      <div className="pd-rate"><a href="#reviews" className="rate-link"><Stars value={rv ? rv.avg : 0} size={15} /><b>{rv && rv.count ? rv.avg.toFixed(1) : ''}</b><span>{rv && rv.count ? `(${rv.count} review${rv.count > 1 ? 's' : ''})` : 'No reviews yet'}</span></a>{claim && <span>{claim}</span>}<span className="chip2">✓ Cash on delivery</span></div>
 
       <div className="pd-price">
         <div className="row">

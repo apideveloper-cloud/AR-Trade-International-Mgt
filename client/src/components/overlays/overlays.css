@@ -57,3 +57,37 @@
 .ov-opt-text.ov-opt-text.ov-opt-text { font-size: 12.5px; color: #56607a; line-height: 1.45; }
 .ov-opt-row.ov-opt-row.ov-opt-row { display: flex; gap: 8px; }
 .ov-opt-ok.ov-opt-ok.ov-opt-ok { padding: 7px 13px; font-size: 12px; }
+
+/* ---- phones: the offer popups are a small bottom sheet (at most 35% of the screen, no dimming, page stays usable).
+   It sits below the cart drawer, chat panel and menus (z 70+). ---- */
+.pxpop-sheet { position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); z-index: 65; max-height: 35vh; max-height: 35dvh; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; padding: 8px 12px 12px; border-radius: 18px; background: #fff; color: var(--navy); border: 1px solid #cfd9ea; box-shadow: 0 -6px 32px -8px rgba(11,22,49,.4); animation: rise .25s ease both; }
+.pxpop-sheet > * { flex-shrink: 0; }
+.pxpop-sheet .pxpop-x { position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #eef1f6; color: var(--navy); font-size: 24px; line-height: 1; }
+.pxpop-sheet .pxpop-title { display: flex; align-items: center; min-height: 44px; padding-right: 50px; font-family: var(--disp); font-size: 16px; line-height: 1.25; }
+.pxpop-sheet .pxpop-form { display: flex; flex-direction: column; gap: 6px; }
+.pxpop-sheet .pxpop-row { display: flex; align-items: center; gap: 8px; }
+.pxpop-sheet .pxpop-code { flex: 1; min-width: 0; font-size: 13px; color: #4d5870; }
+.pxpop-sheet .pxpop-code b { font-family: var(--mono); color: var(--navy); letter-spacing: .05em; }
+.pxpop-sheet .pxpop-copy, .pxpop-sheet .pxpop-send { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--navy); color: #fff; font-size: 13.5px; font-weight: 800; }
+.pxpop-sheet .pxpop-cta { display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 12px; background: var(--grad2); color: #fff; font-size: 14.5px; font-weight: 800; }
+.pxpop-sheet .pxpop-input { flex: 1; min-width: 0; min-height: 44px; border: 1.5px solid #cfdcef; border-radius: 12px; padding: 0 12px; font-size: 16px; color: var(--navy); }
+.pxpop-sheet .pxpop-input.is-err { border-color: #e0584b; }
+.pxpop-sheet .pxpop-agree { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 11.5px; line-height: 1.35; color: #3a3f4b; }
+.pxpop-sheet .pxpop-agree input { width: 22px; height: 22px; flex: none; margin: 0; }
+.pxpop-sheet .pxpop-agree a { color: oklch(0.48 0.16 254); font-weight: 700; }
+.pxpop-sheet .pxpop-err { font-size: 12.5px; font-weight: 700; color: #b3261e; }
+/* the chat button rides above the sheet, as a plain round button */
+body:has(.pxpop-sheet) .chat-open.chat-open { right: 12px; bottom: calc(var(--pxpop-h, 0px) + 16px + env(safe-area-inset-bottom, 0px)); padding: 7px; }
+body:has(.pxpop-sheet) .chat-open.chat-open .tx { display: none; }
+/* product page: both stay above the sticky buy bar */
+body:has(.sticky-buy.on) .pxpop-sheet.pxpop-sheet { bottom: 88px; }
+body:has(.sticky-buy.on):has(.pxpop-sheet) .chat-open.chat-open { bottom: calc(var(--pxpop-h, 0px) + 96px); }
+
+/* phones: finger-sized close buttons */
+@media (max-width: 700px) {
+  .drawer .hd .x.x { width: 44px; height: 44px; }
+  .login .r .x.x { top: 6px; right: 6px; width: 44px; height: 44px; }
+  .cmp-bar .x.x { width: 44px; height: 44px; }
+  .toast .tc.tc::after { content: ''; position: absolute; inset: -9px; }
+  .toast .tc.tc { position: relative; }
+}

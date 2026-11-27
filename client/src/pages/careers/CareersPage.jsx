@@ -5,6 +5,7 @@ import Loading from './Loading.jsx';
 import CareersHero from './CareersHero.jsx';
 import CareersFilter from './CareersFilter.jsx';
 import JobCard from './JobCard.jsx';
+import { StaticFaq } from '../info/PageExtra.jsx';
 
 /** /careers: open roles with search and filters. */
 export function Careers() {
@@ -24,6 +25,7 @@ export function Careers() {
       <CareersFilter {...{ open, depts, types, q, setQ, dept, setDept, type, setType }} />
       <div className="jobs">{jobs.map(j => <JobCard key={j.id} j={j} />)}</div>
       {!jobs.length && <div className="empty2 cr-empty">No open roles match. Send your CV to <a className="cr-mail" href="mailto:hr@artradeinternational.com">hr@artradeinternational.com</a> and we'll keep it on file.</div>}
+      <StaticFaq id="careers" />
     </section>
   );
 }
