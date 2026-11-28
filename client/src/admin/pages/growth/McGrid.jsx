@@ -41,7 +41,7 @@ export default function McGrid({ q, setQ, canEdit, tick, onSaved }) {
         <select className="a-in admc-sel" value={status} onChange={e => setStatus(e.target.value)} aria-label={tr('Show')}>
           {STATUS_FILTERS.map(([v, l]) => <option key={v} value={v}>{tr(l)}</option>)}
         </select>
-        <input className="a-in admc-search" type="search" placeholder={tr('Search by name, SKU or number')} value={q} onChange={e => setQ(e.target.value)} />
+        <input className="a-in admc-search" type="search" aria-label={tr('Search by name, SKU or number')} placeholder={tr('Search by name, SKU or number')} value={q} onChange={e => setQ(e.target.value)} />
       </div>
       <Msg m={res.error ? { ok: false, text: res.error } : m} />
       <div className="adgr-scroll">

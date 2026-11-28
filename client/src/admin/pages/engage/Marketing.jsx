@@ -61,7 +61,7 @@ export function Marketing() {
           <Toolbar t={subs} sizes={[10, 25]} search={false} />
           <div className="a-card mk-card eg-flush">
             <div className="mk-hd eg-hd-md"><b>{tr('Subscriber list')}</b><span className="chip">{subs.data.total}</span><span className="eg-grow" /><button className="a-btn sm ghost" onClick={() => exportCsv(subs.data.rows)}>{tr('⤓ Export CSV')}</button></div>
-            <form onSubmit={add} className="mk-add"><input className="a-input" name="email" type="email" required placeholder={tr('Add an email address')} /><button className="a-btn sm grad" disabled={adding}>{tr('＋ Add')}</button></form>
+            <form onSubmit={add} className="mk-add"><input className="a-input" name="email" type="email" required aria-label={tr('Add an email address')} placeholder={tr('Add an email address')} /><button className="a-btn sm grad" disabled={adding}>{tr('＋ Add')}</button></form>
             {subs.data.rows.map((x, i) => (
               <div key={x.email} className="mk-sub">
                 <span className="mk-av" style={{ '--h': hueOf(x.email) }}>{x.email[0].toUpperCase()}</span>

@@ -1,5 +1,6 @@
 // Pure SEO settings: defaults, whitelist + validation, merge, robots.txt check. No database. null / '' means "not set": downstream code omits it.
 import { DEFAULT_TEMPLATES, currentTemplate } from './seoTemplate.js';
+import { isObj } from './values.js';
 
 export const SEO_FLAGS = { aiGenerate: false, indexNow: false, merchantFeed: false };
 
@@ -21,7 +22,6 @@ export const SEO_DEFAULTS = {
 };
 
 const clone = o => JSON.parse(JSON.stringify(o));
-const isObj = o => o && typeof o === 'object' && !Array.isArray(o);
 const str = (v, max) => (typeof v === 'string' || typeof v === 'number' ? String(v).replace(/[\u0000-\u001F\u007F]/g, ' ').trim().slice(0, max) : '');
 const hhmm = t => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(t || ''));
 const numOrNull = v => (v === null || v === undefined || v === '' ? null : Number(v));

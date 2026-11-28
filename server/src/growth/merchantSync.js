@@ -74,7 +74,7 @@ export async function runMerchantSync({ full = false, now, deps = {} } = {}) {
   const save = (pid, offer, hash, status, error) => d.query(
     'INSERT INTO merchant_sync_state (product_id, offer_id, hash, status, error, synced_at) VALUES (?,?,?,?,?,?) ON DUPLICATE KEY UPDATE offer_id = VALUES(offer_id), hash = VALUES(hash), status = VALUES(status), error = VALUES(error), synced_at = VALUES(synced_at)',
     [pid, String(offer).slice(0, 80), hash, status, String(error || '').slice(0, 300), stamp(now)]);
-  const stopAuth = async r => { await d.setIntegration('merchant', { status: 'error', last_error: 'Reconnect Google' }); out.stopped = 'Reconnect Google'; return out; };
+  const stopAuth = async () => { await d.setIntegration('merchant', { status: 'error', last_error: 'Reconnect Google' }); out.stopped = 'Reconnect Google'; return out; };
   let budget = MAX_PER_RUN;
   const name = o => api.productInputName(s.accountId, s.contentLanguage, s.feedLabel, o);
 
@@ -83,7 +83,7 @@ export async function runMerchantSync({ full = false, now, deps = {} } = {}) {
     budget--;
     const x = await d.api.deleteProductInput(s.accountId, s.dataSourceId, name(r.offerId));
     if (x.ok || x.status === 404) { await save(r.pid, r.offerId, '', 'Deleted', ''); out.deleted++; continue; }
-    if (x.status === 401 || x.status === 403) return stopAuth(x);
+    if (x.status === 401 || x.status === 403) return stopAuth();
     if (x.status === 429) throw quota();
     await save(r.pid, r.offerId, '', 'Error', msg(x)); out.errors++;
   }
@@ -93,7 +93,7 @@ export async function runMerchantSync({ full = false, now, deps = {} } = {}) {
     if (t.oldOffer) await d.api.deleteProductInput(s.accountId, s.dataSourceId, name(t.oldOffer)); // the SKU changed: drop the old offer id (best effort)
     const x = await d.api.insertProductInput(s.accountId, s.dataSourceId, feedItemToProductInput(t.item, s));
     if (x.ok) { await save(t.pid, t.item.id, t.hash, 'Synced', ''); out.synced++; continue; }
-    if (x.status === 401 || x.status === 403) return stopAuth(x);
+    if (x.status === 401 || x.status === 403) return stopAuth();
     if (x.status === 429) throw quota();
     await save(t.pid, t.item.id, '', 'Error', msg(x)); out.errors++;
   }

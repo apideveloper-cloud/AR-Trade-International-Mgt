@@ -34,7 +34,10 @@ Mounts: `/api/admin`, `/api/admin/audit`, `/api/inv`, `/api/quotes`, `/api/accou
 | `field.js`, `field/` | Mobile field app API (`modules/` one file per feature, `sql/` tables) |
 | `mkt.js`, `emailTemplate.js`, `mailer.js` | Email marketing, templates, SMTP sending |
 | `chatbot.js`, `chatLeads.js` | Chat assistant and lead capture |
-| `seo.js`, `productSlugs.js`, `productImages.js` | SEO shell, slug URLs, image handling |
+| `seo.js` + `seo/` | Search-engine pages. `seo.js` is the only entry other modules import; in `seo/`: `mount.js` (routes), `resolve.js` + `pages/` (one file per page type), `head.js` (head tags), `sitemaps.js`, `feed.js`, `catalogue.js` (the shared catalogue memo) |
+| `seo*.js`, `legacyUrls.js`, `productMeta.js`, `importedText.js` | SEO helpers, old-address redirects, product titles, clean-up of imported text |
+| `values.js`, `seoBust.js`, `growth/query.js` | Small helpers shared by several modules (do not copy them into a module) |
+| `productSlugs.js`, `productImages.js` | Slug URLs, image handling |
 | `overview.js` | Dashboard figures |
 | `routes/catalog.js` | Catalogue, bootstrap, search |
 | `routes/content.js` | Blog, pages, content |
@@ -99,11 +102,12 @@ Roles: Master Admin, Admin, Manager, Accountant, Purchase Officer, RM, Field Off
 
 ## Client structure
 
-See `client/README.md` for the table. `App.jsx` routes by prefix: `/admin` -> `AdminApp`, `/hub` -> `HubApp`, `/email` -> `EmailApp`, otherwise the storefront with `Header`, `Footer`, `Chat` and overlays. Admin pages live in `admin/pages/<area>/`, using the shared kit in `admin/ui.jsx` and the rules in `admin/STYLE_GUIDE.md`.
+See `client/README.md` for the table. `App.jsx` routes by prefix: `/admin` -> `AdminApp`, `/hub` -> `HubApp`, `/email` -> `EmailApp`, otherwise the storefront with `Header`, `Footer`, `Chat` and overlays. Admin pages live in `admin/pages/<area>/`, using the shared kit in `admin/ui.jsx` and the rules in `admin/STYLE_GUIDE.md`. Shared admin pieces: `admin/GridTable.jsx` (the CSS-grid table), `admin/hooks/useDialog.js` (Escape and focus for hand-made dialogs), `admin/hooks/pressKeys.js` (keyboard use of clickable rows).
 
 ## CSS organisation
 
-- Storefront: `styles.css` (base), `src/styles/*.css` split by area, plus `account.css`, `product.css`, `blog.css`, `flat.css`; all imported in `main.jsx`.
+- Storefront: `styles.css` (base), `src/styles/*.css` split by area, plus `account.css`, `product.css`, `blog.css`, `flat.css`; the ones imported in `main.jsx` load on every page, so only rules that every page may need belong there.
+- Rules used by one lazy page only live in that page's `*-base.css` (`pages/cart-base.css`, `pages/shop/shop-base.css`, `pages/blog/blog-base.css`, `styles/product-base.css` ...). It must stay the **first** CSS import of the page's entry file, so the order of the rules does not change.
 - Admin: `admin/admin.css`, `admin/dash.css`, `admin/styles/*.css`, per-page files. The table look is defined once at the end of `admin.css`.
 - Hub and email apps have their own stylesheets (`hub/hub.css`, `email/emailInline.css`).
 - Components with big styles keep a CSS file beside them (`chat-start.css`, `delivery-map.css`, ...).

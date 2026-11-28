@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
 import { adm } from '../../adminApi.js';
 import { useApiData } from '../../hooks/useApiData.js';
+import { useDialog } from '../../hooks/useDialog.js';
 import { useT } from '../../i18n/lang.jsx';
 import { Msg } from './parts.jsx';
 import { when } from './growthModel.js';
@@ -13,11 +13,11 @@ const dt = v => String(v).slice(0, 10);
 export default function HistoryModal({ product, onClose }) {
   const tr = useT();
   const q = useApiData(() => adm.get('/growth/prices/' + product.id + '/history'), [product.id]);
-  useEffect(() => { const k = e => e.key === 'Escape' && onClose(); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [onClose]);
+  const box = useDialog(onClose);
   const rows = q.data?.rows || [];
   return (
     <div className="adgp-ovl" onClick={onClose}>
-      <div className="adgp-dlg" role="dialog" aria-modal="true" aria-label={tr('Price history')} onClick={e => e.stopPropagation()}>
+      <div className="adgp-dlg" ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tr('Price history')} onClick={e => e.stopPropagation()}>
         <div className="adgr-hd"><h3>{tr('Price history: {name}', { name: product.name })}</h3><button type="button" className="a-btn ghost sm" onClick={onClose}>{tr('Close')}</button></div>
         <p className="adgr-dim">{tr('Who changed what and when.')}</p>
         {q.data?.health?.trigger === false && (q.data.health.mode === 'snapshot' ? <div className="adgr-hint">{tr('Price changes are recorded every 10 minutes, so very quick changes may appear as one.')}</div> : <div className="adgr-warn">{tr('Price history is not recording: ask your developer.')}</div>)}

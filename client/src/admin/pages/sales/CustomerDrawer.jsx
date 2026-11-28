@@ -6,8 +6,8 @@ import { Skeleton } from '../../fieldKit.jsx';
 import { OrderDrawer } from './OrderDrawer.jsx';
 import { useT } from '../../i18n/lang.jsx';
 import '../../i18n/dict/sales.js';
+import { svg24 as svg } from '../../svg24.jsx';
 
-const svg = d => <svg viewBox="0 0 24 24">{d}</svg>;
 export const KEY_ICON = svg(<><circle cx="8" cy="15" r="4" /><path d="m11 12 8-8M16 7l2.5 2.5M14 9l2 2" /></>);
 export const LOCK_ICON = svg(<><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>);
 

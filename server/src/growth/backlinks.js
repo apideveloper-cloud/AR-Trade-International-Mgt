@@ -1,6 +1,6 @@
 // Backlink and citation tracker (Search & Growth, Phase 6): the table, validation, the starter checklist and CRUD. The weekly link checker is in linkCheck.js.
-import { pool } from '../db.js';
 import { fail } from '../util.js';
+import { poolQuery } from './query.js';
 
 export const KINDS = ['citation', 'backlink', 'social', 'press', 'supplier'];
 export const STATUSES = ['Planned', 'Submitted', 'Live', 'Lost', 'Rejected'];
@@ -21,7 +21,7 @@ export const STARTER = [
   { kind: 'press', name: 'Local news or blog mention', note: 'Ask a local news site or blogger to link to your shop.' },
 ];
 
-const defaultQuery = (sql, p) => pool.query(sql, p);
+const defaultQuery = poolQuery;
 let ready = false;
 export async function ensureBacklinks(q = defaultQuery) {
   if (ready) return;

@@ -10,7 +10,8 @@ import { DeliveryRules } from './settings/DeliveryRules.jsx';
 import { PaymentMethods } from './settings/PaymentMethods.jsx';
 import { PromoViewer, PvSample } from './settings/PromoPreview.jsx';
 import { ServicePrices } from './settings/ServicePrices.jsx';
-import { ActiveToggle, F, SecHead, SettingsCtx, jump } from './settings/parts.jsx';
+import { ActiveToggle, F, SecHead, SettingsCtx } from './settings/parts.jsx';
+import { jump } from '../../hooks/scrollToId.js';
 
 const NAV = [['st-store', 'Storefront'], ['st-home', 'Home rows'], ['st-popups', 'Popups'], ['st-checkout', 'Checkout & payments'], ['st-contact', 'Contact'], ['st-svc', 'Servicing prices']];
 const HINT = { fontSize: 12, color: '#6b7080' };

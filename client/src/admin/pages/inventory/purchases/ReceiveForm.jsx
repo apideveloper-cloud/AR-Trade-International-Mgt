@@ -90,7 +90,7 @@ export function ReceiveForm({ vendors, onVendorAdded, onClose, onSaved }) {
               <header className="iv-lhd"><b>{tr('Purchase details')}</b><span>{tr('Who sold it, and when')}</span></header>
               <div className="pu-fields">
                 <div className="a-lbl">{tr('Vendor')}
-                  <span className="iv-paid"><VendorSelect vendors={vendors} value={f.vendorId} onChange={v => setF(x => ({ ...x, vendorId: v }))} /><button type="button" className="a-mini" onClick={() => setNewVendor(true)}>{tr('＋ New')}</button></span></div>
+                  <span className="iv-paid"><VendorSelect label={tr('Vendor')} vendors={vendors} value={f.vendorId} onChange={v => setF(x => ({ ...x, vendorId: v }))} /><button type="button" className="a-mini" onClick={() => setNewVendor(true)}>{tr('＋ New')}</button></span></div>
                 <label className="a-lbl"><span className="pu-lbl">{tr('Vendor invoice no.')} <i className="pu-auto">{tr('auto')}</i></span><input className="a-input pu-locked" readOnly tabIndex={-1} value={nextNo.data?.invoiceNo || '…'} title={tr('Given automatically when you save')} /></label>
                 <label className="a-lbl"><span className="pu-lbl">{tr('Reference no.')} <i className="pu-opt">{tr('optional')}</i></span><input className="a-input" maxLength={60} value={f.referenceNo} onChange={set('referenceNo')} placeholder={tr("Vendor's bill, challan or PO no.")} /></label>
                 <label className="a-lbl">{tr('Purchase date')}<input className="a-input" type="date" required value={f.date} onChange={set('date')} /></label>

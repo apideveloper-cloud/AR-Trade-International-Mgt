@@ -32,7 +32,7 @@ export default function Refill({ orders, reload: reloadRem, rems }) {
               <select className="ac-input ac-rem-select" value={r.every} onChange={e => run(() => acc.put('/reminders/' + r.id, { every: e.target.value }))}>{[15, 30, 45, 60, 90].map(d => <option key={d} value={d}>Every {d} days</option>)}</select>
               <label className="ac-rem-on"><input type="checkbox" checked={r.active} onChange={e => run(() => acc.put('/reminders/' + r.id, { active: e.target.checked }))} />On</label>
               <button className="ac-btn dark sm" onClick={() => order(r.productId, r.qty)}>Order now</button>
-              <button className="ac-btn ghost sm" title="Remove" onClick={() => run(() => acc.del('/reminders/' + r.id))}>✕</button>
+              <button className="ac-btn ghost sm" title="Remove" aria-label="Remove reminder" onClick={() => run(() => acc.del('/reminders/' + r.id))}>✕</button>
             </div>
           );
         })}

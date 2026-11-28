@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 
 /** On/off toggle (the track and knob look lives in emailInline.css). */
-export const Switch = ({ on, onClick }) => <button type="button" onClick={onClick} className={'em-switch' + (on ? ' em-switch--on' : '')}><span className="em-switch-knob" /></button>;
+export const Switch = ({ on, onClick, label }) => <button type="button" role="switch" aria-checked={!!on} aria-label={label} onClick={onClick} className={'em-switch' + (on ? ' em-switch--on' : '')}><span className="em-switch-knob" /></button>;
 export const Note = ({ children }) => <span className="em-note">{children}</span>;
 export const NoProvider = ({ connected }) => (connected ? null : (
   <div className="em-alert">

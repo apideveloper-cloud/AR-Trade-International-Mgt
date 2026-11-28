@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { mktApi as api } from '../admin/adminApi.js';
+import { useDialog } from '../admin/hooks/useDialog.js';
 
 export default function Templates() {
   const [rows, setRows] = useState(null);
   const [pv, setPv] = useState(null);
+  const box = useDialog(() => setPv(null), !!pv);
   useEffect(() => { api.get('/templates').then(setRows).catch(() => {}); }, []);
   if (!rows) return <span className="spin" />;
   return (
@@ -18,9 +20,9 @@ export default function Templates() {
       </div>
       {pv && (
         <div onClick={() => setPv(null)} className="em-modal">
-          <div onClick={e => e.stopPropagation()} className="em-modal-box">
+          <div onClick={e => e.stopPropagation()} className="em-modal-box" ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={pv.subject}>
             <div className="em-mail-head">
-              <div className="em-mail-head-top"><b className="em-mail-subject">{pv.subject}</b><button onClick={() => setPv(null)} className="em-modal-close">×</button></div>
+              <div className="em-mail-head-top"><b className="em-mail-subject">{pv.subject}</b><button type="button" onClick={() => setPv(null)} className="em-modal-close" aria-label="Close">×</button></div>
               <span>From: AR Trade International &lt;hello@artradeinternational.com&gt; · {pv.preheader}</span>
             </div>
             <div className="em-modal-body">

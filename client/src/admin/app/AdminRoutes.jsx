@@ -46,7 +46,7 @@ export function AdminRoutes({ staff, cats, loadCats, go, home }) {
       <Route path="growth-merchant" element={<P.GrowthMerchant staff={staff} go={go} />} />
       <Route path="growth-overview" element={<P.GrowthOverview staff={staff} go={go} />} />
       <Route path="growth-schema" element={<P.GrowthSchema staff={staff} go={go} />} />
-      <Route path="growth-search" element={<P.GrowthSearch staff={staff} go={go} />} />
+      <Route path="growth-search" element={<P.GrowthSearch go={go} />} />
       <Route path="growth-links" element={<P.GrowthLinks staff={staff} go={go} />} />
       <Route path="growth-business" element={<P.GrowthBusiness staff={staff} go={go} />} />
       <Route path="inv-vendors" element={<P.InvVendors staff={staff} />} />

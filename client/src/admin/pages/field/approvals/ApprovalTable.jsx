@@ -1,3 +1,4 @@
+import { pressKeys } from '../../../hooks/pressKeys.js';
 import { fmtMoney } from '../../../adminApi.js';
 import { dayTime, Av, Chip } from '../shared.jsx';
 import { isPending, statusTone } from './ReviewModal.jsx';
@@ -17,7 +18,7 @@ export function ApprovalTable({ active, items, pg, onOpen }) {
       {pg.items.map((it, i) => {
         const pending = isPending(active, it);
         return (
-          <div key={it.id} role="row" className={'fd-tr apt click ' + active + (pending ? ' open' : '')} tabIndex={0} title={tr('Click to view the details')} onClick={() => onOpen(it)} onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget && (e.preventDefault(), onOpen(it))}>
+          <div key={it.id} role="row" className={'fd-tr apt click ' + active + (pending ? ' open' : '')} tabIndex={0} title={tr('Click to view the details')} onClick={() => onOpen(it)} onKeyDown={pressKeys(() => onOpen(it))}>
             <span className="mono">{pg.start + i + 1}</span>
             <span className="fd-who"><Av name={it.employeeName || it.name} /><span><b>{it.employeeName || it.name}</b></span></span>
             {active === 'expenses'

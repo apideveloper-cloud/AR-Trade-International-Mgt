@@ -72,7 +72,8 @@ test('public queries never expose Pending/Spam; JSON-LD source counts Approved o
   assert.ok(list && list.includes('admin_reply'));
   assert.ok(cat.includes("m.status === 'Spam' ? 'Pending'"));
   assert.ok(cat.includes('status NOT IN ("Rejected", "Spam")'));
-  const seo = fs.readFileSync(new URL('../src/seo.js', import.meta.url), 'utf8');
+  const dir = new URL('../src/seo/pages/', import.meta.url); // the page resolvers
+  const seo = fs.readdirSync(dir).map(f => fs.readFileSync(new URL(f, dir), 'utf8')).join(String.fromCharCode(10));
   const qs = seo.split('\n').filter(l => /FROM reviews/.test(l));
   assert.ok(qs.length >= 2);
   for (const q of qs) assert.match(q, /status = "Approved"/);

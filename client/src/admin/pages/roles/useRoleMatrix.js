@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { adm } from '../../adminApi.js';
 import { useT } from '../../i18n/lang.jsx';
 import '../../i18n/dict/system.js';
@@ -18,8 +18,9 @@ export function useRoleMatrix() {
   const [err, setErr] = useState('');
 
   // `keep`: roles whose unsaved ticks stay as they are (resetting one role must not throw away the edits of the others)
-  const load = (keep = []) => adm.get('/roles').then(d => { setData(d); setDraft(prev => ({ ...draftOf(d), ...Object.fromEntries(keep.filter(k => prev[k]).map(k => [k, prev[k]])) })); }).catch(e => setErr(tr(e.message)));
-  useEffect(() => { load(); }, []);
+  // `load` never changes, so switching the language cannot reload the matrix over unsaved ticks (Roles.jsx translates `err` when it shows it).
+  const load = useCallback((keep = []) => adm.get('/roles').then(d => { setData(d); setDraft(prev => ({ ...draftOf(d), ...Object.fromEntries(keep.filter(k => prev[k]).map(k => [k, prev[k]])) })); }).catch(e => setErr(e.message)), []);
+  useEffect(() => { load(); }, [load]);
 
   const roles = useMemo(() => (data ? data.roles.filter(r => showLegacy || !r.legacy) : []), [data, showLegacy]);
   const groups = useMemo(() => {

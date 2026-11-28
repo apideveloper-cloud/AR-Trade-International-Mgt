@@ -92,7 +92,7 @@ export function Careers() {
                 {a.note && <span className="eg-app-note">“{a.note}”</span>}
                 <span className="eg-app-cv">{tr('CV:')} <button type="button" className="a-btn sm ghost eg-cv-btn" onClick={() => downloadFile('/applications/' + a.id + '/cv', a.cv).catch(e => alertBox(e.message))}>{a.cv || tr('Download')}</button> · {tr('applied {date}', { date: dateF(a.at) })}</span>
               </div>
-              <select className="a-input eg-stage-select" value={a.stage} onChange={e => setSt(a.id, e.target.value)}>{STAGES.map(s => <option key={s} value={s}>{tr(s)}</option>)}</select>
+              <select className="a-input eg-stage-select" aria-label={tr('Stage')} value={a.stage} onChange={e => setSt(a.id, e.target.value)}>{STAGES.map(s => <option key={s} value={s}>{tr(s)}</option>)}</select>
             </div>
           ))}
         </>

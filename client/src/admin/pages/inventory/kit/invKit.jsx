@@ -21,10 +21,10 @@ export const lineTotal = l => Math.max(0, num(l.qty) * num(l.unitCost) - num(l.d
 /** Purchase / return lines as the API expects them. */
 export const linesBody = lines => lines.map(l => ({ productId: l.productId, qty: num(l.qty), unitCost: num(l.unitCost), discount: num(l.discount) }));
 /** Vendor drop-down (an inactive vendor stays listed only while it is the selected one). */
-export function VendorSelect({ vendors, value, onChange, required = true }) {
+export function VendorSelect({ vendors, value, onChange, required = true, label }) {
   const tr = useT();
   return (
-    <select className="a-input" value={value} onChange={e => onChange(e.target.value)} required={required}>
+    <select className="a-input" aria-label={label} value={value} onChange={e => onChange(e.target.value)} required={required}>
       <option value="">{tr('Choose vendor…')}</option>{vendors.filter(v => v.active || String(v.id) === String(value)).map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
     </select>
   );

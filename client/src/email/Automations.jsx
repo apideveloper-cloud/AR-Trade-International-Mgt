@@ -16,7 +16,7 @@ export default function Automations() {
           <div key={a.id} className="em-card em-card-lg em-auto">
             <div className="em-auto-head">
               <div className="em-stack-4"><b className="em-auto-name">{a.name}</b><span className="em-sub">Trigger: {a.trigger}</span></div>
-              <div className={'em-auto-state' + (a.active ? ' em-auto-state--on' : '')}>{a.active ? 'ON' : 'PAUSED'}<Switch on={a.active} onClick={() => toggle(a)} /></div>
+              <div className={'em-auto-state' + (a.active ? ' em-auto-state--on' : '')}>{a.active ? 'ON' : 'PAUSED'}<Switch on={a.active} label={a.name} onClick={() => toggle(a)} /></div>
             </div>
             <div className="em-timeline">
               {a.steps.map(([w, t]) => (

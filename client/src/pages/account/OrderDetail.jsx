@@ -5,6 +5,7 @@ import { api, fmt, fmtDate, fmtTime } from '../../api.js';
 import { printInvoice } from '../../invoice.js';
 import { useStore } from '../../store.jsx';
 import { Badge, STEPS, Thumb, acc, useBuyAgain } from './shared.jsx';
+import { Spinner } from '../../components/PageLoader.jsx';
 
 export default function OrderDetail({ orders, reload }) {
   const { id } = useParams();
@@ -31,7 +32,7 @@ export default function OrderDetail({ orders, reload }) {
     const t = setInterval(() => { if (!document.hidden) loadLive(); }, 5000);
     return () => clearInterval(t);
   }, [live?.flow, loadLive]);
-  if (orders === null) return <span className="spin" />;
+  if (orders === null) return <Spinner />;
   if (!o) return <div className="ac-card">Order not found. <Link to="/account/orders" className="ac-s41">Back to orders</Link></div>;
   const cancel = async () => {
     if (!window.confirm('Cancel order ' + o.id + '?')) return;

@@ -38,7 +38,7 @@ export function Compare() {
             </div>
             {items.map(p => (
               <div className="col" key={p.id}>
-                <button onClick={() => toggleCompare(p.id)} title="Remove" className="wsl-rm">×</button>
+                <button onClick={() => toggleCompare(p.id)} title="Remove" aria-label={'Remove ' + p.name + ' from compare'} className="wsl-rm">×</button>
                 <Link to={productPath(p)} className="wsl-thumb">{p.img && <img src={p.img} alt="" className="wsl-img" />}</Link>
                 <Link to={productPath(p)} className="wsl-name">{p.name}</Link>
                 <span className="wsl-price">{p.price ? fmt(p.price) : 'Ask price'}</span>

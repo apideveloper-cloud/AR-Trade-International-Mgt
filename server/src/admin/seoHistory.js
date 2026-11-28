@@ -6,6 +6,7 @@ import { manualFrom } from './seoItemMap.js';
 import { isAutoTitle, isAutoDesc } from '../seoHelpers.js';
 import { loadItem, imagesOf, saveManual } from './seoSave.js';
 import { changeSlug } from './seoItems.js';
+import { bustSeo } from '../seoBust.js';
 import {
   REVERTABLE, buildEntry, snapshot, planRevert, redactSettings, unredactSettings, fieldsOf, safeParse
 } from './seoHistoryMap.js';
@@ -45,8 +46,6 @@ export async function recordMany(db, list) {
     return rows.length;
   } catch (err) { console.error('seo history not saved:', err.message); return 0; }
 }
-
-async function bustSeo() { try { const m = await import('../seo.js'); if (typeof m.bustSeo === 'function') await m.bustSeo(); } catch { /* optional */ } }
 
 const NAME_SQL = {
   product: 'SELECT id AS k, name AS n FROM products WHERE id IN (?)',

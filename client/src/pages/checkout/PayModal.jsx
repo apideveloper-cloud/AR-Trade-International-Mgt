@@ -1,5 +1,5 @@
 import { fmt } from '../../api.js';
-import { PAY_HERO } from '../../data.js';
+import { PAY_HERO } from '../../checkoutData.js';
 
 /** The (demo) payment screen shown for online payment methods. No money is charged. */
 export default function PayModal({ pay, gw, total, busy, onPay, onCancel }) {

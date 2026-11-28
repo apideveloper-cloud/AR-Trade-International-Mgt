@@ -6,6 +6,7 @@ import { mergeSeoSettings } from '../seoSettings.js';
 import { buildBrandRows, manualFrom } from './seoItemMap.js';
 import { isAutoTitle, isAutoDesc } from '../seoHelpers.js';
 import { snapshot } from './seoHistoryMap.js';
+import { bustSeo } from '../seoBust.js';
 import {
   FROM_SQL, TITLE_SET_SQL, DESC_SET_SQL, GTIN_SET_SQL, TITLE_TEXT_SQL, DESC_TEXT_SQL, LOW_SCORE, MAX_AFFECTED, CHUNK,
   whereFor, orderFor, parseListQuery, rowOut, summaryOut, parseBulkBody, capError, chunk, pickAffected, dryRunOut, planAltFills,
@@ -13,8 +14,6 @@ import {
 } from './seoBulkMap.js';
 
 const META_JOIN = "LEFT JOIN seo_meta m ON m.entity_type = 'product' AND m.entity_id = CAST(p.id AS CHAR) COLLATE utf8mb4_unicode_ci";
-
-async function bustSeo() { try { const m = await import('../seo.js'); if (typeof m.bustSeo === 'function') await m.bustSeo(); } catch { /* optional */ } }
 
 async function settingsOnce() {
   const [rows] = await pool.query('SELECT v FROM settings WHERE k = ?', ['seo']);

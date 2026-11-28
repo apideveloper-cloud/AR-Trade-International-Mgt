@@ -4,6 +4,7 @@ import { SOURCES } from './sources.js';
 import { useT } from '../../i18n/lang.jsx';
 import '../../i18n/dict/sales.js';
 import '../../filterCard.css';
+import { svg24 as svg } from '../../svg24.jsx';
 
 const SEARCH_KEYS = ['customer', 'product', 'pay', 'from', 'to', 'min', 'max', 'source'];
 /** First and last day of the current month (Dhaka time): the Orders list opens on this month. */
@@ -30,7 +31,6 @@ export function OrderSearch({ t }) {
       <span className="os-in">{icon}<input key={k + (p[k] === '' ? '-e' : '')} defaultValue={p[k] || ''} onChange={e => text(k, e.target.value)} {...props} placeholder={props.placeholder ? tr(props.placeholder) : undefined} /></span>
     </label>
   );
-  const svg = d => <svg viewBox="0 0 24 24">{d}</svg>;
   const stIc = svg(<><circle cx="12" cy="12" r="8.5" /><path d="m8.5 12.3 2.4 2.4 4.6-4.9" /></>);
   const payIc = svg(<><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M3 10h18M7 15h3" /></>);
   const calIc = svg(<><rect x="4" y="5" width="16" height="15" rx="2.5" /><path d="M4 10h16M9 3v4M15 3v4" /></>);

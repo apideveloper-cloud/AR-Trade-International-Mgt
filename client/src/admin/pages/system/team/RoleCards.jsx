@@ -1,10 +1,8 @@
 import { Link } from 'react-router-dom';
-import { ROLE_HUE } from '../../../ui.jsx';
+import { roleHue as hue } from '../../../ui.jsx';
 import { useT } from '../../../i18n/lang.jsx';
 import '../../../i18n/dict/system.js';
 import './team.css';
-
-const hue = r => ROLE_HUE[r] ?? 250;
 
 /** The "User roles" card: one tile per main role with its member avatars and permission ring. */
 export function RoleCards({ me, rows, roles }) {

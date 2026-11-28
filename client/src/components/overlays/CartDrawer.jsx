@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { productPath } from '../../slug.js';
 import { fmt } from '../../api.js';
 import { useStore } from '../../store.jsx';
+import { useEscape } from '../../useEscape.js';
 import './overlays.css';
 
 /** Empty-cart placeholder with a link back to the shop. */
@@ -19,7 +20,7 @@ function EmptyCart({ onClose }) {
 function CartLine({ p, qty, setQty, onClose }) {
   return (
     <div className="dline">
-      <Link to={productPath(p)} onClick={onClose} className="th">{p.img && <img src={p.img} alt="" />}</Link>
+      <Link to={productPath(p)} onClick={onClose} className="th" tabIndex={-1} aria-hidden="true">{p.img && <img src={p.img} alt="" />}</Link>
       <div className="mid">
         <Link to={productPath(p)} onClick={onClose} className="nm clamp2">{p.name}</Link>
         <div className="row2">
@@ -35,12 +36,13 @@ function CartLine({ p, qty, setQty, onClose }) {
 /** Slide-in mini cart with lines, subtotal and checkout links. */
 export default function CartDrawer() {
   const { cartOpen, setCartOpen, cartLines, cartCount, cartSubtotal, setQty } = useStore();
-  if (!cartOpen) return null;
   const close = () => setCartOpen(false);
+  useEscape(cartOpen, close);
+  if (!cartOpen) return null;
   return (
     <>
       <div className="scrim" onClick={close} />
-      <aside className="drawer">
+      <aside className="drawer" role="dialog" aria-label="My cart">
         <div className="hd">
           <div className="ov-cart-head">
             <span className="ic">⌂</span>

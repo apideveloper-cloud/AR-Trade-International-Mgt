@@ -22,6 +22,8 @@ Pages that are not lists (Dashboard, Settings, Content, Roles) keep their own la
 
 Three markups exist (`.a-table` with `.head`/`.row`, `.fd-tbl` via `Grid`, and `table.dt`). They share one look, written once at the end of `admin.css` (block "One look for every table"): header in small mono capitals on a pale blue band, rows 6px / 14px, 13px text, pale divider, light hover. Change the look there, not per page.
 
+A hand-written grid table uses `GridTable.jsx` (`Grid`, `Tbl` and `Rows` are built on it). Any other clickable row or card gets `tabIndex={0}` and `onKeyDown={pressKeys(open)}` (`hooks/pressKeys.js`). Small decorative icons use `svg24` (`svg24.jsx`).
+
 ## Buttons and chips
 
 | Use | Class |
@@ -39,6 +41,7 @@ Destructive actions always ask first with `confirmBox(..., { danger: true })`. A
 
 - `Modal` for short forms (add `narrow`), `Drawer` for the details of one record.
 - Open a second drawer **next to** the first one, never inside it (a scrim inside a drawer sits above the drawer and greys it out).
+- `Modal`, `Drawer` and `confirmBox` already handle Escape (top one only), focus and Tab. A hand-made dialog uses `useDialog` (`hooks/useDialog.js`).
 - A detail panel uses the `od-*` cards in `pages/sales/orders.css`: hero card, cards with an upper-case heading, icon rows.
 
 ## Rules of thumb

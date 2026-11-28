@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -10,6 +12,9 @@ const vendorChunk = id => {
 };
 
 export default defineConfig({
+  // Windows: a terminal opened at "d:\…" (VS Code does this) and the files' own "D:\…" are one folder to Windows but two to Vite,
+  // and the build then fails with "No matching HTML proxy module". The folder is taken as the disk itself spells it.
+  root: fs.realpathSync.native(fileURLToPath(new URL('.', import.meta.url))),
   plugins: [react()],
   build: {
     target: 'es2020',

@@ -7,6 +7,7 @@ import Card from './Card.jsx';
 import Sidebar from './Sidebar.jsx';
 import Progress from './Progress.jsx';
 import { readMins, withToc } from './blogUtils.js';
+import { Spinner } from '../../components/PageLoader.jsx';
 import './blog.css';
 
 /** One article with the cleaned-up body copied from the live blog, plus related reads. */
@@ -28,7 +29,7 @@ export default function BlogPost() {
 
   if (missing) return <NotFound />;
   if (failed) return <LoadFailed what="this article" />;
-  if (!d) return <div className="blgx-spin"><span className="spin" /></div>;
+  if (!d) return <div className="blgx-spin"><Spinner /></div>;
   const { post, related } = d;
   const url = encodeURIComponent(window.location.href), tt = encodeURIComponent(post.title);
   const copy = () => { copyText(window.location.href); };
@@ -46,11 +47,11 @@ export default function BlogPost() {
               <i>AR</i>
               <span><b>AR Trade International</b><small>{fmtDate(post.date)} · {readMins(post.body)} min read</small></span>
               <div className="sh">
-                <a className="blgx-fb" href={'https://www.facebook.com/sharer/sharer.php?u=' + url} target="_blank" rel="noreferrer" title="Share on Facebook">f</a>
-                <a className="blgx-x" href={`https://twitter.com/intent/tweet?url=${url}&text=${tt}`} target="_blank" rel="noreferrer" title="Share on X">X</a>
-                <a className="blgx-in" href={'https://www.linkedin.com/sharing/share-offsite/?url=' + url} target="_blank" rel="noreferrer" title="Share on LinkedIn">in</a>
-                <a className="blgx-wa" href={`https://wa.me/?text=${tt}%20${url}`} target="_blank" rel="noreferrer" title="Share on WhatsApp">W</a>
-                <button type="button" onClick={copy} title="Copy link">⧉</button>
+                <a className="blgx-fb" href={'https://www.facebook.com/sharer/sharer.php?u=' + url} target="_blank" rel="noreferrer" title="Share on Facebook" aria-label="Share on Facebook">f</a>
+                <a className="blgx-x" href={`https://twitter.com/intent/tweet?url=${url}&text=${tt}`} target="_blank" rel="noreferrer" title="Share on X" aria-label="Share on X">X</a>
+                <a className="blgx-in" href={'https://www.linkedin.com/sharing/share-offsite/?url=' + url} target="_blank" rel="noreferrer" title="Share on LinkedIn" aria-label="Share on LinkedIn">in</a>
+                <a className="blgx-wa" href={`https://wa.me/?text=${tt}%20${url}`} target="_blank" rel="noreferrer" title="Share on WhatsApp" aria-label="Share on WhatsApp">W</a>
+                <button type="button" onClick={copy} title="Copy link" aria-label="Copy link">⧉</button>
               </div>
             </div>
           </header>

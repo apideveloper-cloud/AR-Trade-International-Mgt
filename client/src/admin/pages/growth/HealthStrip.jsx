@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { adm } from '../../adminApi.js';
 import { useApiData } from '../../hooks/useApiData.js';
 import { Msg, Section } from './parts.jsx';
-import { ISSUES, send } from './pricesApi.js';
+import { send } from './pricesApi.js';
 import { useT } from '../../i18n/lang.jsx';
 import { when } from './growthModel.js';
 import { useCheckProgress, ProgressBar } from './GrProgress.jsx';

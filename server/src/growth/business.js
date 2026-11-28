@@ -10,8 +10,9 @@ import { pool } from '../db.js';
 import { fail, parseJson } from '../util.js';
 import { mergeSeoSettings, normaliseSeoSettings } from '../seoSettings.js';
 import { parseAddress } from '../seoSchema.js';
+import { bustSeo } from '../seoBust.js';
+import { isObj } from '../values.js';
 
-const isObj = o => o && typeof o === 'object' && !Array.isArray(o);
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const SHOW_ORDER = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 const dayOf = d => DAYS.find(x => x.toLowerCase() === String(d ?? '').trim().toLowerCase() || x.slice(0, 3).toLowerCase() === String(d ?? '').trim().toLowerCase()) || null;
@@ -24,7 +25,6 @@ async function readRow(k) {
   try { return parseJson(rows[0].v) || null; } catch { return null; }
 }
 const writeRow = (k, v) => pool.query('INSERT INTO settings (k, v) VALUES (?, ?) ON DUPLICATE KEY UPDATE v = VALUES(v)', [k, JSON.stringify(v)]);
-async function defaultBust() { try { const m = await import('../seo.js'); if (typeof m.bustSeo === 'function') await m.bustSeo(); } catch { /* optional */ } }
 async function defaultRecord(before, after, who) {
   try {
     const { redactSettings } = await import('../admin/seoHistoryMap.js');
@@ -35,7 +35,7 @@ async function defaultRecord(before, after, who) {
 function defaultDeps() {
   return {
     readSite: () => readRow('site'), writeSite: v => writeRow('site', v), readSeo: () => readRow('seo'), writeSeo: v => writeRow('seo', v),
-    readContent: () => readRow('content'), bustSeo: defaultBust, record: defaultRecord,
+    readContent: () => readRow('content'), bustSeo, record: defaultRecord,
     async readGrowth() { return (await import('./siteFiles.js')).readGrowth(); }, async saveGrowth(p) { return (await import('./siteFiles.js')).saveGrowth(p); }
   };
 }

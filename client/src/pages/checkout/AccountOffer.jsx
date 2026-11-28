@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { copyText } from '../../api.js';
 import { useStore } from '../../store.jsx';
 import { loginKey, readSession, writeSession } from './constants.js';
 
@@ -22,7 +23,8 @@ export default function AccountOffer({ order, onLoginChange }) {
     } catch (e) { setState({ busy: false, err: e.message, login: null }); }
   };
   const copy = async () => {
-    try { await navigator.clipboard.writeText(`Mobile: ${state.login.id}\nPassword: ${state.login.password}`); say('Login details copied'); } catch { say('Could not copy: please note them down'); }
+    const ok = await copyText(`Mobile: ${state.login.id}\nPassword: ${state.login.password}`);
+    say(ok ? 'Login details copied' : 'Could not copy: please note them down');
   };
 
   if (state.login) {

@@ -17,11 +17,11 @@ export function BrandsTable({ rows, onEdit, onToggle, busySlug }) {
     return {
       key: b.slug,
       cells: [
-        <span className="adbr-name"><b>{b.name}</b><small>/brand/{b.slug}</small></span>,
+        <span key="name" className="adbr-name"><b>{b.name}</b><small>/brand/{b.slug}</small></span>,
         b.products,
-        <Pill s={s} label={label} />,
-        <span className={'adbr-score ' + (b.score == null ? '' : tone(b.score))}>{b.score == null ? '–' : b.score}</span>,
-        <span className="adbr-acts">
+        <Pill key="status" s={s} label={label} />,
+        <span key="score" className={'adbr-score ' + (b.score == null ? '' : tone(b.score))}>{b.score == null ? '–' : b.score}</span>,
+        <span key="acts" className="adbr-acts">
           <button type="button" className="a-btn ghost sm" onClick={() => onEdit(b)}>{tr('Edit SEO')}</button>
           <Switch on={!b.hidden} title={b.hidden ? tr('Hidden: click to show') : tr('Shown: click to hide')} onChange={() => busySlug !== b.slug && onToggle(b)} />
           <a className="a-btn ghost sm" href={'/brand/' + encodeURIComponent(b.slug)} target="_blank" rel="noreferrer">{tr('View')} ↗</a>

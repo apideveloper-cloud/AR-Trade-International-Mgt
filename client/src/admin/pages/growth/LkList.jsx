@@ -54,7 +54,7 @@ export default function LkList({ status, setStatus, canEdit, tick, onChanged, on
       <div className="adlk-filters">
         <select className="a-in" value={status} onChange={e => setStatus(e.target.value)} aria-label={tr('Status')}><option value="">{tr('All statuses')}</option>{STATUSES.map(([v, l]) => <option key={v} value={v}>{tr(l)}</option>)}</select>
         <select className="a-in" value={kind} onChange={e => setKind(e.target.value)} aria-label={tr('Type')}><option value="">{tr('All types')}</option>{KINDS.map(([v, l]) => <option key={v} value={v}>{tr(l)}</option>)}</select>
-        <input className="a-in" type="search" placeholder={tr('Search name or address')} value={q} onChange={e => setQ(e.target.value)} />
+        <input className="a-in" type="search" aria-label={tr('Search name or address')} placeholder={tr('Search name or address')} value={q} onChange={e => setQ(e.target.value)} />
       </div>
       <Msg m={res.error ? { ok: false, text: tr(res.error) } : trMsg(tr, m)} />
       <div className="adgr-scroll">

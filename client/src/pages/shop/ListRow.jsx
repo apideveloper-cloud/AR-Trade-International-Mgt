@@ -22,7 +22,7 @@ export default function ListRow({ p }) {
       <div className="rt">
         <div className="pr"><b>{p.price ? fmt(p.price) : 'On request'}</b>{off > 0 && <s>{fmt(p.old)}</s>}</div>
         <div className="acts">
-          <button className={'sq' + (wish.includes(p.id) ? ' on' : '')} title="Wishlist" onClick={() => toggleWish(p.id)}>{wish.includes(p.id) ? '♥' : '♡'}</button>
+          <button className={'sq' + (wish.includes(p.id) ? ' on' : '')} title="Wishlist" aria-label="Wishlist" aria-pressed={wish.includes(p.id)} onClick={() => toggleWish(p.id)}>{wish.includes(p.id) ? '♥' : '♡'}</button>
           <BuyAction p={p} cls="add" label="+ Add to cart" />
         </div>
       </div>

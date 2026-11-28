@@ -91,10 +91,10 @@ export function Editor({ product, cats, onClose, onSaved, purchase = false, init
             </div>
           </Card>
           <Card title={<>{tr('Description')} <small>{tr('basic HTML allowed · shown on the product page')}</small></>}>
-            <textarea className="a-input pf-desc" rows={8} value={f.description || ''} onChange={on('description')} placeholder="<p>…</p>" />
+            <textarea className="a-input pf-desc" aria-label={tr('Description')} rows={8} value={f.description || ''} onChange={on('description')} placeholder="<p>…</p>" />
           </Card>
           <Card title={<>{tr('Specifications')} <small>{tr('one per line: Name: value')}</small></>}>
-            <textarea className="a-input pf-specs" rows={9} value={specText} onChange={e => { setSpecText(e.target.value); setSpecsKnown(true); }} placeholder={tr('Page yield: 1,500 pages\nColour: Black')} />
+            <textarea className="a-input pf-specs" aria-label={tr('Specifications')} rows={9} value={specText} onChange={e => { setSpecText(e.target.value); setSpecsKnown(true); }} placeholder={tr('Page yield: 1,500 pages\nColour: Black')} />
           </Card>
           {!purchase && <Card title="SEO · Google listing">
             {isNew ? <small className="pf-hint">{tr('Save the product first to edit its SEO.')}</small> : <SeoItemEditor type="product" id={product.id} mode="full" />}

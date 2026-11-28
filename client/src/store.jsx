@@ -146,6 +146,6 @@ export function StoreProvider({ children }) {
     optMail, setOptMail, optIn, subscribed,
     totals, tk: tkSite
   }), [data, error, site, find, cart, cartLines, cartCount, cartSubtotal, addToCart, setQty, clearCart, wish, toggleWish, compare, setCompare, toggleCompare,
-    user, authReady, login, register, social, logout, toast, say, dismissToast, cartOpen, loginOpen, optMail, optIn, subscribed, totals, tkSite]);
+    user, authReady, login, autoAccount, register, social, logout, toast, say, dismissToast, cartOpen, loginOpen, optMail, optIn, subscribed, totals, tkSite]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

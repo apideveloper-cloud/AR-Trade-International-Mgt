@@ -21,10 +21,10 @@ export default function FilterSidebar({ cats, cat, products, f, set, setF, nAct,
       {nAct > 0 && <div className="active-f"><span>Filters · {nAct} active</span><button onClick={() => setF(FILTERS0)}>Reset ✕</button></div>}
       <div className="sbox">
         <div className="shpx-pricehd"><span className="ttl shpx-pttl">Price</span><span className="shpx-prange">৳ {pLo.toLocaleString('en-IN')} – ৳ {pHi.toLocaleString('en-IN')}</span></div>
-        <input className="range" type="range" min={pLo} max={pHi} step={Math.max(100, Math.round((pHi - pLo) / 100 / 100) * 100)} value={f.pmax ?? pHi} onChange={e => set({ pmax: +e.target.value })} />
+        <input className="range" type="range" aria-label="Maximum price" min={pLo} max={pHi} step={Math.max(100, Math.round((pHi - pLo) / 100 / 100) * 100)} value={f.pmax ?? pHi} onChange={e => set({ pmax: +e.target.value })} />
         <div className="minmax">
-          <label>৳<input type="number" placeholder="Min" value={f.pmin ?? ''} onChange={e => set({ pmin: e.target.value === '' ? null : +e.target.value })} /></label><span className="shpx-dash">–</span>
-          <label>৳<input type="number" placeholder="Max" value={f.pmax ?? ''} onChange={e => set({ pmax: e.target.value === '' ? null : +e.target.value })} /></label>
+          <label>৳<input type="number" placeholder="Min" aria-label="Minimum price" value={f.pmin ?? ''} onChange={e => set({ pmin: e.target.value === '' ? null : +e.target.value })} /></label><span className="shpx-dash">–</span>
+          <label>৳<input type="number" placeholder="Max" aria-label="Maximum price" value={f.pmax ?? ''} onChange={e => set({ pmax: e.target.value === '' ? null : +e.target.value })} /></label>
         </div>
         <div className="chips">
           {bands.map(([a, b]) => {

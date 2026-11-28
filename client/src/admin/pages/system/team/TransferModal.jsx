@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { adm } from '../../../adminApi.js';
 import { Modal } from '../../../ui.jsx';
+import { Rich } from '../../growth/parts.jsx';
 import { useT } from '../../../i18n/lang.jsx';
 import '../../../i18n/dict/system.js';
 import './team.css';

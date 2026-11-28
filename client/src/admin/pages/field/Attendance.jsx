@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { pressKeys } from '../../hooks/pressKeys.js';
 import { fld } from '../../adminApi.js';
 import { Summary } from '../../ui.jsx';
 import { Notice, usePaged } from '../../fieldKit.jsx';
@@ -59,7 +60,7 @@ export function FieldAttendance() {
         <div className="fd-tbl" role="table">
           <div className="fd-th att" role="row"><span>{tr('SL')}</span><span>{tr('Staff')}</span><span>{tr('Role')}</span><span>{tr('Phone')}</span><span>{tr('Status')}</span><span>{tr('Clock in')}</span><span>{tr('Clock out')}</span><span>{tr('Hours')}</span><span>{tr('Days this month')}</span></div>
           {pg.items.map((r, i) => (
-            <div className="fd-tr att click" role="row" key={r.id} tabIndex={0} title={tr('Click to see the details')} onClick={() => setSel(r)} onKeyDown={e => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), setSel(r))}>
+            <div className="fd-tr att click" role="row" key={r.id} tabIndex={0} title={tr('Click to see the details')} onClick={() => setSel(r)} onKeyDown={pressKeys(() => setSel(r))}>
               <span className="mono">{pg.start + i + 1}</span>
               <span className="fd-who"><Av name={r.name} /><span><b>{r.name}</b></span></span>
               <span>{tr(r.roleLabel)}</span>

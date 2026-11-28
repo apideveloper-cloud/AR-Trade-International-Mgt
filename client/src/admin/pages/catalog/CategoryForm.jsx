@@ -7,7 +7,7 @@ import '../../i18n/dict/catalog.js';
 import './categoryForm.css';
 
 import { readFileAsDataUrl as readFile } from '../../hooks/download.js';
-const svg = d => <svg viewBox="0 0 24 24">{d}</svg>;
+import { svg24 as svg } from '../../svg24.jsx';
 const TAG = svg(<><path d="M3.5 12.5V4.5h8l9 9-8 8-9-9z" /><circle cx="8" cy="9" r="1.4" /></>);
 const TEXT = svg(<path d="M4 7h16M4 12h16M4 17h10" />);
 const PLUS = svg(<path d="M12 5v14M5 12h14" />);

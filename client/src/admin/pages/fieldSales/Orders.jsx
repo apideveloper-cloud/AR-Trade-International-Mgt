@@ -44,7 +44,7 @@ export function FieldOrders() {
               {o.notes && <div className="fd-apd">{tr('Note: {note}', { note: o.notes })}</div>}
               <div className="fd-apa fd-apa-start"><PdfButton title={tr('Preview the sales order as a PDF')} label={tr('PDF preview')} onClick={() => setPdf(o)} /></div>
               {o.approval === 'Pending' && (rej === o.id
-                ? <div className="fd-rej"><textarea id={'rj' + o.id} className="a-input" rows={2} placeholder={tr('Reason for rejecting')} autoFocus /><div><button type="button" className="a-mini" onClick={() => setRej(null)}>{tr('Cancel')}</button><button type="button" className="a-mini bad" onClick={() => decide(o.id, 'rejected', document.getElementById('rj' + o.id).value.trim())}>{tr('Confirm reject')}</button></div></div>
+                ? <div className="fd-rej"><textarea id={'rj' + o.id} className="a-input" rows={2} placeholder={tr('Reason for rejecting')} aria-label={tr('Reason for rejecting')} autoFocus /><div><button type="button" className="a-mini" onClick={() => setRej(null)}>{tr('Cancel')}</button><button type="button" className="a-mini bad" onClick={() => decide(o.id, 'rejected', document.getElementById('rj' + o.id).value.trim())}>{tr('Confirm reject')}</button></div></div>
                 : <div className="fd-apa"><button type="button" className="a-mini ok" onClick={() => decide(o.id, 'approved')}>{tr('Approve')}</button><button type="button" className="a-mini" onClick={() => setRej(o.id)}>{tr('Reject')}</button></div>)}
             </div>] }] : [])])} />
         <Empty t={t} /><Pager t={t} />

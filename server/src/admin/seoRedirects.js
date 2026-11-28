@@ -5,9 +5,9 @@ import { like } from '../adminHelpers.js';
 import { legacySlug, productPath } from '../slug.js';
 import { brandSlug } from '../brands.js';
 import { flushNow } from '../notFoundLog.js';
+import { bustSeo } from '../seoBust.js';
 import { analyseRows,listRedirects, parse404Query, parseRedirectQuery, pathIsLive, planFlatten, planRedirect, posInt, summarise, targetOkOf, validateRedirect, SORTS_404 } from './seoRedirectsMap.js';
 
-async function bustSeo() { try { const m = await import('../seo.js'); if (typeof m.bustSeo === 'function') await m.bustSeo(); } catch { /* optional */ } }
 const EXACT = ['/', '/shop', '/services', '/about', '/contact', '/faq', '/offers', '/blog', '/careers', '/cart', '/checkout', '/account', '/login', '/wishlist', '/compare', '/track'];
 const col = c => ({ id: c.id, source: c.source, target: c.target, code: c.code, hits: c.hits, lastHit: c.last_hit, auto: !!c.auto, createdAt: c.created_at });
 

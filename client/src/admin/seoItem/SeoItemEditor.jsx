@@ -44,7 +44,7 @@ function Editor({ type, id, mode, onChanged }) {
         <label className="a-lbl">{tr('Focus keyword')}<input className="a-input" maxLength={80} value={m.focusKeyword || ''} onChange={e => set({ focusKeyword: e.target.value })} /></label>
         <span className="adsi-lbl">{tr('Secondary keywords')} <small className="adsi-note">{kws.length}/{MAX_KW}</small></span>
         <div className="adsi-chips">{kws.map(k => <span className="adsi-chip" key={k}>{k}<button type="button" aria-label={tr('Remove {name}', { name: k })} onClick={() => set({ secondaryKeywords: kws.filter(x => x !== k) })}>×</button></span>)}</div>
-        <span className="adsi-row"><input className="a-input adsi-grow" value={kw} maxLength={60} placeholder={tr('Add a keyword')} onChange={e => setKw(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addKw(); } }} />
+        <span className="adsi-row"><input className="a-input adsi-grow" value={kw} aria-label={tr('Add a keyword')} maxLength={60} placeholder={tr('Add a keyword')} onChange={e => setKw(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addKw(); } }} />
           <button type="button" className="a-btn" disabled={!kw.trim() || kws.length >= MAX_KW} onClick={addKw}>{tr('Add')}</button></span>
       </div>
       <div className="adsi-sec">

@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
 import PrefToggle from './prefs/PrefToggle.jsx';
 import { PREF_ROWS } from './prefs/prefRows.js';
+import { Spinner } from '../components/PageLoader.jsx';
 import './prefs/prefs.css';
 
 /** Standalone email preference page reached from the link in every marketing email. */
@@ -35,7 +36,7 @@ export default function Prefs() {
           <div className="prf-hd-txt"><b className="prf-title">Email preferences</b><span className="prf-mail">{d?.email || ''}</span></div>
         </div>
         {err && !d && <div className="prf-err">{err}</div>}
-        {!d && !err && <div className="prf-load"><span className="spin" /></div>}
+        {!d && !err && <div className="prf-load"><Spinner /></div>}
         {d?.subscribed && (
           <div className="prf-body">
             {welcome && <div className="prf-welcome">✓ You're subscribed. Your welcome code: <b className="prf-code">WELCOME10</b> (10% off your first order)</div>}

@@ -33,7 +33,7 @@ export default function RvTemplates({ templates, onChange }) {
       <small>{tr('{name} customer name, {shop} your shop name, {products} what they bought, {link} the review page, {optout} the unsubscribe link. Press Save settings to keep your changes. Preview shows the last saved text.')}</small>
       <div className="adrv-row">
         <button type="button" className="a-btn ghost sm" onClick={preview}>{tr('Preview')}</button>
-        <input className="a-in" type="email" placeholder={tr('your e-mail for a test')} value={to} onChange={e => setTo(e.target.value)} />
+        <input className="a-in" type="email" aria-label={tr('your e-mail for a test')} placeholder={tr('your e-mail for a test')} value={to} onChange={e => setTo(e.target.value)} />
         <button type="button" className="a-btn ghost sm" onClick={test}>{tr('Send test e-mail')}</button>
       </div>
       <RvMsg m={m} />

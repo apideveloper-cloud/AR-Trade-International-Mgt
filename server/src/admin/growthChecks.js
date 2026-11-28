@@ -5,11 +5,11 @@ import { mailReady, mailSetupHint } from '../mailer.js';
 import { getProgress } from '../growth/progress.js';
 import { readGrowth, saveGrowth } from '../growth/siteFiles.js';
 import { CODES, looksLikeEmail, sendDigest, runCheck, shopEmail } from '../growth/priceCheck.js';
+import { isoTime } from '../values.js';
 
 export const RUN_GAP_MS = 60000;
 let lastRun = 0; // manual run: once per minute per process
 export const _resetRunGap = () => { lastRun = 0; };
-const iso = d => (d ? new Date(d).toISOString() : null);
 const int = (v, d, min, max) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : d; };
 
 export function mountGrowthCheckRoutes(router, guard, deps = {}) {
@@ -28,8 +28,8 @@ export function mountGrowthCheckRoutes(router, guard, deps = {}) {
     const [rows] = await pool.query(`SELECT i.product_id, i.code, i.detail, i.found_at, p.name, p.sku FROM growth_price_issues i LEFT JOIN products p ON p.id = i.product_id ${code ? 'WHERE i.code = ?' : ''} ORDER BY i.found_at DESC, i.id DESC LIMIT ? OFFSET ?`,
       code ? [code, limit, (page - 1) * limit] : [limit, (page - 1) * limit]);
     res.json({
-      lastRun: run.length ? { at: iso(run[0].at), checked: run[0].checked, issues: run[0].issues, ms: run[0].ms } : null, counts,
-      rows: rows.map(r => ({ productId: r.product_id, name: r.name || '', sku: r.sku || '', code: r.code, detail: r.detail, foundAt: iso(r.found_at), label: CODES[r.code]?.label || r.code })),
+      lastRun: run.length ? { at: isoTime(run[0].at), checked: run[0].checked, issues: run[0].issues, ms: run[0].ms } : null, counts,
+      rows: rows.map(r => ({ productId: r.product_id, name: r.name || '', sku: r.sku || '', code: r.code, detail: r.detail, foundAt: isoTime(r.found_at), label: CODES[r.code]?.label || r.code })),
       total, page, pages
     });
   }));

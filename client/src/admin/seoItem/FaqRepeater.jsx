@@ -16,8 +16,8 @@ export function FaqRepeater({ faq = [], set }) {
       {faq.map((x, i) => (
         <div className="adsi-faq" key={i}>
           <div className="adsi-stack">
-            <input className="a-input" placeholder={tr('Question')} maxLength={200} value={x.q} onChange={e => edit(i, 'q', e.target.value)} />
-            <textarea className="a-input" rows={2} placeholder={tr('Answer')} maxLength={1000} value={x.a} onChange={e => edit(i, 'a', e.target.value)} />
+            <input className="a-input" placeholder={tr('Question')} aria-label={tr('Question')} maxLength={200} value={x.q} onChange={e => edit(i, 'q', e.target.value)} />
+            <textarea className="a-input" rows={2} placeholder={tr('Answer')} aria-label={tr('Answer')} maxLength={1000} value={x.a} onChange={e => edit(i, 'a', e.target.value)} />
           </div>
           <div className="adsi-faq-btn">
             <button type="button" className="a-btn ghost sm" disabled={i === 0} onClick={() => move(i, -1)} aria-label={tr('Move up')}>↑</button>

@@ -2,15 +2,13 @@
 import { pool } from '../db.js';
 import { fail, parseJson, wrap } from '../util.js';
 import { previewInput, MAX_FOR } from './seoValidate.js';
+import { bustSeo } from '../seoBust.js';
 
 const KEY = 'seo';
 // loaded on demand so this file works (and its tests run) before the sibling modules exist
 const tpl = () => import('../seoTemplate.js');
 const cfg = () => import('../seoSettings.js');
 
-async function bustSeo() { // clears the server's SEO cache when ../seo.js exports a hook for it
-  try { const m = await import('../seo.js'); if (typeof m.bustSeo === 'function') await m.bustSeo(); } catch { /* optional */ }
-}
 async function readStored() {
   const [rows] = await pool.query('SELECT v FROM settings WHERE k = ?', [KEY]);
   return rows.length ? parseJson(rows[0].v) : null;

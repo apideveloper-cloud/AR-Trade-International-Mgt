@@ -24,7 +24,7 @@ export function Services() {
               <span>{v.model} — {v.issue}</span>
               <span className="eg-svc-meta">{tr('Preferred {date} · received {time}', { date: dateF(v.date), time: dateTimeF(v.created) })}</span>
             </div>
-            <select className="a-input eg-stage-select" value={v.status} onChange={e => set(v.id, e.target.value)}>{['New', 'Scheduled', 'In progress', 'Completed'].map(s => <option key={s} value={s}>{tr(s)}</option>)}</select>
+            <select className="a-input eg-stage-select" aria-label={tr('Status')} value={v.status} onChange={e => set(v.id, e.target.value)}>{['New', 'Scheduled', 'In progress', 'Completed'].map(s => <option key={s} value={s}>{tr(s)}</option>)}</select>
           </div>
         ))}
       </div>

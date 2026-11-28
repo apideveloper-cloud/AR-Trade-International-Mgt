@@ -2,12 +2,11 @@
 import { pool } from '../db.js';
 import { fail, wrap } from '../util.js';
 import { moveRedirect } from '../redirects.js';
+import { bustSeo } from '../seoBust.js';
 import { isAutoTitle, isAutoDesc } from '../seoHelpers.js';
-import { TYPES, LIMITS, autofillAlts, normaliseSlug, urlFor, manualFrom, buildBrandRows } from './seoItemMap.js';
+import { LIMITS, autofillAlts, normaliseSlug, urlFor, manualFrom, buildBrandRows } from './seoItemMap.js';
 import { settingsOf as settingsOfDb, loadItem, autoOf, imagesOf as imagesOfDb, scoreOf as scoreOfDb, saveAlts as saveAltsDb, saveManual } from './seoSave.js';
 
-
-async function bustSeo() { try { const m = await import('../seo.js'); if (typeof m.bustSeo === 'function') await m.bustSeo(); } catch { /* optional */ } }
 /** previewMeta(path) from ../seo.js, or null when it is missing or throws. */
 async function preview(path) {
   try { const m = await import('../seo.js'); if (typeof m.previewMeta !== 'function') return null; return (await m.previewMeta(path)) || null; } catch { return null; }

@@ -31,9 +31,9 @@ export default function Gallery({ p, views, view, setView, stock, off, onExpand 
         <span className="st" style={{ color: stock.tone }}><i />{stock.text}</span>
         <span className="hint">⌕ Hover to zoom · click to expand</span>
         {p.img && <>
-          <button type="button" className="sbtn exp" title="Full-screen view" onClick={stop(onExpand)}>⤢</button>
-          <button type="button" className="sbtn pv" title="Previous view" onClick={stop(() => step(-1))}>‹</button>
-          <button type="button" className="sbtn nx" title="Next view" onClick={stop(() => step(1))}>›</button>
+          <button type="button" className="sbtn exp" title="Full-screen view" aria-label="Full-screen view" onClick={stop(onExpand)}>⤢</button>
+          <button type="button" className="sbtn pv" title="Previous view" aria-label="Previous view" onClick={stop(() => step(-1))}>‹</button>
+          <button type="button" className="sbtn nx" title="Next view" aria-label="Next view" onClick={stop(() => step(1))}>›</button>
           <span className="count">{view + 1} / {views.length}</span>
         </>}
       </div>

@@ -40,3 +40,8 @@ img { max-width: 100%; }
 .clamp2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .shimmer { background: linear-gradient(90deg, #eef1f6 0%, #f8fafc 40%, #e6eaf1 60%, #eef1f6 100%); background-size: 200% 100%; animation: shim 1.3s linear infinite; }
 
+
+/* keyboard focus: one visible ring for shop controls. Zero extra weight (:where), so a control's own focus style still wins;
+   limited to the shop's containers so the admin, hub and email consoles are not affected. Mouse clicks do not show it. */
+:where(.site, .drawer, .login-wrap, .pop-bg, .pxpop-sheet, .toast, .cmp-bar, .lbx, .m-scrim, .nf-page) :where(a, button, summary, [role="button"], [tabindex], input[type="checkbox"], input[type="radio"], input[type="range"]):focus-visible,
+:where(.fab-cart):focus-visible { outline: 2px solid oklch(0.62 0.17 255); outline-offset: 2px; }

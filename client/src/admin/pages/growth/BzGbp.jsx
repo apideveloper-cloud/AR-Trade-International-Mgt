@@ -59,7 +59,7 @@ export default function BzGbp({ gbp, copy, canEdit, onSaved }) {
       </div>
       <h4 className="adbz-sub">{tr('Copy-ready details')}</h4>
       <p className="adbz-hint">{tr('Paste these into Google so they match your website exactly.')}</p>
-      <textarea className="a-in adbz-box" readOnly value={c.text || ''} />
+      <textarea className="a-in adbz-box" readOnly aria-label={tr('Copy-ready details')} value={c.text || ''} />
       <div className="adbz-row"><CopyBtn text={c.text || ''} />{one.map(([l, v]) => v ? <span key={l} className="adbz-row">{tr(l)}: <CopyBtn text={v} /></span> : null)}</div>
       <h4 className="adbz-sub">{tr('What Google shows today')}</h4>
       <p className="adbz-hint">{tr('Type what you see on Google right now. The check above compares it with your details.')}</p>

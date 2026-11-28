@@ -3,9 +3,9 @@
 import dns from 'node:dns/promises';
 import http from 'node:http';
 import https from 'node:https';
-import { pool } from '../db.js';
 import { siteOrigin } from './site.js';
 import { ensureBacklinks, STATUSES } from './backlinks.js';
+import { poolQuery } from './query.js';
 
 export const MAX_REDIRECTS = 3, TIMEOUT_MS = 10000, MAX_BYTES = 1024 * 1024, MAX_PER_RUN = 200, PAUSE_MS = 300, STRIKE_GAP_MS = 6 * 24 * 3600e3;
 
@@ -171,7 +171,7 @@ export function applyCheck(row, result, now = new Date()) {
 }
 
 const sleepReal = ms => new Promise(r => setTimeout(r, ms));
-const defaultQuery = (sql, p) => pool.query(sql, p);
+const defaultQuery = poolQuery;
 /** Checks one row and saves the outcome. Returns { row, result } (row null if it vanished). */
 export async function checkAndSave(row, deps = {}) {
   const q = deps.query || defaultQuery, now = deps.now ? deps.now() : new Date();

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fetchBlobUrl, fld } from './adminApi.js';
 import { Modal, Pager, hueOf } from './ui.jsx';
+import { GridTable } from './GridTable.jsx';
 import { saveTextFile } from './hooks/download.js';
 import { useDebounced } from './hooks/useDebounced.js';
 import { useT } from './i18n/lang.jsx';
@@ -131,15 +132,9 @@ export function Grid({ cols, head, rows, onRow, empty = 'Nothing here yet.', sea
     {search && !server && rows.length > 0 && (
       <div className="fd-gs"><input className="a-input" type="search" placeholder={tr('Search this table…')} value={q} onChange={e => setQ(e.target.value)} aria-label={tr('Search this table')} />{q.trim() && <small>{tr('{n} of {m} match', { n: found.length, m: groups.length })}</small>}</div>
     )}
-    <div className="fd-tbl" role="table">
-      <div className="fd-th" role="row" style={{ gridTemplateColumns: cols }}>{head.map(h => <span key={h}>{typeof h === 'string' ? tr(h) : h}</span>)}</div>
-      {shown.map((r, i) => (
-        <div key={r.key ?? i} role="row" className={'fd-tr' + (onRow && r.item ? ' click' : '') + (r.full ? ' full' : '')} style={{ gridTemplateColumns: r.full ? '1fr' : cols }} onClick={onRow && r.item ? () => onRow(r.item) : undefined}>
-          {r.cells.map((c, j) => <span key={j}>{c}</span>)}
-        </div>
-      ))}
+    <GridTable cols={cols} head={head} rows={shown} onRow={onRow}>
       {!found.length && <div className="a-empty">{typeof empty === 'string' ? tr(rows.length ? 'No row matches your search.' : server && server.loading ? 'Loading…' : empty) : (rows.length ? tr('No row matches your search.') : server && server.loading ? tr('Loading…') : empty)}</div>}
-    </div>
+    </GridTable>
     {server ? <Pager t={server} /> : pg.bar}
   </>);
 }

@@ -89,10 +89,10 @@ export default function RiderApp({ staff, reload }) {
                   {j.flow === 'Out for delivery' && open && (
                     <div className="hxi-pod">
                       <div className="hxi-modes">{[['otp', 'OTP'], ['sig', 'Signature']].map(([k, t]) => <button key={k} className={'hxi-mode' + (mode === k ? ' hxi-on' : '')} onClick={() => { setMode(k); setErr(''); }}>{t}</button>)}</div>
-                      {mode === 'otp' && <input className="hxi-otp" value={otp} onChange={e => setOtp(e.target.value.replace(/\D/g, ''))} inputMode="numeric" maxLength={4} placeholder="Enter 4-digit OTP from customer" />}
+                      {mode === 'otp' && <input className="hxi-otp" aria-label="4-digit OTP from the customer" value={otp} onChange={e => setOtp(e.target.value.replace(/\D/g, ''))} inputMode="numeric" maxLength={4} placeholder="Enter 4-digit OTP from customer" />}
                       {mode === 'sig' && (
                         <>
-                          <input className="hxi-signame" value={sigName} onChange={e => setSigName(e.target.value)} placeholder="Receiver name" />
+                          <input className="hxi-signame" aria-label="Receiver name" value={sigName} onChange={e => setSigName(e.target.value)} placeholder="Receiver name" />
                           <div className="hxi-sigwrap">
                             <canvas ref={sigRef} className="hxi-sigcanvas" width={360} height={130} />
                             <span className="hxi-sighint">Sign here</span>

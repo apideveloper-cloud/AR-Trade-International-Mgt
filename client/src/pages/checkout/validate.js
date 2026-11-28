@@ -1,4 +1,4 @@
-import { DISTRICTS } from '../../data.js';
+import { DISTRICTS } from '../../checkoutData.js';
 import { MOBILE_HINT, bdMobile, toAsciiDigits } from '../../phone.js';
 
 /** Trimmed copy of the form values with Bangla digits turned into 0-9 and a valid mobile number in 01XXXXXXXXX form (left as typed if invalid). */

@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { fmt } from '../../api.js';
 import DistrictCombo from '../../components/DistrictCombo.jsx';
-import { DHAKA_THANAS, DISTRICTS, partnerLogo } from '../../data.js';
+import { DHAKA_THANAS, DISTRICTS, partnerLogo } from '../../checkoutData.js';
 import { toAsciiDigits } from '../../phone.js';
 import { sel } from './constants.js';
 import DeliveryMethod from './DeliveryMethod.jsx';

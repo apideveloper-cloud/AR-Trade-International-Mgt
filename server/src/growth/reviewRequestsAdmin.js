@@ -4,6 +4,7 @@ import { mailReady, mailSetupHint } from '../mailer.js';
 import { SHOP, firstName, productsText, renderMessage, pickLanguage, waUrl } from './reviewRequestsCore.js';
 import { linksFor, productNames } from './reviewRequestsMail.js';
 import { readSettings } from './reviewRequests.js';
+import { isoTime } from '../values.js';
 
 const STATUSES = ['Queued', 'Sent', 'Opened', 'Reviewed', 'Expired', 'Failed', 'Cancelled', 'OptedOut'];
 const pct = (a, b) => (b ? Math.round(a / b * 1000) / 10 : 0);
@@ -25,7 +26,6 @@ export async function reviewStats() {
 }
 
 const paging = q => { const limit = Math.min(100, Math.max(1, parseInt(q.limit, 10) || 15)), page = Math.max(1, parseInt(q.page, 10) || 1); return { limit, page, offset: (page - 1) * limit }; };
-const iso = d => (d ? new Date(d).toISOString() : null);
 
 export async function listRequests(q) {
   const { limit, page, offset } = paging(q);
@@ -43,7 +43,7 @@ export async function listRequests(q) {
         whatsappUrl = waUrl(r.phone, m.body.split('\n').filter(x => !x.includes(optout)).join('\n').replace(/\n{3,}/g, '\n\n').trim());
       } catch { whatsappUrl = ''; }
     }
-    out.push({ id: Number(r.id), orderId: r.order_id, orderRef: r.order_id, name: r.name, email: r.email, phone: r.phone, channel: r.channel, status: r.status, sendAt: iso(r.send_at), sentAt: iso(r.sent_at), openedAt: iso(r.opened_at), reviewedAt: iso(r.reviewed_at), reminderAt: iso(r.reminder_at), lastError: r.last_error || '', ...(whatsappUrl ? { whatsappUrl } : {}) });
+    out.push({ id: Number(r.id), orderId: r.order_id, orderRef: r.order_id, name: r.name, email: r.email, phone: r.phone, channel: r.channel, status: r.status, sendAt: isoTime(r.send_at), sentAt: isoTime(r.sent_at), openedAt: isoTime(r.opened_at), reviewedAt: isoTime(r.reviewed_at), reminderAt: isoTime(r.reminder_at), lastError: r.last_error || '', ...(whatsappUrl ? { whatsappUrl } : {}) });
   }
   return { rows: out, total: Number(total), page, pages: Math.max(1, Math.ceil(total / limit)) };
 }
@@ -52,5 +52,5 @@ export async function listOptouts(q) {
   const { limit, page, offset } = paging(q);
   const [[{ total }]] = await pool.query('SELECT COUNT(*) total FROM review_optouts');
   const [rows] = await pool.query('SELECT id, contact_key, kind, created_at FROM review_optouts ORDER BY id DESC LIMIT ? OFFSET ?', [limit, offset]);
-  return { rows: rows.map(r => ({ id: r.id, contact: r.contact_key, kind: r.kind, createdAt: iso(r.created_at) })), total: Number(total), page, pages: Math.max(1, Math.ceil(total / limit)) };
+  return { rows: rows.map(r => ({ id: r.id, contact: r.contact_key, kind: r.kind, createdAt: isoTime(r.created_at) })), total: Number(total), page, pages: Math.max(1, Math.ceil(total / limit)) };
 }

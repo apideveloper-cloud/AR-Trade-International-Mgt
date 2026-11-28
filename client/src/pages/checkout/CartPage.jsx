@@ -15,7 +15,7 @@ const readView = () => { try { return localStorage.getItem(VIEW_KEY) === 'grid' 
 function CartLine({ l, setQty }) {
   return (
     <div className="cline">
-      <Link to={productPath(l)}><div className="im" style={bgImage(l.img)} /></Link>
+      <Link to={productPath(l)} tabIndex={-1} aria-hidden="true"><div className="im" style={bgImage(l.img)} /></Link>
       <div className="ct-line-col">
         <Link to={productPath(l)} className="ct-line-name">{l.name}</Link>
         <span className="ct-line-each">{fmt(l.price)} each</span>

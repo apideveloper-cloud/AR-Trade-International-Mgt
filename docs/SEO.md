@@ -3,7 +3,7 @@
 How the storefront is made readable for Google and other crawlers, and how to test it.
 
 ## How it works
-The client is a single-page React app, so the HTML file alone is nearly empty. `server/src/seo.js` answers every page request
+The client is a single-page React app, so the HTML file alone is nearly empty. `server/src/seo.js` (parts in `server/src/seo/`) answers every page request
 (except `/api`) with the HTML shell **plus** the page's own data, built from the database:
 
 | Part | Where | What it adds |

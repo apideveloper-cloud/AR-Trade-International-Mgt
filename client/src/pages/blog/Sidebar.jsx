@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { fmtDate } from '../../api.js';
+import { scrollToId } from '../../scroll.js';
 import { match } from './blogUtils.js';
 
 /**
@@ -81,7 +82,7 @@ export default function Sidebar({ posts, current, q, onQ, toc, waiting }) {
           <div className="bar"><i style={{ width: ((activeIdx + 1) / toc.length) * 100 + '%' }} /></div>
           <ol>{toc.map((t, n) => (
             <li key={t.id} className={(t.id === active ? 'on ' : '') + (t.lvl === 3 ? 'sub' : '')}>
-              <a href={'#' + t.id} onClick={e => { e.preventDefault(); document.getElementById(t.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}><i>{n + 1}</i><span>{t.text.replace(/^\d+[.)]\s*/, '')}</span></a>
+              <a href={'#' + t.id} onClick={e => { e.preventDefault(); scrollToId(t.id); }}><i>{n + 1}</i><span>{t.text.replace(/^\d+[.)]\s*/, '')}</span></a>
             </li>
           ))}</ol>
         </nav>

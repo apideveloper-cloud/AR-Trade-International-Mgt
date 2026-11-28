@@ -59,14 +59,10 @@ export function ProductsTab({ initialFilter = 'all' }) {
       if (r.ok) setPre({ csv, data: r.data }); else alertBox(tr(r.error));
     });
   };
-  const tileClick = e => {
-    const k = e.target.closest('.kpi');
-    if (k) t.set({ filter: TILES[[...k.parentNode.children].indexOf(k)][5] });
-  };
 
   return (
     <div className="adpt">
-      {data.summary && <div className="adpt-sum" onClick={tileClick}><Summary items={TILES.map(([a, k, c, d, e]) => [tr(a), data.summary[k] ?? 0, tr(c), d, e])} /></div>}
+      {data.summary && <div className="adpt-sum"><Summary onPick={i => t.set({ filter: TILES[i][5] })} items={TILES.map(([a, k, c, d, e]) => [tr(a), data.summary[k] ?? 0, tr(c), d, e])} /></div>}
       <ListFilter t={t} noun="product" title="Search products" search={{ placeholder: 'Name, SKU or brand', span: 'c4' }} resetSpan="c1"
         selects={[
           { key: 'cat', label: 'Category', all: 'All categories', icon: 'grid', span: 'c3', options: cats },

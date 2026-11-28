@@ -1,3 +1,4 @@
+import '../shop/shop-base.css'; // must stay the first import: these rules come before every other stylesheet of this page
 import { useEffect, useMemo, useRef } from 'react';
 import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import ProductCard from '../../components/ProductCard.jsx';

@@ -1,4 +1,4 @@
-import { PAY_LABEL } from '../../data.js';
+import { PAY_LABEL } from '../../checkoutData.js';
 
 /** The delivery address as one line: address, then thana and district unless the address already names them, then " - postcode". */
 export function fullAddress(d) {

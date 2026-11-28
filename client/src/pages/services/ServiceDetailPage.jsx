@@ -5,6 +5,7 @@ import { api } from '../../api.js';
 import { cleanHtml } from '../../sanitize.js';
 import { NotFound } from '../info/NotFound.jsx';
 import { LoadFailed } from '../info/LoadFailed.jsx';
+import { Spinner } from '../../components/PageLoader.jsx';
 
 /** Loads a servicing page by slug and keeps document.title in sync (stale responses ignored). */
 function useServicePage(slug) {
@@ -28,7 +29,7 @@ export function ServiceDetail() {
   const { pg, missing, failed } = useServicePage(slug);
   if (missing) return <NotFound />;
   if (failed) return <LoadFailed what="this page" />;
-  if (!pg) return <div className="sv-loading"><span className="spin" /></div>;
+  if (!pg) return <div className="sv-loading"><Spinner /></div>;
   return (
     <section className="bpost sv-detail">
       <div className="crumbs"><Link to="/">Home</Link><span>/</span><Link to="/services">Servicing</Link><span>/</span><span className="sv-crumb-cur">{pg.title}</span></div>

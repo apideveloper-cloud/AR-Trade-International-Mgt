@@ -31,8 +31,8 @@ export default function Dispatch({ board, reload }) {
         {verify && <span className="vnote">{verify}</span>}
         {canAssign && (
           <div className="asg">
-            <select value={o.rider || ''} onChange={e => run(() => hub.put(`/orders/${o.id}/rider`, { riderId: e.target.value || null }))}><option value="">Own rider…</option>{board.riders.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</select>
-            <select value={o.courier || ''} onChange={e => run(() => hub.put(`/orders/${o.id}/courier`, { courier: e.target.value || null }))}><option value="">Courier…</option>{board.couriers.map(c => <option key={c.id}>{c.id}</option>)}</select>
+            <select aria-label={'Rider for order ' + o.id} value={o.rider || ''} onChange={e => run(() => hub.put(`/orders/${o.id}/rider`, { riderId: e.target.value || null }))}><option value="">Own rider…</option>{board.riders.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</select>
+            <select aria-label={'Courier for order ' + o.id} value={o.courier || ''} onChange={e => run(() => hub.put(`/orders/${o.id}/courier`, { courier: e.target.value || null }))}><option value="">Courier…</option>{board.couriers.map(c => <option key={c.id}>{c.id}</option>)}</select>
           </div>
         )}
         {(o.hasRider || o.courier) && <span className="hxi-carrier">{o.courier ? `${o.courier} · ${o.courierTn}` : '🛵 ' + (rider?.name || 'Rider')}</span>}

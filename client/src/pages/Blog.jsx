@@ -1,3 +1,4 @@
+import './blog/blog-base.css'; // must stay the first import: these rules come before every other stylesheet of this page
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
@@ -6,6 +7,7 @@ import Sidebar from './blog/Sidebar.jsx';
 import { match } from './blog/blogUtils.js';
 import './blog/blog.css';
 import { StaticFaq } from './info/PageExtra.jsx';
+import { Spinner } from '../components/PageLoader.jsx';
 
 export { default as BlogPost } from './blog/BlogPost.jsx';
 
@@ -34,7 +36,7 @@ export function Blog() {
   const rest = feature ? list.slice(1) : list;
 
   if (err) return <div className="a-msg err blgx-err">{err}</div>;
-  if (!posts) return <div className="blgx-spin"><span className="spin" /></div>;
+  if (!posts) return <div className="blgx-spin"><Spinner /></div>;
 
   return (
     <section className="blog">

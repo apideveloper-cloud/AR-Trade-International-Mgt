@@ -1,15 +1,9 @@
 /* Flat content blocks: no blurry drop shadows under cards / panels (a 1px border defines the edge).
    Floating layers — dropdowns, modals, popups, the chat and cart buttons, the sticky buy bar — keep theirs. */
-.pcard, .pcard:hover, .white-card, .sbox, .deal, .mini, .perk, .why, .client, .stat, .stats-g > div,
-.bl-card, .bl-card:hover, .bs-card, .bs-card:hover, .bs, .rv, .rv-form, .pol-sec, .pol-sec:hover, .pol-nav, .pol-toc, .pol-hero, .pol-help,
-.dw-card, .howblock, .howto-hd, .howto-steps > li, .howto-steps > li:hover, .ptabs2, .spec2, .hl, .trust > div, .pd-price, .meter, .buybox,
-.offer-rail a, .offer-rail a:hover, .perks3 > div, .perks3 > div:hover, .svc-details .card, .svc-details .card:hover, .stage, .svc-cover, .bp-cover,
-.bp-cta, .bl-hero, .bl-main .bl-card, .crail .pcard, .rv-sum, .rv-empty, .ac-card, .ac-side, .ac-stat, .cat-link, .cat-card, .brand-card,
-.lbx-stage, .thumbs button, .thumbs button.on, .rail-nav button, .howto-img, .chip2 {
+.pcard, .pcard:hover, .white-card, .deal, .mini, .perk, .why, .client, .stats-g > div, .trust > div, .stage, .crail .pcard, .ac-card, .ac-side, .cat-card {
   box-shadow: none;
 }
 .pcard:hover { box-shadow: 0 0 0 3px oklch(0.62 0.17 258 / .12); }
-.bl-card:hover, .svc-details .card:hover, .offer-rail a:hover { transform: translateY(-3px); }
 /* the rails clip their children: keep a little room so nothing is cut or smudged at the edges */
 .crail-track { padding-bottom: 4px; }
 
@@ -63,36 +57,6 @@
 /* brand logo strip: flat cards, no drop shadow */
 .brand-logo, .brand-logo:hover { box-shadow: none; }
 .brand-marq { padding: 4px 0; }
-
-/* ---- checkout polish ---- */
-.co .co-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 26px; }
-.co .co-top .h1 { margin: 0; }
-.co .cardbox, .co .cardbox2 { background: #fff; border: 1px solid #e6eaf2; border-radius: 20px; padding: 26px; display: flex; flex-direction: column; gap: 16px; box-shadow: none; transition: border-color .2s; }
-.co .cardbox:focus-within, .co .cardbox2:focus-within { border-color: oklch(0.7 0.1 252); }
-.co-h { display: flex; align-items: center; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid #eef1f6; }
-.co-h i { width: 36px; height: 36px; border-radius: 12px; background: linear-gradient(135deg, oklch(0.6 0.15 250), oklch(0.42 0.16 262)); color: #fff; display: grid; place-items: center; font-style: normal; font-weight: 800; font-family: var(--disp); flex-shrink: 0; }
-.co-h b { display: block; font-family: var(--disp); font-size: 19px; color: #0b1631; line-height: 1.2; }
-.co-h small { color: #7a8296; font-size: 12.5px; }
-.co .lbl { font-size: 12.5px; font-weight: 700; color: #3a4258; display: flex; flex-direction: column; gap: 6px; }
-.co .field, .co .field2 { border: 1.5px solid #dfe4ee; background: #fafbfd; border-radius: 12px; padding: 12px 14px; font-size: 14.5px; outline: 0; transition: border-color .15s, box-shadow .15s, background .15s; width: 100%; box-sizing: border-box; }
-.co .field:focus, .co .field2:focus { border-color: oklch(0.55 0.16 254); background: #fff; box-shadow: 0 0 0 4px oklch(0.6 0.15 250 / .12); }
-.co .opt { text-align: left; border: 1.5px solid #e3e8f2; background: #fff; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 3px; transition: all .15s; }
-.co .opt:hover { border-color: oklch(0.7 0.1 252); transform: translateY(-1px); }
-.co .opt.on { border-color: oklch(0.5 0.16 254); background: oklch(0.97 0.02 250); box-shadow: 0 0 0 4px oklch(0.6 0.15 250 / .12); }
-.co .opt small { color: #6b7080; font-size: 12px; }
-.co .summary { background: linear-gradient(180deg, #fff, #f8faff); border: 1px solid #dfe6f3; border-radius: 22px; padding: 26px; gap: 14px; }
-.co .sum-t { display: flex; align-items: baseline; justify-content: space-between; font-family: var(--disp); font-weight: 800; font-size: 21px; color: #0b1631; padding-bottom: 12px; border-bottom: 1px solid #e6ebf5; }
-.co .sum-t em { font-style: normal; font-family: inherit; font-size: 12px; font-weight: 700; color: #6b7792; background: #eef2fa; padding: 4px 10px; border-radius: 999px; }
-.co .summary .tot { border-top: 1.5px dashed #d5dcea; }
-.co .summary .tot b:last-child { color: oklch(0.42 0.16 258); }
-.co .summary .btn-blue { padding: 15px; border-radius: 14px; font-size: 15px; font-weight: 800; box-shadow: 0 14px 28px -14px oklch(0.45 0.16 258); }
-.co .trust { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; font-size: 11.5px; font-weight: 700; color: #5d6a85; }
-@media (max-width: 640px) { .co { padding-left: 16px !important; padding-right: 16px !important; } .co .cardbox, .co .cardbox2, .co .summary { padding: 18px; } }
-.co .pay { padding: 16px; gap: 14px; }
-.co .pay .logo2 { width: 64px; height: 44px; font-size: 13px; }
-.co .pay b { white-space: normal; overflow: visible; text-overflow: clip; font-size: 14.5px; line-height: 1.25; }
-.co .pay .logo2.img { background: #fff; border: 1px solid #e6eaf2; box-shadow: none; padding: 4px 6px; box-sizing: border-box; }
-.co .pay .logo2.img img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
 /* footer: no blank strip under the legal links (chat button now lifts above the bar) */
 .foot-bot { padding-bottom: 14px !important; }
 @media (max-width: 700px) { .foot-bot { padding-bottom: 14px !important; } }

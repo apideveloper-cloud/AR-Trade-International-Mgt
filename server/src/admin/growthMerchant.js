@@ -12,11 +12,11 @@ import { MERCHANT_SCOPE, grantedScopes } from '../growth/google.js';
 import { generateFeedToken, normalizeGoogleCategory, publicSettings, readMerchant, saveMerchant, suggestCategoryMap, validateMerchantSettings } from '../growth/merchant.js';
 import * as merchantApi from '../growth/merchantApi.js';
 import { ensureMerchantSync } from '../growth/merchantSync.js';
+import { isoTime } from '../values.js';
 
 const SERVER_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const seoMod = () => import('../seo.js');
 const bump = async () => { const m = await seoMod(); if (typeof m.bumpFeedSettings === 'function') m.bumpFeedSettings(); };
-const iso = d => (d ? new Date(d).toISOString() : null);
 const lastManual = new Map();
 
 /** Validates product edits: [{ id, excluded?, itemGroupId?, googleCategory? }] -> { ok, error, changes } (max 200). Pure. */
@@ -104,7 +104,7 @@ export function mountGrowthMerchantRoutes(router, guard) {
       settings: publicSettings(s),
       api: {
         googleConnected: gi.status === 'connected', merchantScopeOk: (await grantedScopes()).includes(MERCHANT_SCOPE), accountId: s.accountId, dataSourceId: s.dataSourceId, syncEnabled: s.syncEnabled,
-        lastSync: iso(mi.last_sync), lastError: mi.last_error || '', counts: { synced, pending: Math.max(0, (report.items || []).length - synced - errors), errors, deleted: n('Deleted') },
+        lastSync: isoTime(mi.last_sync), lastError: mi.last_error || '', counts: { synced, pending: Math.max(0, (report.items || []).length - synced - errors), errors, deleted: n('Deleted') },
         redirectNote: 'If you connected Google before Merchant Center was added, press Connect Google again so the new permission is granted.'
       }
     });

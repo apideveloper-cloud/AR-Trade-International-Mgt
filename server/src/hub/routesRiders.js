@@ -19,6 +19,7 @@ export function registerRiderRoutes(hub) {
 
   hub.get('/riders/:id', guard(['hub.dispatch', 'hub.deliver']), wrap(async (req, res) => {
     const id = !can(req.staff, 'hub.dispatch') ? req.staff.id : Number(req.params.id);
+    if (!Number.isInteger(id)) throw fail(404, 'Rider not found');
     const [[r]] = await pool.query('SELECT * FROM staff WHERE id = ? AND role = "Delivery rider"', [id]);
     if (!r) throw fail(404, 'Rider not found');
     const [orders] = await pool.query('SELECT * FROM orders WHERE rider_id = ? ORDER BY created_at DESC', [id]);
@@ -36,6 +37,7 @@ export function registerRiderRoutes(hub) {
   // only the office confirms that a rider handed the cash in (a rider cannot clear their own balance)
   hub.post('/riders/:id/deposit', guard('hub.cash'), wrap(async (req, res) => {
     const id = Number(req.params.id);
+    if (!Number.isInteger(id)) throw fail(404, 'Rider not found');
     await pool.query('UPDATE orders SET cod_deposited_at = NOW() WHERE rider_id = ? AND cod_collected > 0 AND cod_deposited_at IS NULL', [id]);
     res.json({ ok: true });
   }));

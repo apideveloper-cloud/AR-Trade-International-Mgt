@@ -41,13 +41,15 @@ npm run start    # node server/src/index.js (API and built client from one origi
 
 In production the server refuses to start without a `JWT_SECRET` of 24+ characters.
 
-## Tests
+## Checks
 
 ```
-cd server && npm test     # node --test test/*.test.js
+npm run lint     # ESLint over client/src and server/src: undefined names (a screen that would crash), hook rules, unused code
+npm test         # the server tests (node --test)
+npm run check    # lint, tests and a client build: run it before every commit and deploy
 ```
 
-There is no client test suite.
+There is no client test suite. Settings: `.eslintrc.json`.
 
 ## Folder map
 

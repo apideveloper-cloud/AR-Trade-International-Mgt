@@ -3,9 +3,9 @@
 // policy and FAQ texts (content settings), the settings rows themselves, and the Google Business Profile copy typed in by hand (growth row `gbp`).
 // Everything here except runNapCheck() is pure.
 import { getBusiness, formatHours, getGbp, withDeps } from './business.js';
+import { isObj } from '../values.js';
 
 export const DEFAULT_ADDRESS_NOTE = 'The page shows a built-in default address because no address is saved';
-const isObj = o => o && typeof o === 'object' && !Array.isArray(o);
 
 // ---------- normalisers ----------
 /** Bangladesh numbers: 01977554401 == +880 1977-554401 == 8801977554401 == 008801977554401 -> '01977554401'. Other numbers: digits only. */

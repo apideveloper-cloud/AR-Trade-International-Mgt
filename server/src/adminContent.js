@@ -62,7 +62,7 @@ const savePage = (b) => {
 };
 // ---------- storefront content (home slides, brand + client logos, FAQs, policies, labels…) ----------
 const text = (v, max = 400) => String(v ?? '').trim().slice(0, max);
-const url = v => { const u = text(v, 500); if (u && !/^(\/api\/uploads\/|https?:\/\/|\/|#\/|\.\/)/.test(u)) throw fail(400, 'Links must start with / , #/ or https://'); if (/^\/[\/\\]/.test(u)) throw fail(400, 'Links must start with / , #/ or https://'); return u; }; // "//host" and "/\host" would leave the site
+const url = v => { const u = text(v, 500); if (u && !/^(\/api\/uploads\/|https?:\/\/|\/|#\/|\.\/)/.test(u)) throw fail(400, 'Links must start with / , #/ or https://'); if (/^\/[/\\]/.test(u)) throw fail(400, 'Links must start with / , #/ or https://'); return u; }; // "//host" and "/\host" would leave the site
 const img = v => localImg(text(v, 500), 'Images must be uploaded here');
 const list = (v, max = 60) => { if (!Array.isArray(v)) throw fail(400, 'Expected a list'); return v.slice(0, max); };
 const CONTENT = {

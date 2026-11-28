@@ -13,9 +13,9 @@ import { BING_CODE, GOOGLE_CONTENT, GOOGLE_NAME, readGrowth, saveGrowth } from '
 import * as google from '../growth/google.js';
 import * as bing from '../growth/bing.js';
 import { submitSitemapAll } from '../growth/sitemapSubmit.js';
+import { isoTime } from '../values.js';
 
 let lastSubmit = 0; // sitemap submission: once per minute per process
-const iso = d => (d ? new Date(d).toISOString() : null);
 const short = (v, n) => String(v ?? '').replace(/[\u0000-\u001F\u007F]/g, ' ').trim().slice(0, n);
 
 export function mountGrowthRoutes(router, guard) {
@@ -31,12 +31,12 @@ export function mountGrowthRoutes(router, guard) {
       vault: { fallbackKey: fallbackKey() },
       siteUrl: origin, sitemapUrl: origin ? origin + '/sitemap.xml' : '', redirectUri: await redirectUri(),
       google: {
-        status: gi.status, account: gi.account, lastSync: iso(gi.last_sync), lastError: gi.last_error,
+        status: gi.status, account: gi.account, lastSync: isoTime(gi.last_sync), lastError: gi.last_error,
         clientIdSet: sec['google.clientId'].set, clientId: sec['google.clientId'].set ? await getSecret('google.clientId') : '',
         clientSecret: { set: sec['google.clientSecret'].set, last4: sec['google.clientSecret'].last4 }, refreshToken: { set: sec['google.refreshToken'].set },
         siteVerified: typeof gi.meta?.siteVerified === 'boolean' ? gi.meta.siteVerified : null, sitemapSubmittedAt: g.lastSubmit?.google || null
       },
-      bing: { status: bi.status, account: bi.account, lastSync: iso(bi.last_sync), lastError: bi.last_error, apiKey: { set: sec['bing.apiKey'].set, last4: sec['bing.apiKey'].last4 }, sitemapSubmittedAt: g.lastSubmit?.bing || null },
+      bing: { status: bi.status, account: bi.account, lastSync: isoTime(bi.last_sync), lastError: bi.last_error, apiKey: { set: sec['bing.apiKey'].set, last4: sec['bing.apiKey'].last4 }, sitemapSubmittedAt: g.lastSubmit?.bing || null },
       indexNow: { enabled, keySet: !!key, ready: enabled && !!key && !!host },
       verification: {
         googleFileName: g.googleFileName || '', googleFileUrl: g.googleFileName && origin ? `${origin}/${g.googleFileName}` : '',
@@ -168,7 +168,8 @@ export function mountGrowthRoutes(router, guard) {
   }));
   router.get('/growth/jobs', R, wrap(async (req, res) => res.json({ rows: await listJobs({ limit: 50 }) })));
   router.post('/growth/jobs/:id/retry', R, wrap(async (req, res) => {
-    if (!(await retryJob(Number(req.params.id)))) throw fail(404, 'Only a failed job can be retried');
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || !(await retryJob(id))) throw fail(404, 'Only a failed job can be retried');
     res.json({ ok: true });
   }));
 }

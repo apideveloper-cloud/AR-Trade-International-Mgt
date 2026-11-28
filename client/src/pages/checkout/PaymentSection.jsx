@@ -1,4 +1,4 @@
-import { PAY } from '../../data.js';
+import { PAY } from '../../checkoutData.js';
 import { GATEWAYS } from './constants.js';
 
 /** Checkout step 3: payment method (and card gateway). `c` is the checkout context (see CheckoutPage). */

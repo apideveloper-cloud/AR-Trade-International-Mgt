@@ -1,8 +1,8 @@
 import { useT } from './i18n/lang.jsx';
 import './i18n/dict/shell.js';
+import { svg24 as svg } from './svg24.jsx';
 // Small square icon buttons for the Edit / Delete / View actions on cards and rows.
 // The meaning is in `title` (hover text) and `aria-label`, so screen readers still read "Edit" or "Delete".
-const svg = d => <svg viewBox="0 0 24 24" aria-hidden="true">{d}</svg>;
 export const ICONS = {
   view: svg(<><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="2.8" /></>),
   edit: svg(<><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z" /><path d="m14.5 7.5 3 3" /></>),

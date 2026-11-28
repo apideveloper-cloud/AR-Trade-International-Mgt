@@ -18,7 +18,7 @@ export function ResetLinkModal({ link, onClose }) {
       </>}>
       <div className="sinl-col">
         <span className="sinl-note"><Rich text={tr('Send this one-time link to <b>{name}</b>{phone}. It stays valid for <b>{hours} hours</b> and works once. The customer opens it and chooses a new password.', { name: link.name, phone: link.phone ? ' (' + link.phone + ')' : '', hours: link.hours })} /></span>
-        <input className="a-input sinl-mono" readOnly value={link.url} onFocus={e => e.target.select()} />
+        <input className="a-input sinl-mono" readOnly aria-label={tr('Create reset link')} value={link.url} onFocus={e => e.target.select()} />
       </div>
     </Modal>
   );

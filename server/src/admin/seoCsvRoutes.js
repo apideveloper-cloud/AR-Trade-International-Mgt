@@ -2,10 +2,10 @@
 import { pool } from '../db.js';
 import { fail, wrap } from '../util.js';
 import { like } from '../adminHelpers.js';
+import { bustSeo } from '../seoBust.js';
 import { COLUMNS, buildCsv, exportRow, parseChecked, keysOf, makeLookup, planImport, previewRows, tokenOf, tokenOk, CsvError, MAX_ROWS } from './seoCsv.js';
 
 const CHUNK = 1000;
-async function bustSeo() { try { const m = await import('../seo.js'); if (typeof m.bustSeo === 'function') await m.bustSeo(); } catch { /* optional */ } }
 const chunks = a => { const o = []; for (let i = 0; i < a.length; i += CHUNK) o.push(a.slice(i, i + CHUNK)); return o; };
 
 async function metasFor(ids) {

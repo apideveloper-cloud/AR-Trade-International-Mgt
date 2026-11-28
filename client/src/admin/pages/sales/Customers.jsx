@@ -8,6 +8,7 @@ import { ResetLinkModal } from './ResetLinkModal.jsx';
 import { ListFilter } from '../../ListFilter.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
 import { withAlert } from '../../hooks/withAlert.js';
+import { pressKeys } from '../../hooks/pressKeys.js';
 import { useT } from '../../i18n/lang.jsx';
 import '../../i18n/dict/sales.js';
 import './salesInline.css';
@@ -48,7 +49,7 @@ export function Customers() {
         <div className="sinl-min904">
           <div className="head sinl-cucols"><span>{tr('SL')}</span><span>{tr('Customer')}</span><span>{tr('Phone')}</span><span>{tr('Orders')}</span><span>{tr('Lifetime')}</span><span>{tr('Last order')}</span><span className="sinl-right">{tr('Password')}</span></div>
           {t.data.rows.map((c, i) => (
-            <div key={c.phone + c.name} className="row cu-row sinl-cucols" onClick={() => setView(c)} role="button" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') setView(c); }}>
+            <div key={c.phone + c.name} className="row cu-row sinl-cucols" onClick={() => setView(c)} role="button" tabIndex={0} onKeyDown={pressKeys(() => setView(c))}>
               <span className="sl">{slNo(t, i)}</span>
               <span className="sinl-stack"><b>{c.name}</b><span className="sinl-sub">{c.memberCode ? `${c.memberCode} · ` : ''}{c.email}</span></span>
               <a href={'tel:' + c.phone}>{c.phone}</a><span>{c.n}</span><b>{fmtMoney(c.ltv)}</b><span className="sinl-muted">{dateF(c.last)}</span>

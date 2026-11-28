@@ -14,13 +14,13 @@ export function AutomationSection() {
   const [d, setD] = useState(null);
   const [err, setErr] = useState('');
   const load = useCallback(async () => {
-    try { setD(await adm.get('/seo/automation')); setErr(''); } catch (e) { setErr(e.message ? tr(e.message) : tr('Could not load the automation status.')); }
+    try { setD(await adm.get('/seo/automation')); setErr(''); } catch (e) { setErr(e.message || 'Could not load the automation status.'); }
   }, []);
   useEffect(() => { load(); }, [load]);
   return (
     <div className="a-card st-sec adau" id="seo-automation" style={{ '--h': 400 }}>
       <SecHead icon="⚙️" title={tr('Automation')} sub={tr('What the website sends to search engines by itself')} />
-      {err && <div className="a-msg err">{err} <button type="button" className="a-btn ghost sm" onClick={load}>{tr('Try again')}</button></div>}
+      {err && <div className="a-msg err">{tr(err)} <button type="button" className="a-btn ghost sm" onClick={load}>{tr('Try again')}</button></div>}
       {!d && !err && <div className="adau-muted">{tr('Loading…')}</div>}
       {d && (
         <>

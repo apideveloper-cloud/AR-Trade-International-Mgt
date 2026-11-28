@@ -58,7 +58,7 @@ export default function Addresses() {
         <div className="ac-col-8">
           <div className="ac-pin-head"><b className="ac-pin-title">Map pin</b><button type="button" className="ac-btn ghost sm" onClick={locate}>◎ Use my location</button></div>
           <div className="ac-pin-map"><iframe src={map(pin.lat, pin.lng)} title="Pin map" className="ac-pin-iframe" /></div>
-          <div className="ac-pin-nudge">{[['↑', .0008, 0], ['↓', -.0008, 0], ['←', 0, -.0008], ['→', 0, .0008]].map(([l, dy, dx]) => <button key={l} type="button" className="ac-btn ghost sm" onClick={() => nudge(dy, dx)}>{l}</button>)}</div>
+          <div className="ac-pin-nudge">{[['↑', .0008, 0, 'north'], ['↓', -.0008, 0, 'south'], ['←', 0, -.0008, 'west'], ['→', 0, .0008, 'east']].map(([l, dy, dx, way]) => <button key={l} type="button" aria-label={'Move pin ' + way} className="ac-btn ghost sm" onClick={() => nudge(dy, dx)}>{l}</button>)}</div>
           <span className="mono ac-pin-coords">{pin.lat}, {pin.lng}</span>
         </div>
       </form>

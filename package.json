@@ -9,9 +9,15 @@
     "start": "npm --prefix server start",
     "import:site": "npm run import:site --prefix server --",
     "migrate:wp": "npm run migrate:wp --prefix server --",
-    "db:optimize": "npm run db:optimize --prefix server"
+    "db:optimize": "npm run db:optimize --prefix server",
+    "lint": "eslint --ext .js,.jsx,.mjs client/src server/src",
+    "test": "npm --prefix server test",
+    "check": "npm run lint && npm test && npm run build"
   },
   "devDependencies": {
-    "concurrently": "^9.0.1"
+    "concurrently": "^9.0.1",
+    "eslint": "^8.57.0",
+    "eslint-plugin-react": "^7.35.0",
+    "eslint-plugin-react-hooks": "^4.6.2"
   }
 }

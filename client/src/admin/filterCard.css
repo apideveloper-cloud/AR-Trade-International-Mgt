@@ -93,3 +93,9 @@
 /* Orders filter: row 1 = customer and product share the width evenly; row 2 = status, payment, dates, amount, reset */
 .os-orders .cfull, .os-orders .cfirst { flex: 1 1 calc(50% - 6px); }
 @media (max-width: 620px) { .os-orders .cfull, .os-orders .cfirst { flex: 1 1 100%; } }
+
+/* A drop-down is never squeezed until its text is cut off ("Live and hidden"; Bangla labels are longer still): it gets room for about
+   16 characters and the row wraps instead. An even longer label ends with "…". Phones keep one field per line. */
+@media (min-width: 621px) { .os-grid > .os-f:has(> .os-sel):not(.cfirst) { flex-basis: 170px; } .os-grid > .c4:not(:has(> .os-sel)) { flex-basis: 220px; } } /* the search box keeps room for its hint */
+.os-sel select { text-overflow: ellipsis; }
+.os-hint { box-sizing: border-box; overflow: hidden; padding: 0 4px; line-height: 1.15; text-align: center; } /* a two-line Bangla hint stays inside its dashed box */

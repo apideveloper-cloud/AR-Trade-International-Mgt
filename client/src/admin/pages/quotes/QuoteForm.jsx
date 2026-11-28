@@ -136,7 +136,7 @@ export function QuoteForm({ quote, copy, staff, onClose, onSaved, onPreview }) {
             <span className="qt-terms-hd">{tr('Terms (N.B.)')} <small>{tr('one per line')}</small>
               <label className={'a-mini qt-scan' + (scan.busy ? ' off' : '')} title={tr('Take the terms from a photo or screenshot')}>{scan.busy ? tr('Reading…') : tr('📷 Scan from picture')}
                 <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden disabled={scan.busy} onChange={scanTerms} /></label></span>
-            <textarea className="a-input" rows={6} maxLength={2000} value={f.notes} onChange={set('notes')} />
+            <textarea className="a-input" rows={6} maxLength={2000} aria-label={tr('Terms (N.B.)')} value={f.notes} onChange={set('notes')} />
             {scan.msg && <small className={'qt-scan-msg' + (scan.err ? ' bad' : '')}>{scan.msg}</small>}
           </div>
           <section className="pu-card qt-box">

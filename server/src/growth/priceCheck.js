@@ -9,6 +9,7 @@ import { availabilityText } from '../merchantFeed.js';
 import { productPath } from '../slug.js';
 import { parseJson } from '../util.js';
 import { dhakaToday as dhakaDay } from './priceRules.js';
+import { poolRows } from './query.js';
 
 export const CAP = 5000, BATCH = 200, STALE_DAYS = 180;
 
@@ -33,7 +34,7 @@ const norm = s => String(s ?? '').replace(SCHEMA, '');
 const sch = p => norm(availabilityOf(p));
 const FEED_AVAIL = { InStock: 'in stock', OutOfStock: 'out of stock', PreOrder: 'preorder', BackOrder: 'backorder' };
 const money = n => `${Number(n).toFixed(2)} BDT`;
-const feedNum = s => num(String(s ?? '').replace(/[^\d.\-]/g, ''));
+const feedNum = s => num(String(s ?? '').replace(/[^\d.-]/g, ''));
 
 /** 'YYYY-MM-DD' of now in Asia/Dhaka (UTC+6, no daylight saving). */
 export const dhakaToday = (now = new Date()) => dhakaDay(new Date(now).getTime());
@@ -107,7 +108,7 @@ export async function ensurePriceChecks() {
 }
 
 // ---------- default dependencies (lazy: importing this file never touches the database or the SEO renderer) ----------
-const defaultQuery = async (sql, params) => (await pool.query(sql, params))[0];
+const defaultQuery = poolRows;
 async function defaultTx(cb) {
   const c = await pool.getConnection();
   try { await c.beginTransaction(); const r = await cb(async (sql, params) => (await c.query(sql, params))[0]); await c.commit(); return r; }

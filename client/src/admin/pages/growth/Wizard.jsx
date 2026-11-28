@@ -1,8 +1,7 @@
 import { CopyRow, Help, Rich, Section } from './parts.jsx';
 import { useT } from '../../i18n/lang.jsx';
 import { NO_CONNECT_NOTE, stepsOf } from './growthModel.js';
-
-const jump = id => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+import { jump } from '../../hooks/scrollToId.js';
 
 /** Numbered setup checklist with ticks, what is missing, and the Google / Bing key how-tos. */
 export default function Wizard({ s, go, canConn }) {

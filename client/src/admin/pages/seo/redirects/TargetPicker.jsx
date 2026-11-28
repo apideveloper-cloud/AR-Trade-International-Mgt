@@ -21,7 +21,7 @@ export const TargetPicker = forwardRef(function TargetPicker({ value, onChange, 
   const pick = r => { onChange(r.path); setOpen(false); };
   return (
     <div className="adrd-pick">
-      <input ref={ref} className="a-input" value={value} placeholder={placeholder} autoComplete="off" maxLength={500}
+      <input ref={ref} className="a-input" aria-label={tr('Send visitors to')} value={value} placeholder={placeholder} autoComplete="off" maxLength={500}
         onChange={e => { onChange(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 150)} onKeyDown={e => { if (e.key === 'Escape' && open) { e.stopPropagation(); setOpen(false); } }} />
       {open && list.length > 0 && (

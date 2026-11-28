@@ -61,9 +61,6 @@
 .llbl input:focus { border-color: var(--ink); background: #fff; }
 
 .account { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; align-items: start; }
-.tbl { width: 100%; border-collapse: collapse; }
-.tbl th { text-align: left; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #8a8f9b; padding: 10px 8px; border-bottom: 1px solid var(--line3); }
-.tbl td { padding: 14px 8px; border-bottom: 1px solid #efede8; font-size: 14px; }
 .status { display: inline-block; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: oklch(0.95 0.03 240); color: oklch(0.42 0.15 250); }
 .status.Delivered { background: oklch(0.95 0.04 150); color: oklch(0.42 0.12 150); }
 .status.Cancelled { background: oklch(0.96 0.03 25); color: oklch(0.48 0.17 25); }
@@ -84,15 +81,9 @@
   .sec { padding-top: 32px; }
   .slide-d { grid-template-columns: 1fr; padding: 24px 22px 56px; }
   .slide-d .pic, .slide-d .num { display: none; }
-  .lrow { grid-template-columns: 90px minmax(0, 1fr); }
-  .lrow .rt { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; padding: 10px 0 0; border-left: 0; border-top: 1px dashed var(--line2); }
-  .cline { grid-template-columns: 70px minmax(0, 1fr); }
-  .cline > span:last-child { grid-column: 1 / -1; }
-  .offer, .svc, .dark-hero { padding: 26px; }
-  .track-form { grid-template-columns: 1fr; }
+  .offer, .svc { padding: 26px; }
   .foot-bot { padding-right: 0; }
   .chip .tx { display: none; }
-  .p-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .pop-rail { grid-auto-columns: minmax(220px, 78%); }
   .cat-feat { grid-template-columns: 1fr; }
 }

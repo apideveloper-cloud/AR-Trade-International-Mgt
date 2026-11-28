@@ -21,8 +21,11 @@ export function LiveSwitch({ p, canWrite, patch }) {
     : <span className={'ro-live ' + (p.active ? 'on' : '')}>{p.active ? tr('Live') : tr('Hidden')}</span>;
 }
 
+const NUM_LABELS = { price: 'Price', old: 'Old price', stock: 'Stock' };
+
 /** A number cell: an input that saves on blur when `canWrite`, otherwise the plain value in a `Plain` element (class `plainClass`). `k` is the product field. */
 export function NumCell({ p, k, canWrite, patch, Plain = 'span', plainClass = 'ro-val' }) {
+  const tr = useT();
   if (!canWrite) return <Plain className={plainClass}>{p[k]}</Plain>;
-  return <input className="a-mini" type="number" min="0" defaultValue={p[k]} onBlur={e => { if (+e.target.value !== p[k]) patch(p, { [k]: +e.target.value }); }} />;
+  return <input className="a-mini" aria-label={`${tr(NUM_LABELS[k] || k)} · ${p.name}`} type="number" min="0" defaultValue={p[k]} onBlur={e => { if (+e.target.value !== p[k]) patch(p, { [k]: +e.target.value }); }} />;
 }

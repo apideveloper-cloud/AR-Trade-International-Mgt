@@ -51,7 +51,7 @@ export default function VdGrid({ canEdit }) {
       {!canEdit && <p className="adseo-hint">{tr('Only the Master Admin or Admin can change this.')}</p>}
       <div className="adlk-filters">
         <select className="a-in" value={filter} onChange={e => setFilter(e.target.value)} aria-label={tr('Show')}>{FILTERS.map(([v, l]) => <option key={v} value={v}>{tr(l)}{d?.counts && v ? ' (' + (d.counts[v] || 0) + ')' : ''}</option>)}</select>
-        <input className="a-in" type="search" placeholder={tr('Search by name or SKU')} value={q} onChange={e => setQ(e.target.value)} />
+        <input className="a-in" type="search" aria-label={tr('Search by name or SKU')} placeholder={tr('Search by name or SKU')} value={q} onChange={e => setQ(e.target.value)} />
       </div>
       <Msg m={res.error ? { ok: false, text: tr(res.error) } : trMsg(tr, m)} />
       <div className="adgr-scroll">

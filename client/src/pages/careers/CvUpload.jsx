@@ -5,7 +5,7 @@ export default function CvUpload({ cv, onPick, onClear }) {
       <div className="cr-cv">
         <span className="cr-cv-ico">CV</span>
         <b className="cr-cv-name">{cv.name}</b>
-        <button type="button" className="cr-cv-x" onClick={onClear}>×</button>
+        <button type="button" className="cr-cv-x" onClick={onClear} aria-label="Remove file">×</button>
       </div>
     );
   }

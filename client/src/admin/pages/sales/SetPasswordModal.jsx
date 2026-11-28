@@ -5,6 +5,7 @@ import { Modal } from '../../ui.jsx';
 import { useT } from '../../i18n/lang.jsx';
 import '../../i18n/dict/sales.js';
 import './setPassword.css';
+import { svg24 as svg } from '../../svg24.jsx';
 
 const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz';
 /** A random 10-character password without look-alike characters (no 0/O, 1/l/I). */
@@ -19,7 +20,6 @@ const strength = p => {
   return Math.max(1, Math.min(4, pts));
 };
 const LABEL = ['', 'Weak', 'Fair', 'Good', 'Strong'];
-const svg = d => <svg viewBox="0 0 24 24">{d}</svg>;
 const I = {
   lock: svg(<><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>),
   eye: svg(<><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="2.8" /></>),

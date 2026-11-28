@@ -29,7 +29,7 @@ export default function BookingCard({ user }) {
           <label className="lbl">What's the problem?<textarea className="field sv-issue" name="issue" rows={3} required /></label>
           <div className="sv-mkt">
             <label className="sv-mkt-row"><input type="checkbox" name="mkt" value="1" className="sv-mkt-box" /><span>Send me service tips &amp; offers by email. <span className="sv-mkt-hint">Optional · unsubscribe anytime.</span></span></label>
-            <input name="mktEmail" type="email" placeholder="Email (only if ticked)" className="sv-mkt-email" />
+            <input name="mktEmail" type="email" placeholder="Email (only if ticked)" aria-label="Email for offers" className="sv-mkt-email" />
           </div>
           {err && <div className="err">{err}</div>}
           <button className="btn btn-dark btn-pill sv-submit" disabled={busy}>{busy ? "Sending…" : "Request booking"}</button>

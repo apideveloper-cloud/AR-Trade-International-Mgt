@@ -20,7 +20,7 @@ function DamageForm({ vendors, onClose, onSaved }) {
   return (
     <Modal narrow kicker={tr('Damage')} title={tr('Record damaged stock')} onClose={onClose} onSubmit={submit(save)} footer={<Foot onClose={onClose} busy={busy} label="Save & remove from stock" />}>
       <div className="iv-form"><Notice err={err && tr(err)} />
-        {p ? <div className="iv-chosen"><b>{p.name}</b><small>{tr('in stock {n}', { n: p.stock })}</small><button type="button" className="a-x" onClick={() => setP(null)}>✕</button></div> : <ProductPick onPick={setP} placeholder="Search the damaged product…" />}
+        {p ? <div className="iv-chosen"><b>{p.name}</b><small>{tr('in stock {n}', { n: p.stock })}</small><button type="button" className="a-x" aria-label={tr('Remove')} onClick={() => setP(null)}>✕</button></div> : <ProductPick onPick={setP} placeholder="Search the damaged product…" />}
         <div className="a-fields">
           <label className="a-lbl">{tr('Quantity damaged')}<input className="a-input" type="number" min="1" max={p?.stock} required value={f.qty} onChange={set('qty')} /></label>
           <label className="a-lbl">{tr('Date')}<input className="a-input" type="date" required value={f.date} onChange={set('date')} /></label>

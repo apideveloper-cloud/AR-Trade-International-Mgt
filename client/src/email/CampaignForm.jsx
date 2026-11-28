@@ -66,7 +66,7 @@ export function CampaignForm({ tpls, onDone }) {
               {picked.map(p => <button key={p.id} type="button" onClick={() => toggle(p)} title="Remove" className="em-cf-chip">{p.name} ✕</button>)}
             </div>
           )}
-          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search products by name or brand" className="em-cf-inp" />
+          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search products by name or brand" aria-label="Search products by name or brand" className="em-cf-inp" />
           <div className="em-cf-results">
             {!found.length && <div className="em-cf-none">No products found.</div>}
             {found.map(p => {

@@ -1,4 +1,6 @@
+import './policy.css'; // must stay the first import: these rules come before every other stylesheet of this page
 import { Link, useParams } from 'react-router-dom';
+import { scrollToId } from '../../scroll.js';
 import { useStore } from '../../store.jsx';
 import { CHAT_DATA_SECTION, FACT, POL_META } from './policyData.js';
 import { NotFound } from './NotFound.jsx';
@@ -29,7 +31,6 @@ export function Policy() {
   const secs = shown.map(x => ({ h: tk(x.h), p: tk(x.p), fact: (FACT.exec(tk(x.p)) || [])[1] }));
   const idx = list.findIndex(p => p.k === pol.k);
   const next = list[(idx + 1) % list.length];
-  const go = id => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   const wa = site && site.whatsapp ? `https://wa.me/${site.whatsapp}?text=${encodeURIComponent('Hi, I have a question about your ' + pol.t)}` : '#';
 
   return (
@@ -52,7 +53,7 @@ export function Policy() {
           </nav>
           <nav className="pol-toc">
             <small>On this page</small>
-            {secs.map((x, i) => <a key={i} href={'#sec-' + i} onClick={e => { e.preventDefault(); go('sec-' + i); }}><b>{i + 1}</b>{x.h}</a>)}
+            {secs.map((x, i) => <a key={i} href={'#sec-' + i} onClick={e => { e.preventDefault(); scrollToId('sec-' + i); }}><b>{i + 1}</b>{x.h}</a>)}
           </nav>
         </aside>
 

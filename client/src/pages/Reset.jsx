@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, setToken } from '../api.js';
 import { useStore } from '../store.jsx';
+import { Spinner } from '../components/PageLoader.jsx';
 import './reset/reset.css';
 
 /** Customer sets a new password from the one-time link sent by staff. */
@@ -24,7 +25,7 @@ export default function Reset() {
     <section className="rsp">
       <div className="white-card rsp-card">
         <h1 className="rsp-h1">Set a new password</h1>
-        {!who && !err && <span className="spin" />}
+        {!who && !err && <Spinner />}
         {err && !who && <><div className="a-msg err rsp-err-box">{err}</div><span className="rsp-hint">Ask us for a new link from “Forgot password” on the sign-in form.</span><Link to="/">← Back to store</Link></>}
         {who && (
           <form onSubmit={submit} className="rsp-form">

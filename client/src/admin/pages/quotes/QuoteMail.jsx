@@ -48,7 +48,7 @@ export function EmailQuote({ d, mail, setMail, onSent }) {
   const field = (k, label, hint) => (
     <div className="a-lbl">
       <span className="em-row"><span className="pu-lbl">{tr(label)} <small>{tr(hint)}</small></span><button type="button" className="em-x" onClick={() => hide(label)}>{tr('Remove')}</button></span>
-      <input className={'a-input' + (fields[k] ? ' bad' : '')} type="text" inputMode="email" autoFocus={!mail[k]} value={mail[k] || ''} onChange={put(k)} placeholder="name@example.com, another@example.com" />
+      <input className={'a-input' + (fields[k] ? ' bad' : '')} aria-label={label} type="text" inputMode="email" autoFocus={!mail[k]} value={mail[k] || ''} onChange={put(k)} placeholder="name@example.com, another@example.com" />
       {fields[k] && <small className="qt-err" role="alert">{fields[k]}</small>}
     </div>
   );
@@ -70,7 +70,7 @@ export function EmailQuote({ d, mail, setMail, onSent }) {
                 {!(mail.showCC || mail.cc) && <button type="button" onClick={() => setMail(m => ({ ...m, showCC: true }))}>{tr('+ CC')}</button>}
                 {!(mail.showBCC || mail.bcc) && <button type="button" onClick={() => setMail(m => ({ ...m, showBCC: true }))}>{tr('+ BCC')}</button>}
               </span></span>
-            <input className={'a-input' + (fields.to ? ' bad' : '')} type="text" inputMode="email" autoComplete="email" value={mail.to} onChange={put('to')} placeholder="customer@example.com" />
+            <input className={'a-input' + (fields.to ? ' bad' : '')} aria-label={tr('To')} type="text" inputMode="email" autoComplete="email" value={mail.to} onChange={put('to')} placeholder="customer@example.com" />
             {fields.to && <small className="qt-err" role="alert">{fields.to}</small>}
           </div>
           {(mail.showCC || mail.cc) && field('cc', 'CC', 'everyone sees them')}

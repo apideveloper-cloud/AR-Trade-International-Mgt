@@ -1,13 +1,13 @@
 // Search & Growth overview (Phase 5): one read that gathers the setup state and the health of every part, and the list of things to do next.
 // buildActions(data) is pure. loadOverview(deps) wraps every query so a missing table or a failing part gives a default, never an error.
-import { pool } from '../db.js';
+import { isoTime } from '../values.js';
+import { poolRows } from './query.js';
 
 export const SEVERITY_ORDER = { high: 0, medium: 1, low: 2 };
 export const DROP_MIN_PREV_CLICKS = 50, DROP_MIN_PERCENT = 20;
 
 const n0 = v => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-const iso = d => (d ? new Date(d).toISOString() : null);
 
 /** What the overview needs from the Search Console summary, whatever the exact field names are: { connected, clicks, prevClicks, dropPercent|null, notIndexed }. */
 export function searchFacts(s) {
@@ -67,11 +67,10 @@ export function buildActions(data = {}) {
 }
 
 // ---------- gathering ----------
-const defaultQuery = async (sql, params) => (await pool.query(sql, params))[0];
 async function defaultDeps() {
   const [site, siteFiles, http, auto, schema] = await Promise.all([import('./site.js'), import('./siteFiles.js'), import('./http.js'), import('../seoAutomation.js'), import('./schemaCheck.js')]);
   return {
-    query: defaultQuery, readSeo: site.readSeo, siteOrigin: site.siteOrigin, readGrowth: siteFiles.readGrowth, getIntegration: http.getIntegration, hostOf: auto.hostOf,
+    query: poolRows, readSeo: site.readSeo, siteOrigin: site.siteOrigin, readGrowth: siteFiles.readGrowth, getIntegration: http.getIntegration, hostOf: auto.hostOf,
     schemaSummary: () => schema.schemaSummary(),
     async gscSummary() { const m = await import('./gscSync.js'); return typeof m.gscSummary === 'function' ? m.gscSummary() : { connected: false }; },
     async feedStatus() { const m = await import('../seo.js'); return m.feedStatus(); }
@@ -112,7 +111,7 @@ export async function loadOverview(deps) {
   const priceRun = (await safe(() => q('SELECT at, checked, issues, ms FROM growth_price_runs ORDER BY id DESC LIMIT 1'), []))[0];
   const counts = {};
   for (const r of await safe(() => q('SELECT code, COUNT(*) AS n FROM growth_price_issues GROUP BY code'), [])) counts[r.code] = n0(r.n);
-  const price = { lastRun: priceRun ? { at: iso(priceRun.at), checked: n0(priceRun.checked), issues: n0(priceRun.issues), ms: n0(priceRun.ms) } : null, counts, total: Object.values(counts).reduce((a, b) => a + b, 0) };
+  const price = { lastRun: priceRun ? { at: isoTime(priceRun.at), checked: n0(priceRun.checked), issues: n0(priceRun.issues), ms: n0(priceRun.ms) } : null, counts, total: Object.values(counts).reduce((a, b) => a + b, 0) };
 
   const fs = await safe(() => d.feedStatus(), null);
   const sumWarn = a => (Array.isArray(a) ? a.reduce((s, x) => s + n0(x?.count), 0) : 0);
@@ -134,7 +133,7 @@ export async function loadOverview(deps) {
   const jobRows = await safe(() => q("SELECT status, COUNT(*) AS n FROM growth_jobs WHERE status IN ('Queued','Failed') GROUP BY status"), []);
   const jobs = { queued: n0(jobRows.find(r => r.status === 'Queued')?.n), failed: n0(jobRows.find(r => r.status === 'Failed')?.n) };
 
-  const integ = i => ({ status: i?.status || 'not_connected', lastError: String(i?.last_error || ''), lastSync: iso(i?.last_sync) });
+  const integ = i => ({ status: i?.status || 'not_connected', lastError: String(i?.last_error || ''), lastSync: isoTime(i?.last_sync) });
   const integrations = { google: integ(gi), bing: integ(bi), merchant: integ(mi) };
 
   const out = { setup, search, health: { schema, price, feed, merchant, reviews, jobs, integrations } };

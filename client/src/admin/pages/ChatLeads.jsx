@@ -8,7 +8,6 @@ import { useT } from '../i18n/lang.jsx';
 import '../i18n/dict/entries.js';
 
 const STATUSES = ['New', 'Contacted', 'Customer', 'Not interested'];
-const PILL = { New: 'New', Contacted: 'Scheduled', Customer: 'Hired', 'Not interested': 'Cancelled' };
 const wa = p => 'https://wa.me/88' + p;
 const csvCell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
 

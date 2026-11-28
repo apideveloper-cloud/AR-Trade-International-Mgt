@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { pressKeys } from '../../hooks/pressKeys.js';
 import { fmtMoney, useTable } from '../../adminApi.js';
 import { Pager, Pill, Summary, Toolbar } from '../../ui.jsx';
 import { AREA } from './constants.js';
@@ -41,7 +42,7 @@ export function Deliveries() {
         {loading ? <span className="spin sinl-spin" /> : !rows.length ? (
           <div className="dq-empty"><span><svg viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7" /><circle cx="7.5" cy="17.5" r="1.8" /><circle cx="17.5" cy="17.5" r="1.8" /></svg></span><b>{filtered ? tr('No delivery matches your search') : tr('Nothing to deliver right now')}</b><small>{filtered ? tr('Change or reset the filters above to see more.') : tr('Orders appear here once they are packed. Set an order to Packed from the Orders page.')}</small></div>
         ) : rows.map(o => (
-          <div key={o.id} className="dq-row" onClick={() => setOpen(o.id)}>
+          <div key={o.id} className="dq-row" role="group" aria-label={o.id} tabIndex={0} title={tr('Click to view the details')} onClick={() => setOpen(o.id)} onKeyDown={pressKeys(() => setOpen(o.id))}>
             <Avatar name={o.customer.name} cls="dq-av" />
             <div className="dq-who"><b>{o.customer.name} <em className="mono">{o.id}</em></b><span>{o.address} · {tr(AREA[o.area])}</span><small>{tr('{n} item(s)', { n: o.items.reduce((a, i) => a + i.qty, 0) })}{o.slot ? ' · ' + o.slot : ''}</small></div>
             <div className="dq-amt"><b>{fmtMoney(o.total)}</b><small className={o.payStatus === 'Paid' ? 'ok' : 'due'}>{tr(o.payment)} · {o.payStatus === 'Paid' ? tr('Paid') : tr('collect')}</small></div>

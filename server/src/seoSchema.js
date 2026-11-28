@@ -55,8 +55,8 @@ export function reviewsLd(rows, max = 10) {
   });
 }
 export const aggregateLd = (n, avg) => ({ '@type': 'AggregateRating', ratingValue: Number(avg).toFixed(1), reviewCount: Number(n), bestRating: 5, worstRating: 1 });
-/** Optional Product fields. `x` is the products row; unknown columns are simply undefined. vatShown: the page says "Prices include VAT". */
-export function productExtras(x, { vatShown = true } = {}) {
+/** Optional Product fields. `x` is the products row; unknown columns are simply undefined. */
+export function productExtras(x) {
   const out = { ...gtinProp(x.gtin) };
   const color = colourOf(x.color);
   if (color) out.color = color;
@@ -118,7 +118,7 @@ export function videoLd({ id, name, description, uploadDate, thumbnail, embed, u
   return strip({ '@context': CTX, '@type': 'VideoObject', name: clip(n, 120), description: clip(plain(description) || n, 300), thumbnailUrl: [th], uploadDate: d, embedUrl: embed || (id ? embedUrl(id) : undefined), url: url || undefined });
 }
 /** The VideoObject of a products row (video_url, video_date, video_title), or null. description = short description, else the name. */
-export function productVideoLd(x, base) {
+export function productVideoLd(x) {
   const id = youtubeId(x?.video_url);
   if (!id || !dateText(x.video_date)) return null;
   return videoLd({ id, name: x.video_title || x.name, description: plain(cleanImported(x.short_desc)) || x.name, uploadDate: x.video_date });

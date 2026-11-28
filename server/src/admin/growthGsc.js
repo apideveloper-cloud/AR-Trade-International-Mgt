@@ -10,10 +10,10 @@ import { getSitemapStatus } from '../growth/gscApi.js';
 import { buildProductMap, classifyFull, allow, deepLink, productIdForUrl, validateSiteUrl, windows } from '../growth/gscMap.js';
 import { DAILY_LIMIT, dbStore, gscSummary, inspectNow, inspectionCounts, inspectionOverview } from '../growth/gscSync.js';
 import { dhakaDayStart } from '../growth/gscMap.js';
+import { isoTime } from '../values.js';
 
 const lastManual = new Map();
 const calls = []; // timestamps of POST /inspect (20 per 10 minutes per process)
-const iso = d => (d ? new Date(d).toISOString() : null);
 const page = (q, d, max) => Math.min(max, Math.max(1, parseInt(q, 10) || d));
 const STATUS = ['indexed', 'not_indexed', 'unknown', 'never'];
 
@@ -23,7 +23,7 @@ export function shapeInspection(x) {
   const k = x.never ? { classification: 'never', coverageNote: '' } : classifyFull({ verdict: r.verdict, coverageState: r.coverage_state });
   return {
     url: x.url, productId: x.productId, productName: x.productName, classification: k.classification, verdict: r.verdict || '', coverageState: r.coverage_state || '', coverageNote: k.coverageNote,
-    lastCrawl: iso(r.last_crawl), googleCanonical: r.google_canonical || '', userCanonical: r.user_canonical || '', inspectedAt: iso(r.inspected_at), requestedAt: iso(r.requested_at), error: r.error || ''
+    lastCrawl: isoTime(r.last_crawl), googleCanonical: r.google_canonical || '', userCanonical: r.user_canonical || '', inspectedAt: isoTime(r.inspected_at), requestedAt: isoTime(r.requested_at), error: r.error || ''
   };
 }
 /** Filters shaped rows by status (indexed | not_indexed | unknown | never) and a text search over address and product name. Pure. */
@@ -101,7 +101,7 @@ export function mountGrowthGscRoutes(router, guard) {
     const { row, siteUrl } = await inspectNow(v.url);
     const k = classifyFull(row);
     res.json({
-      row: { url: row.url, productId: row.productId, classification: k.classification, verdict: row.verdict, coverageState: row.coverageState, coverageNote: k.coverageNote, lastCrawl: iso(row.lastCrawl), googleCanonical: row.googleCanonical, userCanonical: row.userCanonical, inspectedAt: iso(row.inspectedAt), requestedAt: null, error: '' },
+      row: { url: row.url, productId: row.productId, classification: k.classification, verdict: row.verdict, coverageState: row.coverageState, coverageNote: k.coverageNote, lastCrawl: isoTime(row.lastCrawl), googleCanonical: row.googleCanonical, userCanonical: row.userCanonical, inspectedAt: isoTime(row.inspectedAt), requestedAt: null, error: '' },
       link: deepLink(siteUrl, row.url)
     });
   }));

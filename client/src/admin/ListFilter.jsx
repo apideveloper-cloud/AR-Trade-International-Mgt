@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { useT } from './i18n/lang.jsx';
 import './i18n/dict/common.js';
 import './filterCard.css';
+import { svg24 as svg } from './svg24.jsx';
 
 // One filter card for every list: search box, any number of drop-downs, a date period (quick ranges + from / to) and an optional amount range.
 // It drives a server-paged table from useTable: every change is sent to the server and the table goes back to page 1.
@@ -27,7 +28,6 @@ export function periods() {
 /** { from, to } for a period key, to seed useTable with. */
 export const periodOf = key => { const r = periods().find(x => x[0] === key); return r ? { from: r[2], to: r[3] } : { from: '', to: '' }; };
 
-const svg = d => <svg viewBox="0 0 24 24">{d}</svg>;
 const ICONS = {
   search: svg(<><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4-4" /></>),
   status: svg(<><circle cx="12" cy="12" r="8.5" /><path d="m8.5 12.3 2.4 2.4 4.6-4.9" /></>),

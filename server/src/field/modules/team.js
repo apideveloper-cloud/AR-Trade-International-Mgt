@@ -111,6 +111,7 @@ router.post('/:id/messages', guard(), wrap(async (req, res) => {
   const other = parseInt(req.params.id, 10);
   const body = String(req.body.body || '').trim().slice(0, 1000);
   if (!body) throw fail(400, 'Write a message first');
+  if (!other) throw fail(400, 'Invalid staff id');
   if (other === req.staff.id) throw fail(400, 'You cannot message yourself');
   const [[who]] = await pool.query('SELECT id FROM staff WHERE id = ? AND status = "Active"', [other]);
   if (!who) throw fail(404, 'Person not found');

@@ -24,8 +24,8 @@ export default function Activity() {
     <div>
       <Summary items={[[tr('Changes'), t.data.total, tr('all time'), 'blue', 'clock'], [tr('Last 24 h'), last24, tr('on this page'), 'green', 'check'], [tr('Reverted'), rows.filter(e => e.reverted).length, tr('on this page'), 'amber', 'repeat'], [tr('Bulk changes'), rows.filter(e => e.action === 'bulk').length, tr('on this page'), 'violet', 'box']]} />
       <div className="adac-filter">
-        <input className="a-input" value={t.params.q} placeholder={tr('Search item, person or summary')} onChange={e => t.set({ q: e.target.value })} />
-        <select value={t.params.source} onChange={e => t.set({ source: e.target.value })}>{SOURCES.map(([v, l]) => <option key={v} value={v}>{tr(l)}</option>)}</select>
+        <input className="a-input" value={t.params.q} placeholder={tr('Search item, person or summary')} aria-label={tr('Search item, person or summary')} onChange={e => t.set({ q: e.target.value })} />
+        <select value={t.params.source} aria-label={tr('Source')} onChange={e => t.set({ source: e.target.value })}>{SOURCES.map(([v, l]) => <option key={v} value={v}>{tr(l)}</option>)}</select>
       </div>
       <Toolbar t={t} search={false} />
       {t.error && <div className="a-msg err">{t.error}</div>}

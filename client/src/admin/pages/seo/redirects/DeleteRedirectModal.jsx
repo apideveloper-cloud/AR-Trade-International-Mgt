@@ -4,6 +4,7 @@ import { useBusy } from '../../../hooks/useBusy.js';
 import { TargetPicker } from './TargetPicker.jsx';
 import { SaveResult } from './AddRedirectModal.jsx';
 import { sendJson } from './redirectModel.js';
+import { trServer } from '../seoModel.js';
 import { useT } from '../../../i18n/lang.jsx';
 import '../../../i18n/dict/seo.js';
 

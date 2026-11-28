@@ -4,6 +4,7 @@ import Social from '../Social.jsx';
 import { api } from '../../api.js';
 import { useStore } from '../../store.jsx';
 import LoginSide from './LoginSide.jsx';
+import { useEscape } from '../../useEscape.js';
 import './overlays.css';
 
 /** Sign-in / register modal (also rendered on the /login route); closes itself once a user is signed in. */
@@ -17,9 +18,10 @@ export default function LoginModal() {
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => { if (open) { setErr(''); } if (!open || mode !== 'login') setSentForgot(false); }, [open, mode]);
+  const close = () => { setLoginOpen(false); if (pathname === '/login') nav('/'); };
+  useEscape(open && !user, close);
   if (!open || user) return null;
 
-  const close = () => { setLoginOpen(false); if (pathname === '/login') nav('/'); };
   const done = () => { setLoginOpen(false); nav('/account'); };
   const submit = async e => {
     e.preventDefault();
@@ -45,7 +47,7 @@ export default function LoginModal() {
   return (
     <div className="login-wrap">
       <div className="login-bg" onClick={close} />
-      <div className="login">
+      <div className="login" role="dialog" aria-label="Sign in or register">
         <LoginSide />
         <div className="r">
           <button className="x" onClick={close} title="Close" aria-label="Close">✕</button>

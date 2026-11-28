@@ -32,6 +32,7 @@ router.get('/transactions', guard(VIEW), wrap(async (req, res) => {
 router.get('/vendors/:id/ledger', guard(VIEW), wrap(async (req, res) => {
   await fillVendorCodes();
   const id = parseInt(req.params.id, 10);
+  if (!Number.isInteger(id)) throw fail(404, 'Vendor not found');
   const [[v]] = await pool.query('SELECT * FROM field_vendors WHERE id = ?', [id]);
   if (!v) throw fail(404, 'Vendor not found');
   const [[bills], [rets], [pays]] = await Promise.all([pool.query(`SELECT id, ${D('received_on')} d, invoice_no, total, created_at FROM stock_receipts WHERE vendor_id = ? AND ${BILLED}`, [id]), pool.query(`SELECT id, ${D('returned_on')} d, reason, total, created_at FROM vendor_returns WHERE vendor_id = ?`, [id]), pool.query(`SELECT id, ${D('paid_on')} d, method, reference, receipt_id, amount, created_at FROM vendor_payments WHERE vendor_id = ?`, [id])]);

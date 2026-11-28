@@ -116,7 +116,7 @@ export default function Chat() {
       <div className="hd">
         <div className="row">
           <div className="who"><span className={'avatar' + (sup.online ? '' : ' off')}><AgentPic /></span><div><b>Support Team</b><small>{sup.label}</small></div></div>
-          <button className="min" onClick={() => { setOpen(false); setSeen(agentN); }} title="Minimise">✕</button>
+          <button className="min" onClick={() => { setOpen(false); setSeen(agentN); }} title="Minimise" aria-label="Minimise chat">✕</button>
         </div>
         <div className="links">
           <a href={'https://wa.me/' + site.whatsapp} target="_blank" rel="noreferrer">WhatsApp</a>

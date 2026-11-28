@@ -161,7 +161,7 @@ export function rowToManual(record, header) {
 
 // cleanText with a fast path for plain printable ASCII (most cells), same result
 const SIMPLE = /^[!-~](?:[ -~]*[!-~])?$/;
-const clean = v => (typeof v === 'string' ? (v === '' || (SIMPLE.test(v) && !/[<>]|  /.test(v)) ? v : cleanText(v)) : cleanText(v));
+const clean = v => (typeof v === 'string' ? (v === '' || (SIMPLE.test(v) && !/[<>]| {2}/.test(v)) ? v : cleanText(v)) : cleanText(v));
 const norm = (k, v) => (k === 'faq' ? (v || []).map(x => ({ q: clean(x.q), a: clean(x.a) })) : k === 'secondaryKeywords' ? (v || []).map(clean) : typeof v === 'string' ? clean(v) : v);
 const show = (k, v) => {
   if (k === 'faq') return (v || []).map(x => `${x.q} => ${x.a}`).join(' || ');

@@ -42,7 +42,7 @@ export function PageEditor({ id, group, onDone }) {
       <div className="pgx-bar">
         <button type="button" className="a-btn ghost sm" onClick={() => onDone()}>← {tr('All pages')}</button>
         <div className="pgx-barbtns">
-          <select className="a-input pgx-status" value={f.status} onChange={e => set('status', e.target.value)}><option value="Published">{tr('Published')}</option><option value="Draft">{tr('Draft')}</option></select>
+          <select className="a-input pgx-status" aria-label={tr('Status')} value={f.status} onChange={e => set('status', e.target.value)}><option value="Published">{tr('Published')}</option><option value="Draft">{tr('Draft')}</option></select>
           <button type="button" className="a-btn grad" disabled={busy} onClick={save}>{busy ? tr('Saving…') : tr('Save')}</button>
         </div>
       </div>

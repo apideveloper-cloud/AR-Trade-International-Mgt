@@ -77,7 +77,7 @@ export function AccPurchase() {
                 <div className="fd-sub-sum"><Rich text={tr('Subtotal {sub} · VAT {vat} · Freight {freight} · <b>Grand total {grand}</b>', { sub: taka(d.subtotal), vat: taka(d.vat), freight: taka(d.freight), grand: taka(d.grand) })} /></div></div>
               <Notice err={msg && tr(msg)} />
               {['submitted', 'manager_approved'].includes(d.status) && (reject
-                ? <div className="fd-rej"><textarea className="a-input" rows={2} placeholder={tr('Reason for rejecting (the buyer sees this)')} value={rej} onChange={e => setRej(e.target.value)} autoFocus /><div><button type="button" className="a-mini" onClick={() => setReject(false)}>{tr('Cancel')}</button><button type="button" className="a-mini bad" disabled={!rej.trim() || deciding} onClick={() => decide('rejected')}>{tr('Confirm reject')}</button></div></div>
+                ? <div className="fd-rej"><textarea className="a-input" rows={2} placeholder={tr('Reason for rejecting (the buyer sees this)')} aria-label={tr('Reason for rejecting (the buyer sees this)')} value={rej} onChange={e => setRej(e.target.value)} autoFocus /><div><button type="button" className="a-mini" onClick={() => setReject(false)}>{tr('Cancel')}</button><button type="button" className="a-mini bad" disabled={!rej.trim() || deciding} onClick={() => decide('rejected')}>{tr('Confirm reject')}</button></div></div>
                 : <div className="fd-apa"><button type="button" className="a-mini ok" disabled={deciding} onClick={() => decide('approved')}>{tr('Approve this step')}</button><button type="button" className="a-mini" onClick={() => setReject(true)}>{tr('Reject')}</button></div>)}
             </>
           )}

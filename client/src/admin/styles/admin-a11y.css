@@ -1,0 +1,8 @@
+/* Keyboard focus: one visible ring for everything that can be reached with Tab. :where() keeps it weak, so a control with its own focus style keeps that style. */
+:where(.adm, .adm-login) :where(a, button, summary, [tabindex], input[type="checkbox"], input[type="radio"]):focus-visible { outline: 2px solid #2f6fe0; outline-offset: 2px; }
+/* on the dark headers and the side menu the ring is light */
+:where(.adm) :where(.os-hd, .a-modal > .hd, .adm-side) :where(a, button):focus-visible { outline-color: #8fb4ff; }
+/* rows and cards that open something: the ring stays inside, where the table cannot clip it */
+.adm .fd-tr.click:focus-visible, .adm .dq-row:focus-visible, .adm .cu-row:focus-visible { outline: 2px solid #2f6fe0; outline-offset: -2px; }
+/* a dialog takes the focus when it opens so that the keyboard starts inside it; the box itself needs no ring */
+.a-modal:focus, .a-drawer:focus, .a-modal:focus-visible, .a-drawer:focus-visible, .adgp-dlg:focus, .adgp-dlg:focus-visible { outline: none; }

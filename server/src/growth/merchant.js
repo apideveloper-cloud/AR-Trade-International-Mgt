@@ -1,9 +1,9 @@
 // Merchant Center settings (settings row k='growth', key `merchant`): validation, feed token, category-map suggestions. Nothing here talks to Google.
 import crypto from 'node:crypto';
 import { readGrowth, saveGrowth } from './siteFiles.js';
+import { isObj } from '../values.js';
 
 export const DEFAULTS = Object.freeze({ feedToken: '', categoryMap: {}, excludedCategories: [], skipSmallImages: false, minImagePx: 800, accountId: '', dataSourceId: '', syncEnabled: false, contentLanguage: 'en', feedLabel: 'BD' });
-const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
 const clean = (v, n) => String(v ?? '').replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 
 /** Google category: a numeric taxonomy ID or a ">"-separated path, max 250 chars. Returns the normalised text, '' when empty, or null when invalid. */

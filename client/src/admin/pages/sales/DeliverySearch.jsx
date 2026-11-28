@@ -3,11 +3,11 @@ import { AREA, PAYMENTS } from './constants.js';
 import { useT } from '../../i18n/lang.jsx';
 import '../../i18n/dict/sales.js';
 import '../../filterCard.css';
+import { svg24 as svg } from '../../svg24.jsx';
 
 const KEYS = ['q', 'product', 'area', 'pay', 'from', 'to', 'min', 'max'];
 const ymd = d => new Date(d.getTime() + 6 * 3600e3).toISOString().slice(0, 10);
 const daysAgo = n => ymd(new Date(Date.now() - n * 864e5));
-const svg = d => <svg viewBox="0 0 24 24">{d}</svg>;
 const ICON = {
   search: svg(<><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4-4" /></>),
   box: svg(<><path d="M12 3 3 7.5v9L12 21l9-4.5v-9z" /><path d="M3 7.5 12 12l9-4.5M12 12v9" /></>),

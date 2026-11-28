@@ -1,6 +1,7 @@
 import { LABEL, toneOf, when } from './growthModel.js';
 import { useT } from '../../i18n/lang.jsx';
 import '../../i18n/dict/growthA.js';
+import { jump } from '../../hooks/scrollToId.js';
 
 function Tile({ name, tone, account, last, err, act, onAct }) {
   const tr = useT();
@@ -15,8 +16,6 @@ function Tile({ name, tone, account, last, err, act, onAct }) {
     </div>
   );
 }
-
-const jump = id => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
 /** The four status cards plus the "keep keys safe" warning. */
 export default function StatusStrip({ s }) {

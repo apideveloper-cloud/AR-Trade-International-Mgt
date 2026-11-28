@@ -4,13 +4,15 @@ import { pool } from '../db.js';
 import { startProgress, setProgress, endProgress, getProgress } from './progress.js';
 import { productPath } from '../slug.js';
 import { CODES, validateLd } from './schemaRules.js';
+import { isoTime } from '../values.js';
+import { poolRows } from './query.js';
 
 export { CODES, CODE_LIST } from './schemaRules.js';
 export const CAP = 5000, BATCH = 200, POSTS = 50;
 /** Fixed public pages (home, shop, blog index and the info / service pages of seo.js). */
 export const STATIC_PAGES = [['/', 'home'], ['/shop', 'shop'], ['/blog', 'blog'], ['/services', 'info'], ['/about', 'info'], ['/contact', 'info'], ['/faq', 'info'], ['/offers', 'info'], ['/careers', 'info']];
 
-const defaultQuery = async (sql, params) => (await pool.query(sql, params))[0];
+const defaultQuery = poolRows;
 const defaultPreview = async path => (await import('../seo.js')).previewMeta(path);
 const tick = () => new Promise(r => setImmediate(r));
 const enc = s => encodeURIComponent(String(s));
@@ -121,13 +123,12 @@ async function runSchemaCheckInner(o = {}) {
   return { checked, errors, warnings, byCode, ms };
 }
 
-const iso = d => (d ? new Date(d).toISOString() : null);
 /** { lastRun, counts:{error,warning}, byCode:[{code,count,severity,label}] }. Never throws: empty when the tables are missing. */
 export async function schemaSummary(query = defaultQuery) {
   const out = { lastRun: null, counts: { error: 0, warning: 0 }, byCode: [] };
   try {
     const run = await query('SELECT at, checked, errors, warnings, ms FROM growth_schema_runs ORDER BY id DESC LIMIT 1', []);
-    if (run[0]) out.lastRun = { at: iso(run[0].at), checked: Number(run[0].checked), errors: Number(run[0].errors), warnings: Number(run[0].warnings), ms: Number(run[0].ms) };
+    if (run[0]) out.lastRun = { at: isoTime(run[0].at), checked: Number(run[0].checked), errors: Number(run[0].errors), warnings: Number(run[0].warnings), ms: Number(run[0].ms) };
   } catch { /* table missing */ }
   try {
     for (const r of await query('SELECT code, severity, COUNT(*) AS n FROM growth_schema_issues GROUP BY code, severity ORDER BY n DESC', [])) {

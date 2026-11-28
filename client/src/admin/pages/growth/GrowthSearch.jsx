@@ -14,7 +14,7 @@ import './growth.css';
 import './search.css';
 
 /** Admin > Search & Growth > Search performance. */
-export function GrowthSearch({ staff, go }) {
+export function GrowthSearch({ go }) {
   const tr = useT();
   const [tick, setTick] = useState(0);
   const [busy, setBusy] = useState(false);
