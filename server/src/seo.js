@@ -10,7 +10,7 @@ import { parseJson, wrap } from './util.js';
 import { legacySlug, productIdOf, productPath, productSlug } from './slug.js';
 
 import { makeSitemapCache, makeRedirectLookup, redirectTarget, NAME, PER_PAGE, SHORT, applyProductOverrides, applySeoMeta, availabilityOf, brandProducts, brandSlug, breadcrumbLd, conditionOf, pagedTitle, parseFaq, validUntil, clip, collectionLd, esc, listTitle, pageUrl, pagesOf, parsePage, plain, fillContent, sitemapAllowed, mostlyBangla } from './seoHelpers.js';
-import { legacyTarget } from './legacyUrls.js';
+import { legacyTarget, resetLegacyIndex } from './legacyUrls.js';
 import { faqDl, faqBlock, linkBlock, link, listFallback, notFoundFallback, pageFallback, policyBlocks, productFallback, productLine, textBlock } from './seoFallback.js';
 import { buildFeed, buildFeedTable, feedAccess } from './merchantFeed.js';
 import { readGrowth } from './growth/siteFiles.js';
@@ -53,7 +53,7 @@ let memo = { t: 0, cats: [], prods: [], S: {} };
 const MIN_BRAND_PRODUCTS = 3;
 
 /** Admin routes call this after saving SEO settings, brands or products: the next request reads everything again. */
-export function bustSeo() { markSitemapDirty(); memo = { t: 0, cats: [], prods: [], S: {} }; loading = null; resetSeoStore(); redirectMissing = 0; redirects.clear(); }
+export function bustSeo() { markSitemapDirty(); memo = { t: 0, cats: [], prods: [], S: {} }; loading = null; resetSeoStore(); resetLegacyIndex(); redirectMissing = 0; redirects.clear(); }
 let redirectMissing = 0;
 /** One seo_redirects row for a source path ({target, code}); null when none, or when the table does not exist (yet). */
 async function redirectRow(source) {
