@@ -21,9 +21,12 @@ export function mountCatalogRoutes(app) {
   // best sellers: ranked by units on non-cancelled orders; products with no sales yet fall back to the "popular"/"featured" flags
   app.get('/api/bestsellers', wrap(async (req, res) => {
     const limit = Math.min(12, Math.max(1, parseInt(req.query.limit, 10) || 6));
-    const [rows] = await pool.query(`SELECT ${LIST_COLS.split(', ').map(c => 'p.' + c).join(', ')}, COALESCE(s.q, 0) AS sold FROM products p
-      LEFT JOIN (SELECT i.product_id, SUM(i.qty) q FROM order_items i JOIN orders o ON o.id = i.order_id WHERE o.status <> 'Cancelled' GROUP BY i.product_id) s ON s.product_id = p.id
-      WHERE p.active = 1 ORDER BY sold DESC, p.popular DESC, p.featured DESC, p.id DESC LIMIT ?`, [limit + 12]); // a few spare: products without a picture are skipped
+    // the winners are picked first, from the index alone (idx_active_flags); only their wide rows are then read, not all 2,000
+    const [rows] = await pool.query(`SELECT ${LIST_COLS.split(', ').map(c => 'p.' + c).join(', ')}, t.sold FROM (
+        SELECT p.id, p.popular, p.featured, COALESCE(s.q, 0) AS sold FROM products p
+        LEFT JOIN (SELECT i.product_id, SUM(i.qty) q FROM order_items i JOIN orders o ON o.id = i.order_id WHERE o.status <> 'Cancelled' GROUP BY i.product_id) s ON s.product_id = p.id
+        WHERE p.active = 1 ORDER BY sold DESC, p.popular DESC, p.featured DESC, p.id DESC LIMIT ?) t
+      JOIN products p ON p.id = t.id ORDER BY t.sold DESC, t.popular DESC, t.featured DESC, t.id DESC`, [limit + 12]); // a few spare: products without a picture are skipped
     res.json({ products: published(rows).slice(0, limit).map(r => ({ ...productOut(r), sold: Number(r.sold) })) });
   }));
 

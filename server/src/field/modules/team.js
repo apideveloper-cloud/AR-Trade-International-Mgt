@@ -48,8 +48,9 @@ router.get('/', guard(), allowed, wrap(async (req, res) => {
   const from = mysql(dayStart());
   const [staff] = await pool.query('SELECT id, name, role, phone, email FROM staff WHERE status = "Active" ORDER BY name');
   const [last] = await pool.query(
-    `SELECT a.staff_id, a.type FROM field_attendance a
-     WHERE a.id = (SELECT b.id FROM field_attendance b WHERE b.staff_id = a.staff_id ORDER BY b.at DESC, b.id DESC LIMIT 1)`);
+    // one lookup per staff member (idx_staff_at), not one per attendance row
+    `SELECT a.staff_id, a.type FROM staff s
+     JOIN field_attendance a ON a.id = (SELECT b.id FROM field_attendance b WHERE b.staff_id = s.id ORDER BY b.at DESC, b.id DESC LIMIT 1)`);
   const [firstIn] = await pool.query(`SELECT staff_id, ${UTC('MIN(at)')} at FROM field_attendance WHERE type = 'Clocked In' AND at >= ? GROUP BY staff_id`, [from]);
   const [pts] = await pool.query('SELECT staff_id, lat, lng, at FROM field_track WHERE at >= ? ORDER BY staff_id, at', [from]);
   const [latest] = await pool.query(

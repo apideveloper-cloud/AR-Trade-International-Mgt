@@ -8,6 +8,11 @@ export const INDEXES = [
   ['products', 'idx_active_flags', 'active, popular, featured, is_new'],
   ['products', 'idx_active_id', 'active, id'], // the storefront list is ordered by id: read backwards from this index, no sort step
   ['products', 'idx_part', 'part'],
+  // a products row is wide (long description): these let the frequent counts and lookups be answered from the index alone, without reading rows
+  ['products', 'idx_active_name', 'active, name, brand'], // the "same name" check on every product page and /api/products/:id; name / brand search
+  ['products', 'idx_active_stock', 'active, stock, price, name'], // low / out of stock counts and lists, stock value totals (dashboards)
+  ['products', 'idx_active_brand', 'active, brand, price'], // products per brand
+  ['products', 'idx_active_updated', 'active, updated_at'], // newest change, the sitemap's lastmod
   ['products', 'idx_source', 'source_url(120)'],
   // orders: admin list/filters (status, flow, date), hub board (branch, rider), track by courier, customer history
   ['orders', 'idx_status_created', 'status, created_at'],
