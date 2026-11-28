@@ -46,12 +46,17 @@ export async function routeBranch(order, items, branches) {
   return { near, pick, fallback: pick !== near, stock: list.map(b => ({ b, ok: ok(b) })) };
 }
 
-/** Moves an order to `flow`, keeps the legacy status in sync and logs the change. */
+/** Moves an order to `flow`, keeps the legacy status in sync and logs the change. A closed order is left alone (409): the caller's own check may be
+ *  out of date (the customer cancelled a moment ago and the stock is already back). A refund or replacement may still turn a delivered order into Returned.
+ *  A delivery without its own proof (the admin console) gets one with the time, which the 7-day return window is counted from. */
 export async function applyFlow(orderId, flow, note = '', extra = {}, by = '') {
   const sets = ['flow = ?', 'status = ?'];
   const vals = [flow, LEGACY[flow]];
   for (const [k, v] of Object.entries(extra)) { sets.push(`${k} = ?`); vals.push(v); }
-  await pool.query(`UPDATE orders SET ${sets.join(', ')} WHERE id = ?`, [...vals, orderId]);
+  if (flow === 'Delivered' && !('pod' in extra)) { sets.push('pod = COALESCE(pod, ?)'); vals.push(JSON.stringify({ at: Date.now(), method: 'courier', name: 'AR Trade' })); } // the tracking page reads "confirmed by AR Trade"
+  const closed = flow === 'Returned' ? ['Cancelled', 'Returned'] : DONE;
+  const [r] = await pool.query(`UPDATE orders SET ${sets.join(', ')} WHERE id = ? AND flow NOT IN (?)`, [...vals, orderId, closed]);
+  if (!r.affectedRows) throw fail(409, 'This order is already closed');
   await pool.query('INSERT INTO order_history (order_id,status,flow,note,by_name) VALUES (?,?,?,?,?)', [orderId, LEGACY[flow], flow, String(note).slice(0, 255), String(by).slice(0, 120)]);
   if (flow === 'Delivered') noteOrderDelivered(orderId); // queues a review request (not awaited, never throws)
 }

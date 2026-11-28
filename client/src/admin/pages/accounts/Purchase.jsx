@@ -5,6 +5,7 @@ import { Drawer, Empty, Pager, Summary, Toolbar } from '../../ui.jsx';
 import { Chip, Fact, Notice, Skeleton, Tabs, fDate, fDateTime, taka, toneOf, useFld } from '../../fieldKit.jsx';
 import { useBusy } from '../../hooks/useBusy.js';
 import { Tbl } from './shared.jsx';
+import { useStaff } from '../sales/staffContext.js';
 import { Rich } from '../growth/parts.jsx';
 import '../../i18n/dict/accounts.js';
 import { useT } from '../../i18n/lang.jsx';
@@ -26,6 +27,10 @@ export function AccPurchase() {
   const by = po.data.summary?.by || {};
   const sum = s => by[s]?.grand || 0;
   const d = det.data?.id === open ? det.data : null; // the previous order stays in det.data while the next one loads: never show it (or decide on it) under another number
+  const staff = useStaff();
+  // the server's rule: Manager passes a submitted order, Accountant gives the final approval, an Admin can do either; nobody decides their own
+  const step = { 'Master Admin': ['submitted', 'manager_approved'], Admin: ['submitted', 'manager_approved'], Manager: ['submitted'], Accountant: ['manager_approved'] }[staff?.role] || [];
+  const mayDecide = !!d && step.includes(d.status) && d.staffId !== staff.id;
   const decide = status => runDecide(async () => {
     setMsg('');
     try { await fld.put(`/approvals/purchase/${open}/decision`, { status, remarks: rej.trim() }); setReject(false); setRej(''); po.reload(); det.reload(); } catch (e) { setMsg(e.message); }
@@ -76,7 +81,7 @@ export function AccPurchase() {
               <div className="fd-sub-row">{d.lines.map(l => <div key={l.id}><span>{l.name}{l.sku ? ' · ' + l.sku : ''}</span><em>{l.qty} × {taka(l.unitPrice)}</em><b>{taka(l.total)}</b></div>)}
                 <div className="fd-sub-sum"><Rich text={tr('Subtotal {sub} · VAT {vat} · Freight {freight} · <b>Grand total {grand}</b>', { sub: taka(d.subtotal), vat: taka(d.vat), freight: taka(d.freight), grand: taka(d.grand) })} /></div></div>
               <Notice err={msg && tr(msg)} />
-              {['submitted', 'manager_approved'].includes(d.status) && (reject
+              {mayDecide && (reject
                 ? <div className="fd-rej"><textarea className="a-input" rows={2} placeholder={tr('Reason for rejecting (the buyer sees this)')} aria-label={tr('Reason for rejecting (the buyer sees this)')} value={rej} onChange={e => setRej(e.target.value)} autoFocus /><div><button type="button" className="a-mini" onClick={() => setReject(false)}>{tr('Cancel')}</button><button type="button" className="a-mini bad" disabled={!rej.trim() || deciding} onClick={() => decide('rejected')}>{tr('Confirm reject')}</button></div></div>
                 : <div className="fd-apa"><button type="button" className="a-mini ok" disabled={deciding} onClick={() => decide('approved')}>{tr('Approve this step')}</button><button type="button" className="a-mini" onClick={() => setReject(true)}>{tr('Reject')}</button></div>)}
             </>

@@ -88,10 +88,10 @@ async function hydrateOrders(rows) {
 
 /** Prices and saves one order. `source` says who generated it: Customer (the website), or Call center / Admin / Seller (staff in the console). */
 async function placeOrder(body, { userId = null, source = 'Customer', placedBy = '' } = {}) {
-  const { items, customer: cust = {}, area, coupon, express, partial, vatInvoice, district, dest, partner } = body;
+  const { items, customer: cust, area, coupon, express, partial, vatInvoice, district, dest, partner } = body;
   // payment status is never taken from the browser: orders start Unpaid and staff / the delivery flow mark them Paid
   const str = (v, n) => String(v ?? '').trim().slice(0, n);
-  const customer = { name: str(cust.name, 120), phone: str(cust.phone, 40), email: str(cust.email, 160) };
+  const customer = { name: str(cust?.name, 120), phone: str(cust?.phone, 40), email: str(cust?.email, 160) };
   const address = str(body.address, 255), payment = str(body.payment, 40), gateway = str(body.gateway, 40), note = str(body.note, 500), slot = str(body.slot, 60), company = str(body.company, 160), bin = str(body.bin, 40); // lengths match the columns
   if (!Array.isArray(items) || !items.length) throw fail(400, 'Your cart is empty');
   if (!customer.name || !customer.phone || !address) throw fail(400, 'Name, phone and delivery address are required');
@@ -102,10 +102,12 @@ async function placeOrder(body, { userId = null, source = 'Customer', placedBy =
   const live = t.lines.filter(l => l.chargeQty > 0);
   if (!live.length) throw fail(400, 'None of the items in your cart are in stock right now');
 
+  // the number is drawn (and the order read back below) outside the transaction's connection: nextSeq takes a pool connection of its own, and
+  // as many orders as the pool has connections, each holding one while waiting for another, would stop every database call of the server for good
+  const id = await nextSeq('order', 'orders', 'AR-', 10500);
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
-    const id = await nextSeq('order', 'orders', 'AR-', 10500);
     const hold = t.heldN > 0;
     await conn.query(
       `INSERT INTO orders (id,user_id,customer_name,customer_phone,customer_email,company,bin,address,area,subtotal,discount,member_discount,delivery,express,total,vat,
@@ -123,17 +125,18 @@ async function placeOrder(body, { userId = null, source = 'Customer', placedBy =
     }
     await conn.query('INSERT INTO order_history (order_id,status) VALUES (?,?)', [id, 'Pending']);
     await conn.commit();
-    noteCatalogChange({ productIds: live.filter(l => l.avail).map(l => l.p.id), reason: 'order' });
-    const [rows] = await pool.query('SELECT * FROM orders WHERE id = ?', [id]);
-    return (await hydrateOrders(rows))[0];
   } catch (e) {
     await conn.rollback();
     throw e;
   } finally { conn.release(); }
+  noteCatalogChange({ productIds: live.filter(l => l.avail).map(l => l.p.id), reason: 'order' });
+  const [rows] = await pool.query('SELECT * FROM orders WHERE id = ?', [id]);
+  return (await hydrateOrders(rows))[0];
 }
 
 export function mountOrderRoutes(app) {
-  app.post('/api/quote', auth(false), wrap(async (req, res) => {
+  // the limit is far above what a checkout needs (one call per reviewed order); it slows down someone trying numbers to see who has used the welcome code
+  app.post('/api/quote', limit('quote', 200, 600000), auth(false), wrap(async (req, res) => {
     const t = await priceOrder(req.body.items || [], { ...req.body, userId: req.user?.id, phone: req.body.phone, staff: false, preview: true });
     res.json(quoteOut(t));
   }));

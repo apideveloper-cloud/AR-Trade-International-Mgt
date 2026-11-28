@@ -6,6 +6,7 @@ import { resetLegacyIndex } from './legacyUrls.js';
 import { markSitemapDirty } from './seo/cache.js';
 import { resetCatalogue } from './seo/catalogue.js';
 import { resetRedirects } from './seo/redirectLookup.js';
+import { resetFeedReport } from './seo/feed.js';
 
 export { feedAccess } from './merchantFeed.js';
 export { markSitemapDirty };
@@ -19,6 +20,7 @@ export { mountSeo } from './seo/mount.js';
 export function bustSeo() {
   markSitemapDirty();
   resetCatalogue();
+  resetFeedReport();
   resetSeoStore();
   resetLegacyIndex();
   resetRedirects();

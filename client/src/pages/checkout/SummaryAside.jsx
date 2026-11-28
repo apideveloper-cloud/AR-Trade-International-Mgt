@@ -5,7 +5,7 @@ import { CouponBox, Row } from './parts.jsx';
 /** Order summary beside the checkout form. `c` is the checkout context (see CheckoutPage). */
 export default function SummaryAside({ c }) {
   const { t, district, user, site, setLoginOpen, coupon, setCoupon, busy, online, pendingQuote, shownTotal } = c;
-  const delivery = pendingQuote ? 'By distance' : t.delivery ? fmt(t.delivery) : 'Free';
+  const delivery = !district ? '—' : pendingQuote ? 'By distance' : t.delivery ? fmt(t.delivery) : 'Free';
   return (
     <aside className="summary">
       <span className="sum-t">Order summary <em>{t.lines.length} item{t.lines.length > 1 ? 's' : ''}</em></span>

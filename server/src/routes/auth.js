@@ -2,7 +2,7 @@
 import bcrypt from 'bcryptjs';
 import crypto from 'node:crypto';
 import { pool } from '../db.js';
-import { bdMobile, digits, fail, wrap, checkPassword, str, verifyPassword } from '../util.js';
+import { bdMobile, digits, fail, wrap, checkPassword, str, verifyPassword, ensureCounters } from '../util.js';
 import { limit } from '../middleware/security.js';
 import { assignMemberCode } from '../memberCode.js';
 import { auth, clearSessionCookie, sendAuth, userOut } from '../middleware/customerAuth.js';
@@ -40,6 +40,8 @@ export const normPhone = v => bdMobile(v) || digits(v);
 export const PLACEHOLDER_DOMAIN = '@noemail.invalid';
 export const placeholderEmail = phone => phone + PLACEHOLDER_DOMAIN;
 export const isPlaceholderEmail = e => String(e ?? '').trim().toLowerCase().endsWith(PLACEHOLDER_DOMAIN);
+/** The mobile number to look an account up by, or '' when the sign-in id is an email: the digits inside an address must never match someone's number. */
+const lookupPhone = id => (id.includes('@') ? '' : normPhone(id));
 
 // Failed quick-account attempts per order id: at most MAX_ATTEMPTS per hour (in memory, bounded).
 export const MAX_ATTEMPTS = 5, ATTEMPT_WINDOW = HOUR, ATTEMPT_CAP = 5000;
@@ -66,6 +68,7 @@ export function mountAuthRoutes(app) {
     const email = placeholderEmail(phone); // never the order's unverified email
     const password = genPassword();
     const hash = await bcrypt.hash(password, 10);
+    await ensureCounters(); // the member ID needs it; it must not wait for a second connection inside the transaction
     const conn = await pool.getConnection();
     let newId;
     try {
@@ -95,7 +98,7 @@ export function mountAuthRoutes(app) {
     const { phone, password, area } = req.body;
     const name = str(req.body.name).trim().slice(0, 120), email = str(req.body.email).trim().toLowerCase().slice(0, 160), address = str(req.body.address).slice(0, 500);
     if (!name || !email || !password) throw fail(400, 'Name, email and a password are required');
-    if (!/^\S+@\S+\.\S+$/.test(email)) throw fail(400, 'Enter a valid email');
+    if (!/^\S+@\S+\.\S+$/.test(email) || isPlaceholderEmail(email)) throw fail(400, 'Enter a valid email');
     checkPassword(password);
     if (!/^01\d{9}$/.test(normPhone(phone))) throw fail(400, 'Enter a valid mobile number (01XXXXXXXXX)');
     const [ex] = await pool.query('SELECT id FROM users WHERE email = ? OR phone = ?', [email, normPhone(phone)]);
@@ -112,7 +115,7 @@ export function mountAuthRoutes(app) {
   app.post('/api/auth/forgot', limit('forgot', 6, 30 * MINUTE), wrap(async (req, res) => {
     const id = String(req.body.id || '').trim().toLowerCase();
     if (id.length < 5) throw fail(400, 'Enter your mobile number or email');
-    const [[u]] = await pool.query('SELECT id FROM users WHERE email = ? OR (phone <> "" AND phone = ?)', [id, normPhone(id)]);
+    const [[u]] = await pool.query('SELECT id FROM users WHERE email = ? OR (phone <> "" AND phone = ?)', [id, lookupPhone(id)]);
     if (u) {
       await pool.query('DELETE FROM password_resets WHERE user_id = ? AND requested = 1 AND used_at IS NULL', [u.id]);
       await pool.query('INSERT INTO password_resets (user_id, token, requested, expires_at) VALUES (?,?,1,DATE_ADD(NOW(), INTERVAL 3 DAY))', [u.id, crypto.randomBytes(24).toString('hex')]);
@@ -160,7 +163,7 @@ export function mountAuthRoutes(app) {
 
   app.post('/api/auth/login', limit('login', 12, 10 * MINUTE), wrap(async (req, res) => {
     const id = str(req.body.id || req.body.email).trim().toLowerCase();
-    const [[u]] = await pool.query('SELECT * FROM users WHERE email = ? OR (phone <> "" AND phone = ?)', [id, normPhone(id)]);
+    const [[u]] = await pool.query('SELECT * FROM users WHERE email = ? OR (phone <> "" AND phone = ?)', [id, lookupPhone(id)]);
     if (!(await verifyPassword(req.body.password, u?.password_hash)) || !u) throw fail(401, 'Wrong mobile/email or password.');
     sendAuth(req, res, u);
   }));
@@ -174,6 +177,7 @@ export function mountAuthRoutes(app) {
   app.put('/api/auth/me', auth(true), wrap(async (req, res) => {
     const { name, phone, address, area } = req.body;
     if (phone != null && digits(phone)) {
+      if (!/^01\d{9}$/.test(normPhone(phone)) && normPhone(phone) !== (await getUser(req.user.id))?.phone) throw fail(400, 'Enter a valid mobile number (01XXXXXXXXX)');
       const [dup] = await pool.query('SELECT id FROM users WHERE phone = ? AND id <> ?', [normPhone(phone), req.user.id]);
       if (dup.length) throw fail(409, 'That mobile number is already used by another account');
     }

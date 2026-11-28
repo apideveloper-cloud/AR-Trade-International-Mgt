@@ -8,10 +8,12 @@ import { useT } from '../../i18n/lang.jsx';
 
 /** 01712-345678 or +8801712345678 -> 8801712345678 (what wa.me wants); anything else is passed on as typed digits. */
 const waNumber = v => { const d = String(v || '').replace(/\D/g, ''); return d.startsWith('880') ? d : d.startsWith('0') && d.length === 11 ? '88' + d : d; };
-/** Opens WhatsApp with a ready message and a private link to the quotation PDF. A draft becomes Sent. */
-export async function sendWhatsApp(q, tr = s => s) {
+/** Opens WhatsApp with a ready message and a private link to the quotation PDF. A draft becomes Sent.
+ *  `quote` is the quotation, or a function that fetches it. */
+export async function sendWhatsApp(quote, tr = s => s) {
   const win = window.open('about:blank', '_blank'); // opened first, in the click, so the browser does not block it
   try {
+    const q = typeof quote === 'function' ? await quote() : quote;
     const { token } = await quoteApi.post(`/${q.id}/share`, {});
     const link = `${window.location.origin}/api/quotes/shared/${token}.pdf`;
     const text = [`Dear ${q.attend || q.toName},`, '', `Please find our quotation ${q.id}${q.subject ? ' (' + q.subject + ')' : ''}.`, `Net payable: ${taka(q.net)} · valid for ${q.validDays} days.`, '', `View / download the PDF: ${link}`, '', `Best regards,`, q.signerName || 'AR Trade International', 'AR Trade International'].join('\n');
@@ -94,7 +96,7 @@ export function QuotePreview({ id, canEdit, startMail, onClose, onSent }) {
   return (
     <>
       {!startMail && <PdfPreview url={`/api/quotes/${id}/pdf`} title={id} filename={`${id}.pdf`} onClose={onClose}
-        actions={canEdit && <><button type="button" className="a-btn ghost" onClick={openMail}>{tr('✉ Email to customer')}</button><button type="button" className="a-btn ghost wa" onClick={async () => { try { await sendWhatsApp(d || await quoteApi.get('/' + id), tr); onSent(); } catch (e) { setErr(tr(e.message)); } }}>WhatsApp</button></>} />}
+        actions={canEdit && <><button type="button" className="a-btn ghost" onClick={openMail}>{tr('✉ Email to customer')}</button><button type="button" className="a-btn ghost wa" onClick={async () => { await sendWhatsApp(d || (() => quoteApi.get('/' + id)), tr); onSent(); }}>WhatsApp</button></>} />}
       {err && <Modal narrow cls="mailq" kicker={id} title={tr('Email')} onClose={() => (startMail ? onClose() : setErr(''))} footer={<button type="button" className="a-btn" onClick={() => (startMail ? onClose() : setErr(''))}>{tr('Close')}</button>}><div className="a-msg err">{err}</div></Modal>}
       {mail && d && <EmailQuote d={d} mail={mail} setMail={update} onSent={onSent} />}
     </>

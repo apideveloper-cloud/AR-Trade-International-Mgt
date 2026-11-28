@@ -36,8 +36,10 @@ export function feedItemToProductInput(item, { contentLanguage = 'en', feedLabel
 }
 
 const canon = v => Array.isArray(v) ? v.map(canon) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => [k, canon(v[k])])) : v;
-/** Stable sha1 (40 hex) of the item's content; pid is internal and not part of it. */
+/** Stable sha1 (40 hex) of the item's content; pid is internal and not part of it. Of a sale's date range only the end counts:
+ *  the feed writes the time it was built as the start, which would make every product on sale "changed" on every sync. */
 export function itemHash(item) {
   const { pid, ...rest } = item || {};
+  if (rest.sale_price_effective_date) rest.sale_price_effective_date = String(rest.sale_price_effective_date).split('/').pop();
   return crypto.createHash('sha1').update(JSON.stringify(canon(rest))).digest('hex');
 }

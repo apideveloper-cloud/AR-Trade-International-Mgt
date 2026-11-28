@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useStore } from '../../store.jsx';
+import { realEmail } from '../../api.js';
 import { H2, acc } from './shared.jsx';
 
 export default function Profile({ profile, setProfile }) {
@@ -20,7 +21,7 @@ export default function Profile({ profile, setProfile }) {
         <div className="ac-fields">
           <label className="ac-lbl">Full name<input className="ac-input" value={f.name || ''} onChange={on('name')} /></label>
           <label className="ac-lbl">Mobile<input className="ac-input" value={f.phone || ''} onChange={on('phone')} /></label>
-          <label className="ac-lbl">Email<input className="ac-input" value={f.email || ''} onChange={on('email')} /></label>
+          <label className="ac-lbl">Email<input className="ac-input" value={realEmail(f.email)} onChange={on('email')} /></label>
           <label className="ac-lbl">Gender<select className="ac-input" value={f.gender || ''} onChange={on('gender')}><option value="">Prefer not to say</option><option>Male</option><option>Female</option><option>Other</option></select></label>
           <label className="ac-lbl">Date of birth {age != null && <span className="ac-s61">· {age} yrs</span>}<input className="ac-input" type="date" value={f.dob || ''} onChange={on('dob')} /></label>
           <label className="ac-lbl">Organisation (optional)<input className="ac-input" value={f.org || ''} onChange={on('org')} placeholder="Company, office or school" /></label>

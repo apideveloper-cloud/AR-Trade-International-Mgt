@@ -14,7 +14,8 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { Router } from 'express';
-import { pool, guard, guardRole, wrap, fail, roleKey, empCode, UTC, addColumn } from '../common.js';
+import { pool, guard, guardRole, wrap, fail, roleKey, empCode, UTC, addColumn, mysqlDate } from '../common.js';
+import { bdDayStartUtc } from '../core/rules.js';
 
 const router = Router();
 const admin = guardRole('admin');
@@ -93,9 +94,9 @@ router.get('/:id/photo', guard(), wrap(async (req, res) => {
 router.get('/', admin, wrap(async (req, res) => {
   const [rows] = await pool.query(
     `SELECT s.*, (SELECT e.photo_v FROM field_staff_extra e WHERE e.staff_id = s.id AND e.photo IS NOT NULL) photo_v,
-            (SELECT a.type FROM field_attendance a WHERE a.staff_id = s.id ORDER BY a.at DESC, a.id DESC LIMIT 1) AS last_type,
+            (SELECT a.type FROM field_attendance a WHERE a.staff_id = s.id AND a.at >= ? ORDER BY a.at DESC, a.id DESC LIMIT 1) AS last_type,
             (SELECT ${UTC('MAX(a.at)')} FROM field_attendance a WHERE a.staff_id = s.id) AS last_seen
-     FROM staff s ORDER BY FIELD(s.status, 'Active', 'Pending', 'Disabled'), s.name`);
+     FROM staff s ORDER BY FIELD(s.status, 'Active', 'Pending', 'Disabled'), s.name`, [mysqlDate(bdDayStartUtc())]);
   res.json({
     items: rows.map(s => ({
       id: s.id, name: s.name, email: s.email, phone: s.phone, employeeCode: empCode(s), role: roleKey(s.role), roleLabel: s.role,

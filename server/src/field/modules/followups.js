@@ -8,7 +8,8 @@
 import { Router } from 'express';
 import { pool, guard, guardRole, wrap, fail, roleKey, UTC, parseJson } from '../common.js';
 import { bdDate, bdToDate, addDays, utcSql } from '../crm_util.js';
-import { pageOf, addRange, addSearch, whereOf, wantsPage } from '../../listing.js';
+import { addBdRange } from '../sales_util.js';
+import { pageOf, addSearch, whereOf, wantsPage } from '../../listing.js';
 
 const router = Router();
 const isBoss = s => ['manager', 'admin'].includes(roleKey(s.role));
@@ -51,7 +52,7 @@ router.get('/', guard(), wrap(async (req, res) => {
     if (bk === 'overdue') { cond.push('f.due_at < ?'); args.push(t0); } else if (bk === 'today') { cond.push('f.due_at >= ? AND f.due_at < ?'); args.push(t0, t1); } else if (bk === 'upcoming') { cond.push('f.due_at >= ?'); args.push(t1); }
     const st = ['Open', 'Done'].find(x => x.toLowerCase() === String(req.query.status || '').toLowerCase());
     if (st) { cond.push('f.status = ?'); args.push(st); }
-    addRange(cond, args, 'f.due_at', req);
+    addBdRange(cond, args, 'f.due_at', req);
     addSearch(cond, args, ['c.name', 'c.area', 'f.title', 'f.note', 'f.action'], req.query.q);
     const w = whereOf(cond);
     const [[m]] = await pool.query(`SELECT COUNT(*) n FROM field_followups f JOIN field_customers c ON c.id = f.customer_id ${w}`, args);

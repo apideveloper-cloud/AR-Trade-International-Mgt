@@ -4,13 +4,13 @@ import { useStore } from '../../store.jsx';
 import { supportStatus } from '../../supportHours.js';
 import { Badge, CardHead, STEPS, Thumb, Loading, summary, isOpen } from './shared.jsx';
 
-export default function Overview({ orders, profile, reminders }) {
+export default function Overview({ orders, reminders }) {
   const { wish, find, site } = useStore();
   const sup = supportStatus();
   const active = (orders || []).find(isOpen);
   const recent = (orders || []).slice(0, 4);
   const idx = active ? STEPS.indexOf(active.status) : -1;
-  const code = site.coupon, pct = profile?.since ? 10 : 5;
+  const code = site.coupon, saved = wish.map(find).filter(Boolean); // saved products that have left the catalogue are not counted
   return (
     <>
       {active && (
@@ -45,17 +45,17 @@ export default function Overview({ orders, profile, reminders }) {
           ))}
         </div>
         <div className="ac-s18">
-          <div className="ac-member">
+          {code && <div className="ac-member">
             <span className="sheen" />
             <div className="ac-member-top"><span className="ac-member-tag">AR TRADE MEMBER</span><img src="/ar-icon-round.png" alt="" className="ac-member-logo" /></div>
             <div className="ac-member-body">
-              <span className="ac-member-offer">{pct}% off your next order</span>
+              <span className="ac-member-offer">{site.couponPct}% off your next order</span>
               <div className="ac-member-foot"><span className="mono ac-member-code">{code}</span><span className="ac-member-hint">Apply at checkout</span></div>
             </div>
-          </div>
+          </div>}
           <Link to="/account/wishlist" className="ac-card ac-card-row">
-            <div className="ac-s28"><b className="ac-wish-title">Wishlist →</b><span className="ac-muted">{wish.length} saved items</span></div>
-            <div className="ac-wish-stack">{wish.slice(0, 3).map(find).filter(Boolean).map(p => <div key={p.id} className="ac-stack"><div style={{ backgroundImage: `url('${p.img}')` }} /></div>)}</div>
+            <div className="ac-s28"><b className="ac-wish-title">Wishlist →</b><span className="ac-muted">{saved.length} saved items</span></div>
+            <div className="ac-wish-stack">{saved.slice(0, 3).map(p => <div key={p.id} className="ac-stack"><div style={{ backgroundImage: `url('${p.img}')` }} /></div>)}</div>
           </Link>
           {reminders?.some(r => r.active && new Date(r.next) <= new Date(Date.now() + 7 * 864e5)) && (
             <Link to="/account/refill" className="ac-card ac-card-alert"><b>⏰ A refill is due soon</b><span className="ac-muted">Open Refill reminders to reorder in one tap.</span></Link>

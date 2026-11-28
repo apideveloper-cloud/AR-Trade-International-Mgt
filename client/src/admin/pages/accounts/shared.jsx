@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { fld } from '../../adminApi.js';
+import { fldAllTime } from '../../adminApi.js';
 import { alertBox } from '../../ui.jsx';
 import { GridTable } from '../../GridTable.jsx';
 import { downloadCsv, todayBd } from '../../fieldKit.jsx';
@@ -15,7 +15,7 @@ export async function allRows(path, params) {
   const out = [];
   for (let page = 1; page <= 200; page++) {
     const qs = new URLSearchParams(Object.entries({ ...params, page, size: 200 }).filter(([, v]) => v !== '' && v != null));
-    const d = await fld.get(`${path}?${qs}`);
+    const d = await fldAllTime.get(`${path}?${qs}`);
     out.push(...d.rows);
     if (out.length >= d.total || !d.rows.length) break;
   }

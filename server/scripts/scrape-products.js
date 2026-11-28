@@ -179,7 +179,7 @@ async function main() {
     if (saved.length && (!cur || !cur.edited || !cur.img)) {
       await pool.query('UPDATE products SET img = ?, gallery = ? WHERE id = ?', [saved[0].path, JSON.stringify(saved.map(s => s.path)), id]);
     }
-    if (saved.length) {
+    if (saved.length && !(cur && cur.edited && cur.imgs)) { // an edited product that already has pictures keeps the gallery the admin arranged
       await pool.query('DELETE FROM product_images WHERE product_id = ?', [id]);
       for (const [i, s] of saved.entries()) await pool.query('INSERT INTO product_images (product_id, position, src_url, path, alt, width, height) VALUES (?,?,?,?,?,?,?)', [id, i, s.src.slice(0, 500), s.path, String(s.alt).slice(0, 255), s.w, s.h]);
       nImg += saved.length;

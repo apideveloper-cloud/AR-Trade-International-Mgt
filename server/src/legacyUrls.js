@@ -12,7 +12,7 @@ const FIXED = {
   '/about-us': '/about',
   '/contact-us': '/contact'
 };
-/** The old site also lived under /wp: these of its pages have a page of the same name today. */
+/** The old site's pages that have a page of the same name today (it also lived under /wp). */
 const WP_SAME = new Set(['/shop', '/blog', '/services', '/about', '/contact', '/faq', '/offers', '/careers']);
 
 /** The last part of an address, decoded, lower case, without a trailing slash. */
@@ -83,9 +83,10 @@ export async function legacyTarget(p, db, { picture = hasPicture } = {}) {
   const wp = /^\/wp(\/|$)/.test(s);
   if (wp) { s = s.slice(3); if (!s) return '/'; }
   // the old site's feed of a page, and its page 2, 3 ... lead where the page itself leads
+  const whole = s;
   s = s.replace(/\/feed$/, '').replace(/\/page\/\d+$/, '');
   if (!s) return null;
-  if (wp && WP_SAME.has(s)) return s;
+  if ((wp || s !== whole) && WP_SAME.has(s)) return s; // without /wp or an ending to drop, the address is today's own page: never redirected to itself
   if (Object.hasOwn(FIXED, s)) return FIXED[s];
   if (/^\/faq_cat(\/|$)/.test(s)) return '/faq';
   let r;

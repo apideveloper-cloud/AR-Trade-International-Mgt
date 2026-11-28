@@ -9,7 +9,9 @@ import { canonicalBase, defaultBase } from './urls.js';
 
 let feedVer = 0, reportMemo = null;
 /** The admin calls this after saving the Merchant settings (growth.merchant): the feed and the report are rebuilt on the next request. */
-export function bumpFeedSettings() { feedVer++; reportMemo = null; cache.markDirty(); }
+export function bumpFeedSettings() { feedVer++; resetFeedReport(); cache.markDirty(); }
+/** Forgets the kept report: the next one is built from the catalogue as it is now. */
+export function resetFeedReport() { reportMemo = null; }
 
 /** The Merchant settings; {} when they cannot be read. */
 export async function merchantSettings() {

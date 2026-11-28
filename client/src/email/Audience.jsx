@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useApiData } from '../admin/hooks/useApiData.js';
 import { mktApi as api } from '../admin/adminApi.js';
 import { fmtTime } from '../api.js';
 import { PanelHead } from './EmailParts.jsx';
@@ -7,10 +7,8 @@ import { act } from './emailShared.js';
 const CHANNELS = [['offers', 'Offers'], ['festivals', 'Festivals'], ['tips', 'Health tips'], ['refill', 'Refill alerts']];
 
 export default function Audience() {
-  const [d, setD] = useState(null);
-  const load = () => api.get('/audience').then(setD).catch(() => {});
-  useEffect(() => { load(); }, []);
-  if (!d) return <span className="spin" />;
+  const { data: d, error, reload: load } = useApiData(() => api.get('/audience'));
+  if (!d) return error ? <div className="a-msg err">{error}</div> : <span className="spin" />;
   return (
     <>
       <div className="em-promise">

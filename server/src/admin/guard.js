@@ -14,7 +14,8 @@ export const guard = need => async (req, res, next) => {
   try {
     let t;
     try { t = jwt.verify((req.headers.authorization || '').replace(/^Bearer /, ''), secret()); } catch { throw fail(401, 'Please sign in to the admin console'); }
-    if (!t.sid) throw fail(401, 'Please sign in to the admin console');
+    // a token made for one purpose (the field app's password reset) is signed with the same key but is not a session
+    if (!t.sid || t.purpose) throw fail(401, 'Please sign in to the admin console');
     const [[s]] = await pool.query('SELECT * FROM staff WHERE id = ?', [t.sid]);
     if (!s || s.status !== 'Active') throw fail(401, 'Your account is not active');
     // one device at a time: a token from an older sign-in of this user (another browser or computer) no longer works
@@ -23,6 +24,7 @@ export const guard = need => async (req, res, next) => {
     req.staff = s;
     next();
   } catch (e) {
-    res.status(e.status || 500).json({ error: e.message, ...(e.code ? { code: e.code } : {}) });
+    if (!e.status) { console.error(e); return res.status(500).json({ error: 'Server error' }); } // never show database error text
+    res.status(e.status).json({ error: e.message, ...(e.code ? { code: e.code } : {}) });
   }
 };

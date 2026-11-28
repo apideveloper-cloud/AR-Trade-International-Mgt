@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { fld, useTable } from '../../adminApi.js';
+import { fld, fldAllTime, useTable } from '../../adminApi.js';
 import { periodOf } from '../../ListFilter.jsx';
 import { Notice, Tabs, useFld } from '../../fieldKit.jsx';
 import { useT } from '../../i18n/lang.jsx';
@@ -17,7 +17,7 @@ export function FieldVisits() {
   const staff = sid || (people.find(p => p.role === 'rm')?.id ?? people[0]?.id ?? '');
   // visits open on today; the period is a day or a range, and `date` keeps the week strip on the first day of the period
   const day = periodOf('today');
-  const v = useTable('/visits', { q: '', status: '', staff_id: '', date: day.from, ...day, size: 25 }, [], fld);
+  const v = useTable('/visits', { q: '', status: '', staff_id: '', date: day.from, ...day, size: 25 }, [], fldAllTime);
   const f = useTable('/followups', { q: '', bucket: 'all', status: '', staff_id: '', from: '', to: '', size: 25 }, [], fld);
   const who = staff ? String(staff) : '';
   useEffect(() => {

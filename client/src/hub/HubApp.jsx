@@ -23,7 +23,8 @@ export default function HubApp() {
   useEffect(() => { setUnauthorizedHandler(logout); }, [logout]);
   useEffect(() => {
     if (!getAdminToken()) { setReady(true); return; }
-    adm.get('/me').then(r => setStaff(r.staff)).catch(() => setAdminToken(null)).finally(() => setReady(true));
+    adm.get('/me').then(r => setStaff(r.staff)).catch(e => { if (e.status === 401) setAdminToken(null); }) // only a refused token is forgotten, not a lost connection or a restarting server
+      .finally(() => setReady(true));
   }, []);
 
   if (!ready) return <div className="hxi-boot"><span className="spin" /></div>;

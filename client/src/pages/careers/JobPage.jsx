@@ -5,6 +5,7 @@ import { useStore } from '../../store.jsx';
 import { NotFound } from '../info/NotFound.jsx';
 import { useJobs } from './jobs.js';
 import Loading from './Loading.jsx';
+import { LoadFailed } from '../info/LoadFailed.jsx';
 import JobCard from './JobCard.jsx';
 import JobHeader from './JobHeader.jsx';
 import JobBody from './JobBody.jsx';
@@ -33,7 +34,8 @@ export function Job() {
   const { user } = useStore();
   const [doneId, setDoneId] = useState('');
   useEffect(() => { setDoneId(''); }, [id]);
-  if (!all) return <Loading />;
+  if (all === null) return <Loading />;
+  if (!all) return <LoadFailed what="this job" />;
   const j = all.find(x => x.id === id);
   if (!j) return <NotFound />;
   const more = all.filter(x => x.open && x.id !== j.id).slice(0, 3);

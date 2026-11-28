@@ -5,12 +5,12 @@ import { useStore } from '../../store.jsx';
 // The account page frame: the greeting banner with KPI tiles, and the side menu.
 
 export function AccountHero({ user, profile, orders }) {
-  const { cartCount, wish } = useStore();
+  const { cartCount, wish, find } = useStore();
   const live = (orders || []).filter(o => o.status !== 'Cancelled');
   const spent = live.reduce((a, o) => a + o.total, 0);
   const hour = new Date().getHours();
   const greet = `${hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'}, ${String(user.name || '').split(' ')[0]}`;
-  const kpis = [['▤', 'Orders', live.length], ['৳', 'Total spent', fmt(spent)], ['♡', 'Wishlist', wish.length], ['⌂', 'In cart', cartCount]];
+  const kpis = [['▤', 'Orders', live.length], ['৳', 'Total spent', fmt(spent)], ['♡', 'Wishlist', wish.filter(find).length], ['⌂', 'In cart', cartCount]];
   return (
   <section className="ac-hero">
     <div className="in">
@@ -34,8 +34,8 @@ export function AccountHero({ user, profile, orders }) {
 }
 
 export function AccountSidebar({ orders, rems }) {
-  const { logout, wish } = useStore();
-  const nav = [['', 'Overview'], ['orders', 'Orders', orders?.length], ['wishlist', 'Wishlist', wish.length], ['services', 'Servicing'], ['compare', 'Compare'], ['profile', 'Profile'], ['addresses', 'Addresses'], ['family', 'Family & team'], ['refill', 'Refill reminders', rems?.length], ['settings', 'Notifications & privacy']];
+  const { logout, wish, find } = useStore();
+  const nav = [['', 'Overview'], ['orders', 'Orders', orders?.length], ['wishlist', 'Wishlist', wish.filter(find).length], ['services', 'Servicing'], ['compare', 'Compare'], ['profile', 'Profile'], ['addresses', 'Addresses'], ['family', 'Family & team'], ['refill', 'Refill reminders', rems?.length], ['settings', 'Notifications & privacy']];
   return (
     <aside className="ac-side">
       <span className="ac-menu">MENU</span>

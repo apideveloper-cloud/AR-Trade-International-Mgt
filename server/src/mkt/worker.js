@@ -5,6 +5,7 @@ import { mailReady, sendMail, siteUrl } from '../mailer.js';
 import { renderEmail } from '../emailTemplate.js';
 import { WELCOME_DAYS, pickSubject } from './helpers.js';
 import { audience, consentToken, productsByIds } from './store.js';
+import { serialize } from '../field/core/serialize.js';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -21,13 +22,18 @@ async function sendMarketing(email, subject, content) {
 async function sendDueCampaigns() {
   const [due] = await pool.query('SELECT * FROM mkt_campaigns WHERE status = "Scheduled" AND send_at <= NOW() ORDER BY send_at');
   for (const c of due) {
+    // everything that can fail is read BEFORE the claim: a campaign is only marked Sent once it is ready to go out
+    let content, people;
+    try {
+      const [[t]] = c.template_id ? await pool.query('SELECT * FROM mkt_templates WHERE id = ?', [c.template_id]) : [[null]];
+      const d = parseJson(c.design) || {};
+      content = { preheader: t?.preheader, kicker: d.kicker, headline: d.headline || t?.headline || c.subj_a, body: c.body || t?.body || '', hero: d.hero, cta: d.cta || t?.cta, ctaUrl: d.ctaUrl || siteUrl() + '/shop/all', products: await productsByIds(d.products) };
+      people = await audience(c.audience);
+    } catch (e) { console.error(`campaign ${c.id} could not be prepared, trying again next minute:`, e.message); continue; }
     const [claim] = await pool.query('UPDATE mkt_campaigns SET status = "Sent" WHERE id = ? AND status = "Scheduled"', [c.id]);
     if (!claim.affectedRows) continue;
-    const [[t]] = c.template_id ? await pool.query('SELECT * FROM mkt_templates WHERE id = ?', [c.template_id]) : [[null]];
-    const d = parseJson(c.design) || {};
-    const content = { preheader: t?.preheader, kicker: d.kicker, headline: d.headline || t?.headline || c.subj_a, body: c.body || t?.body || '', hero: d.hero, cta: d.cta || t?.cta, ctaUrl: d.ctaUrl || siteUrl() + '/shop/all', products: await productsByIds(d.products) };
     let sent = 0, i = 0;
-    for (const r of await audience(c.audience)) {
+    for (const r of people) {
       const subject = pickSubject(c, i); // A/B: every second recipient gets subject B
       if (c.subj_b) i++;
       try { if (await sendMarketing(r.email, subject, content)) sent++; } catch (e) { console.error('campaign mail failed:', e.message); }
@@ -78,7 +84,9 @@ export function stopMailWorker() {
 }
 
 /** Called when somebody confirms their subscription: queue the welcome series if it is switched on. */
-export async function onSubscribed(email) {
+export const onSubscribed = email => serialize(`welcome:${String(email).toLowerCase()}`, () => queueWelcome(email)); // two confirm requests at once queue it once
+
+async function queueWelcome(email) {
   const [[a]] = await pool.query('SELECT * FROM mkt_automations WHERE id = "welcome" AND active = 1');
   if (!a) return;
   const [[ex]] = await pool.query('SELECT COUNT(*) n FROM mkt_outbox WHERE email = ? AND automation_id = "welcome"', [email]);

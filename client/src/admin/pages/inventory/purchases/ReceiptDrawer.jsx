@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { invApi } from '../../../adminApi.js';
 import { Drawer, alertBox, confirmBox } from '../../../ui.jsx';
 import { IconBtn } from '../../../IconBtn.jsx';
-import { Skeleton, fDate, fDateTime, taka } from '../../../fieldKit.jsx';
+import { Notice, Skeleton, fDate, fDateTime, taka } from '../../../fieldKit.jsx';
 import { useInv } from '../kit/useInv.js';
 import { ProdThumb } from '../kit/ProdThumb.jsx';
 import { PayForm } from '../kit/PayForm.jsx';
@@ -73,7 +73,7 @@ export function ReceiptDrawer({ id, canEdit, canApprove, vendors, onClose, onCha
   const units = d ? d.lines.reduce((t, l) => t + l.qty, 0) : 0;
   return (
     <Drawer title={id} sub={d ? `${d.vendor} · ${taka(d.total)}` : tr('Loading…')} onClose={onClose}>
-      {!d ? <Skeleton rows={6} /> : (
+      {!d ? (r.err ? <Notice err={tr(r.err)} onRetry={r.reload} /> : <Skeleton rows={6} />) : (
         <>
           <section className="pd-hero pd-top">
             <div className="pd-h-l">

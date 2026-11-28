@@ -2,6 +2,8 @@
 import { registerDict } from '../lang.jsx';
 
 registerDict({
+  'Only people with the SEO permission can see and change these settings.': 'শুধু SEO অনুমতি থাকা ব্যক্তিরা এই সেটিংস দেখতে ও বদলাতে পারেন।',
+  'The price changes from ৳{from} to ৳{to} ({pct}%). Is this correct?': 'দাম ৳{from} থেকে ৳{to} হচ্ছে ({pct}%)। এটি কি ঠিক আছে?',
   // ---- categories ----
   'Remove the picture of “{name}”? The store goes back to the automatic picture.': '“{name}”-এর ছবি সরাবেন? স্টোরে আবার স্বয়ংক্রিয় ছবি দেখানো হবে।',
   'Remove picture': 'ছবি সরান',

@@ -12,6 +12,9 @@ function NewProduct({ name, onClose, onCreated }) {
   return <Editor purchase product={null} cats={cats.data.items} onClose={onClose} onSaved={onCreated} initial={{ name }} />;
 }
 
+/** Enter in a search box must not submit the form around it. */
+const noSubmit = e => { if (e.key === 'Enter') e.preventDefault(); };
+
 /** Search box that lists products; picking one calls onPick(product). With `selected` it shows that product (and a clear button) instead.
  *  allowNew: when nothing matches, offer to create the product (used on purchases only). */
 export function ProductPick({ onPick, selected, onClear, placeholder = 'Search product to add…', allowNew = false }) {
@@ -25,12 +28,12 @@ export function ProductPick({ onPick, selected, onClear, placeholder = 'Search p
   return (
     <div className="iv-pick">
       <div className="iv-pickrow">
-        <input ref={box} className="a-input" value={q} onChange={e => setQ(e.target.value)} placeholder={tr(placeholder)} aria-label={tr('Search products')} />
+        <input ref={box} className="a-input" value={q} onChange={e => setQ(e.target.value)} onKeyDown={noSubmit} placeholder={tr(placeholder)} aria-label={tr('Search products')} />
         {allowNew && <button type="button" className="a-btn iv-newbtn" onClick={() => setCreating(true)}>{tr('+ New product')}</button>}
       </div>
       {q.trim().length >= 2 && (
         <div className="iv-res">
-          {r.loading && !r.data ? <small>{tr('Searching…')}</small> : none ? <small>{tr('No product found.')}</small> : r.data.items.map(p => (
+          {r.loading && !r.data ? <small>{tr('Searching…')}</small> : r.err ? <small role="alert">{tr(r.err)}</small> : none ? <small>{tr('No product found.')}</small> : r.data.items.map(p => (
             <button key={p.id} type="button" onClick={() => { onPick(p); setQ(''); }}><span>{p.name}</span><em>{tr('stock {n}', { n: p.stock })}</em></button>
           ))}
           {allowNew && !r.loading && <button type="button" className="iv-new" onClick={() => setCreating(true)}>{tr('+ New product “{name}”', { name: q.trim() })}</button>}

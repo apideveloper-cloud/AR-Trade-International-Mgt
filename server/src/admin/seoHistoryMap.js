@@ -43,7 +43,7 @@ const label = f => LABELS[f] || (f ? f[0].toUpperCase() + f.slice(1) : f);
 /** Short text, at most 300 characters: 'Meta title, FAQ changed'. */
 export function summaryOf(changes, action) {
   const names = (changes || []).map(c => label(c.field));
-  const head = action === 'revert' ? 'Reverted: ' : action === 'slug' ? '' : '';
+  const head = action === 'revert' ? 'Reverted: ' : '';
   if (!names.length) return head ? head.trim() : 'No change';
   let text = names.join(', ');
   const verb = action === 'revert' ? '' : ' changed';

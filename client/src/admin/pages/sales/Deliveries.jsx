@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { pressKeys } from '../../hooks/pressKeys.js';
-import { fmtMoney, useTable } from '../../adminApi.js';
+import { can, fmtMoney, useTable } from '../../adminApi.js';
+import { useStaff } from './staffContext.js';
 import { Pager, Pill, Summary, Toolbar } from '../../ui.jsx';
 import { AREA } from './constants.js';
 import { OrderDrawer } from './OrderDrawer.jsx';
@@ -14,6 +15,9 @@ import './salesInline.css';
 /** Deliveries page: the packed/shipped queue with call, pick-up and delivered actions. */
 export function Deliveries() {
   const tr = useT();
+  const staff = useStaff();
+  const rider = staff?.role === 'Delivery rider';
+  const mayMove = can(staff, 'orders.status'); // the server also lets a rider only start a trip: closing it happens in the Delivery Hub
   const t = useTable('/orders', { status: 'Packed,Shipped', queue: 1, q: '', product: '', area: '', pay: '', from: '', to: '', min: '', max: '', size: 25 });
   const [move, setMove] = useState(null); // { order, to }: the remarks dialog
   const [open, setOpen] = useState(null);
@@ -49,15 +53,15 @@ export function Deliveries() {
             <Pill s={o.status} />
             <div className="dq-act" onClick={e => e.stopPropagation()}>
               <a href={'tel:' + o.customer.phone} className="a-mini" title={o.customer.phone}>☎ {tr('Call')}</a>
-              {o.status === 'Packed' && <button type="button" className="a-mini on" onClick={() => setMove({ order: o, to: 'Shipped' })}>{tr('Picked up')}</button>}
-              {o.status === 'Shipped' && <button type="button" className="a-mini ok" onClick={() => setMove({ order: o, to: 'Delivered' })}>{tr('Mark delivered')}</button>}
+              {mayMove && o.status === 'Packed' && <button type="button" className="a-mini on" onClick={() => setMove({ order: o, to: 'Shipped' })}>{tr('Picked up')}</button>}
+              {mayMove && !rider && o.status === 'Shipped' && <button type="button" className="a-mini ok" onClick={() => setMove({ order: o, to: 'Delivered' })}>{tr('Mark delivered')}</button>}
             </div>
           </div>
         ))}
       </section>
       <Pager t={t} />
       {move && <StatusDialog id={move.order.id} from={move.order.status} to={move.to} onClose={() => setMove(null)} onSaved={() => { setMove(null); reload(); }} />}
-      {open && <OrderDrawer id={open} riderOnly={false} canDelete={false} onClose={() => setOpen(null)} onChanged={reload} />}
+      {open && <OrderDrawer id={open} riderOnly={rider} canDelete={false} onClose={() => setOpen(null)} onChanged={reload} />}
     </>
   );
 }

@@ -72,7 +72,7 @@ export function Orders({ staff }) {
       </div>
       <Empty t={t} /><Pager t={t} />
       {create && <OrderCreate staff={staff} onClose={() => setCreate(false)} onCreated={o => { t.reload(); setOpen(o.id); }} />}
-      {open && <OrderDrawer id={open} riderOnly={rider} canDelete={!rider} onClose={() => setOpen(null)} onChanged={t.reload} />}
+      {open && <OrderDrawer id={open} riderOnly={rider} canDelete={can(staff, 'orders.delete')} onClose={() => setOpen(null)} onChanged={t.reload} />}
     </>
   );
 }

@@ -75,7 +75,10 @@ export const moduleGate = routeName => async (req, res, next) => {
   let t;
   try { t = jwt.verify((req.headers.authorization || '').replace(/^Bearer /, ''), secret()); } catch { return next(); } // not signed in: the route's own guard answers 401
   try {
-    if (await moduleAllowed(key, roleKey(t.srole))) return next();
+    // the role the account has NOW (what guard() and /modules/me use); the token's srole can be up to 30 days old
+    const [[s]] = await pool.query('SELECT role FROM staff WHERE id = ?', [t.sid ?? null]);
+    if (!s) return next(); // not a staff token: the route's own guard answers
+    if (await moduleAllowed(key, roleKey(s.role))) return next();
     const label = MODULES.find(m => m.key === key)?.label || key;
     return res.status(403).json({ error: `${label} is turned off for your role. Ask your admin.`, moduleOff: key });
   } catch (e) {

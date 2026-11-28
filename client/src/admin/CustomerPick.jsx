@@ -19,7 +19,7 @@ export function CustomerPick({ type, selected, onPick, onClear, bad, load }) {
   if (selected) return <div className="iv-sel" title={selected}><b>{selected}</b><small>{tr(type)}</small><button type="button" onClick={onClear} aria-label={tr('Choose another customer')}>✕</button></div>;
   return (
     <div className="iv-pick">
-      <input className={'a-input' + (bad ? ' bad' : '')} value={q} onChange={e => { setQ(e.target.value); setOpenList(true); }} onFocus={() => setOpenList(true)} onBlur={() => setTimeout(() => setOpenList(false), 150)} placeholder={tr('Search {type} customers by name, phone or area…', { type: tr(type).toLowerCase() })} aria-label={tr('Search customers')} />
+      <input className={'a-input' + (bad ? ' bad' : '')} onKeyDown={e => { if (e.key === 'Enter') e.preventDefault(); }} value={q} onChange={e => { setQ(e.target.value); setOpenList(true); }} onFocus={() => setOpenList(true)} onBlur={() => setTimeout(() => setOpenList(false), 150)} placeholder={tr('Search {type} customers by name, phone or area…', { type: tr(type).toLowerCase() })} aria-label={tr('Search customers')} />
       {openList && (
         <div className="iv-res">
           {items === null ? <small>{tr('Searching…')}</small> : !items.length ? <small>{q.trim() ? tr('No customer found. Use "New customer" to type one in.') : tr('No {type} customers yet. Use "New customer" to type one in.', { type: tr(type).toLowerCase() })}</small> : items.map(c => (

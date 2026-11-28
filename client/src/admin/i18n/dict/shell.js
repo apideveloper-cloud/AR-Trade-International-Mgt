@@ -2,6 +2,7 @@
 import { registerDict } from '../lang.jsx';
 
 registerDict({
+  'Remove {email} from the subscriber list?': '{email} গ্রাহক তালিকা থেকে সরাবেন?',
   // ---- dialogs, drawers, view toggle ----
   'Layout': 'দেখার ধরন',
   'List view': 'তালিকা দৃশ্য',

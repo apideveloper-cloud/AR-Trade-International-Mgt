@@ -1,14 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useApiData } from '../admin/hooks/useApiData.js';
 import { mktApi as api } from '../admin/adminApi.js';
 import { Note, Switch } from './EmailParts.jsx';
 import { act, dash } from './emailShared.js';
 
 export default function Automations() {
-  const [rows, setRows] = useState(null);
-  const load = () => api.get('/automations').then(setRows).catch(() => {});
-  useEffect(() => { load(); }, []);
+  const { data: rows, error, reload: load } = useApiData(() => api.get('/automations'));
   const toggle = a => act(() => api.put('/automations/' + a.id, { active: !a.active }), load);
-  if (!rows) return <span className="spin" />;
+  if (!rows) return error ? <div className="a-msg err">{error}</div> : <span className="spin" />;
   return (
     <>
       <div className="em-auto-grid">

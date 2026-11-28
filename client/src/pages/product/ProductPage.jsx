@@ -89,8 +89,8 @@ export default function Product() {
       <div className="pd-lower">
         <div className="pd-left">
           <SpecTabs full={full} rows={rows} dlv={dlv} site={site} resetKey={id} genuine={genuine} />
-          <ProductVideo video={full?.video || p.video || null} />
-          <Reviews pid={p.id} data={rv} user={user} onLogin={() => setLoginOpen(true)} onSubmitted={loadRv} />
+          <ProductVideo key={'video-' + p.id} video={full?.video || p.video || null} />
+          <Reviews key={'reviews-' + p.id} pid={p.id} data={rv} user={user} onLogin={() => setLoginOpen(true)} onSubmitted={loadRv} />
           <RelatedProducts p={p} products={products} />
           <BestSellers exclude={p.id} />
         </div>

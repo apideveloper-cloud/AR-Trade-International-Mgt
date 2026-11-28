@@ -1,5 +1,6 @@
 // Helpers shared by the customers / visits / followups modules (Bangladesh time = UTC+6, no DST).
 import { pool, UTC, fail } from './common.js';
+import { iso } from '../util.js';
 
 const BD = 6 * 3600e3;
 export const pad = n => String(n).padStart(2, '0');
@@ -9,7 +10,7 @@ export const bdDate = (d = new Date()) => new Date(d.getTime() + BD).toISOString
 export const bdToDate = (date, time = '00:00') => new Date(`${date}T${time.length === 5 ? time : time.slice(0, 5)}:00+06:00`);
 export const utcSql = d => d.toISOString().slice(0, 19).replace('T', ' ');
 export const addDays = (date, n) => bdDate(new Date(bdToDate(date).getTime() + n * 864e5));
-export const dateOk = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) && !isNaN(bdToDate(s));
+export const dateOk = s => iso(s, null) !== null; // a real calendar date: "2026-02-31" is refused, not rolled over (or sent to MySQL)
 export const timeOk = s => /^\d{2}:\d{2}$/.test(String(s || ''));
 
 /** Customers' outstanding dues, from field_invoices when the sales module has created it (customer_id, total, paid). */

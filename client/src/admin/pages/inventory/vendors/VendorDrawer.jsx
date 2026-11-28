@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { invApi } from '../../../adminApi.js';
 import { Drawer, alertBox, confirmBox } from '../../../ui.jsx';
 import { IconBtn } from '../../../IconBtn.jsx';
-import { Chip, Skeleton, fDate, taka } from '../../../fieldKit.jsx';
+import { Chip, Notice, Skeleton, fDate, taka } from '../../../fieldKit.jsx';
 import { useInv } from '../kit/useInv.js';
 import { PayForm } from '../kit/PayForm.jsx';
 import { balText, balTone } from '../kit/invKit.jsx';
@@ -29,7 +29,7 @@ export function VendorDrawer({ id, canEdit, onClose, onChanged, vendors }) {
   };
   return (
     <Drawer title={d?.vendor.name || tr('Vendor')} sub={d ? balText(d.balance, tr) : tr('Loading…')} onClose={onClose}>
-      {!d ? <Skeleton rows={6} /> : (
+      {!d ? (led.err ? <Notice err={tr(led.err)} onRetry={led.reload} /> : <Skeleton rows={6} />) : (
         <>
           <div className="vd-top">
             <span className="vd-av" aria-hidden="true">{initials(d.vendor.name)}</span>

@@ -6,7 +6,8 @@
 //   DELETE /api/field/contacts/:key   remove one of my own entries (key 'p-<id>')
 // Every contact carries lastCall { via, seconds, at } from my own call log when I called that number before.
 import { Router } from 'express';
-import { pool, wrap, guard, roleKey, fail, digits, UTC_TS } from '../common.js';
+import { pool, wrap, guard, roleKey, fail, digits, UTC_TS, mysqlDate } from '../common.js';
+import { bdDayStartUtc } from '../core/rules.js';
 import { pageOf, wantsPage } from '../../listing.js';
 
 const router = Router();
@@ -53,8 +54,8 @@ router.get('/', guard(), wrap(async (req, res) => {
     const [rows] = await pool.query(
       `SELECT s.id, s.name, s.role, s.phone, s.email, s.contact_address address,
          (SELECT e.photo_v FROM field_staff_extra e WHERE e.staff_id = s.id AND e.photo IS NOT NULL) photo_v,
-         (SELECT a.type FROM field_attendance a WHERE a.staff_id = s.id ORDER BY a.id DESC LIMIT 1) last_type
-       FROM staff s WHERE s.status = 'Active' AND s.id <> ? ORDER BY s.name`, [req.staff.id]);
+         (SELECT a.type FROM field_attendance a WHERE a.staff_id = s.id AND a.at >= ? ORDER BY a.at DESC, a.id DESC LIMIT 1) last_type
+       FROM staff s WHERE s.status = 'Active' AND s.id <> ? ORDER BY s.name`, [mysqlDate(bdDayStartUtc()), req.staff.id]);
     for (const s of rows) {
       out.push({ key: `t-${s.id}`, type: 'team', staffId: s.id, name: s.name, title: s.role, org: 'AR Trade', role: roleKey(s.role),
         phone: s.phone || '', email: s.email || '', address: s.address || '', online: s.last_type === 'Clocked In',

@@ -5,6 +5,7 @@ import { IconBtn } from '../../IconBtn.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
 import { useBusy } from '../../hooks/useBusy.js';
 import { withAlert } from '../../hooks/withAlert.js';
+import { ymd } from '../../ListFilter.jsx';
 import { useT } from '../../i18n/lang.jsx';
 import '../../i18n/dict/shell.js';
 import './engage.css';
@@ -35,7 +36,7 @@ function JobForm({ job, onClose, onSaved }) {
           <label className="a-lbl">{tr('Experience')}<input className="a-input" name="exp" defaultValue={job?.exp} /></label>
           <label className="a-lbl">{tr('Salary')}<input className="a-input" name="salary" defaultValue={job?.salary} /></label>
           <label className="a-lbl">{tr('Vacancies')}<input className="a-input" type="number" min="1" name="vacancies" defaultValue={job?.vacancies || 1} /></label>
-          <label className="a-lbl">{tr('Deadline')}<input className="a-input" type="date" name="deadline" defaultValue={job ? String(job.deadline).slice(0, 10) : ''} /></label>
+          <label className="a-lbl">{tr('Deadline')}<input className="a-input" type="date" name="deadline" defaultValue={job?.deadline ? ymd(new Date(job.deadline)) : ''} /></label>
           <label className="a-lbl eg-job-open"><input type="checkbox" name="open" defaultChecked={job ? job.open : true} />{tr('Accepting applications')}</label>
         </div>
         <label className="a-lbl">{tr('About the role')}<textarea className="a-input" name="about" rows={2} defaultValue={job?.about} /></label>

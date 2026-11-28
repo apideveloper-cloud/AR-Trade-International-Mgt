@@ -2,11 +2,10 @@
 //   GET /api/field/mytrack/me             km today, on-road seconds, visits n/m, next stop (with distance) and the street name of my last GPS point
 //   GET /api/field/mytrack/place?lat=&lng=  street / area name for a point (OpenStreetMap Nominatim, cached); { place: string|null }
 import { Router } from 'express';
-import { pool, wrap, fail, guard, todayBD, UTC, distKm, pathKm } from '../common.js';
+import { pool, wrap, fail, guard, todayBD, UTC, distKm, pathKm, mysqlDate } from '../common.js';
+import { bdDayStartUtc } from '../core/rules.js';
 
 const router = Router();
-const mysql = d => d.toISOString().slice(0, 19).replace('T', ' ');
-const dayStart = () => new Date(`${todayBD()}T00:00:00+06:00`);
 
 // ---- reverse geocoding: "Kakrail Rd, Ramna, Dhaka" for a GPS point. Cached by ~100 m cell, at most one lookup per 1.1 s (Nominatim policy). ----
 const placeCache = new Map(); // key -> { v: string|null, at: ms }
@@ -47,7 +46,7 @@ export function placeNow(pos) {
 }
 
 router.get('/me', guard(), wrap(async (req, res) => {
-  const from = mysql(dayStart());
+  const from = mysqlDate(bdDayStartUtc());
   const [pts] = await pool.query(`SELECT lat, lng, ${UTC('at')} at FROM field_track WHERE staff_id = ? AND at >= ? ORDER BY at`, [req.staff.id, from]);
   const points = pts.map(p => ({ lat: Number(p.lat), lng: Number(p.lng), t: Date.parse(p.at) }));
   let onRoadSec = 0;

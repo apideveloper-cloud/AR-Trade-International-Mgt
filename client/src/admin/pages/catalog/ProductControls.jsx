@@ -27,5 +27,11 @@ const NUM_LABELS = { price: 'Price', old: 'Old price', stock: 'Stock' };
 export function NumCell({ p, k, canWrite, patch, Plain = 'span', plainClass = 'ro-val' }) {
   const tr = useT();
   if (!canWrite) return <Plain className={plainClass}>{p[k]}</Plain>;
-  return <input className="a-mini" aria-label={`${tr(NUM_LABELS[k] || k)} · ${p.name}`} type="number" min="0" defaultValue={p[k]} onBlur={e => { if (+e.target.value !== p[k]) patch(p, { [k]: +e.target.value }); }} />;
+  const save = async e => {
+    const box = e.target, back = () => { box.value = p[k]; };
+    if (k === 'price' && box.value.trim() === '') { back(); return; } // an emptied price box is not "set the price to 0"
+    if (+box.value === p[k]) return;
+    if (!(await patch(p, { [k]: +box.value }))) back();
+  };
+  return <input key={p[k]} className="a-mini" aria-label={`${tr(NUM_LABELS[k] || k)} · ${p.name}`} type="number" min="0" defaultValue={p[k]} onBlur={save} />;
 }

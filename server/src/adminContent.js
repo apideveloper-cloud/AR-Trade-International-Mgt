@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pool } from './db.js';
-import { fail, parseJson, wrap, isLocalImg, localImg, iso } from './util.js';
+import { fail, parseJson, wrap, isLocalImg, localImg, iso, today } from './util.js';
 import { addRange, whereOf } from './listing.js';
 import { can } from './permissions.js';
 import { like, page } from './adminHelpers.js';
@@ -25,7 +25,8 @@ export const SAN = {
     div: 'p', b: 'strong', i: 'em'
   }
 };
-const slugify = s => String(s || '').toLowerCase().trim().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 120);
+// \p{M} keeps Bangla vowel signs: they are marks, not letters, and without them a Bangla title falls apart in the address
+const slugify = s => String(s || '').toLowerCase().trim().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 120);
 const textOf = html => sanitizeHtml(html, { allowedTags: [], allowedAttributes: {} }).replace(/\s+/g, ' ').trim();
 /** The SEO fields a blog article or a site page carries. */
 const seoIn = b => ({ metaTitle: String(b.metaTitle || '').trim().slice(0, 160), metaDesc: String(b.metaDesc || '').replace(/\s+/g, ' ').trim().slice(0, 320), metaKeywords: String(b.metaKeywords || '').replace(/\s+/g, ' ').trim().slice(0, 500), noindex: b.noindex ? 1 : 0 });
@@ -41,7 +42,7 @@ const savePost = async (req, id) => {
   if (textOf(body).length < 20) throw fail(400, 'The article text is too short');
   const category = String(b.category || 'Articles').trim().slice(0, 60) || 'Articles';
   const status = b.status === 'Draft' ? 'Draft' : 'Published';
-  const date = iso(b.date, new Date().toISOString().slice(0, 10)); // a real calendar date, never 2026-13-45
+  const date = iso(b.date, today()); // a real calendar date, never 2026-13-45; no date means today in Dhaka
   const excerpt = (String(b.excerpt || '').trim() || textOf(body)).slice(0, 190);
   const cover = localImg(b.cover, 'The cover must be an uploaded image');
   let slug = slugify(b.slug || title) || 'post-' + Date.now();
@@ -64,7 +65,7 @@ const savePage = (b) => {
 const text = (v, max = 400) => String(v ?? '').trim().slice(0, max);
 const url = v => { const u = text(v, 500); if (u && !/^(\/api\/uploads\/|https?:\/\/|\/|#\/|\.\/)/.test(u)) throw fail(400, 'Links must start with / , #/ or https://'); if (/^\/[/\\]/.test(u)) throw fail(400, 'Links must start with / , #/ or https://'); return u; }; // "//host" and "/\host" would leave the site
 const img = v => localImg(text(v, 500), 'Images must be uploaded here');
-const list = (v, max = 60) => { if (!Array.isArray(v)) throw fail(400, 'Expected a list'); return v.slice(0, max); };
+const list = (v, max = 60) => { if (!Array.isArray(v)) throw fail(400, 'Expected a list'); return v.filter(x => x != null).slice(0, max); };
 const CONTENT = {
   slides: v => list(v, 12).map(s => (s.type === 'image'
     ? { on: s.on !== false, type: 'image', alt: text(s.alt, 160), img: img(s.img), href: url(s.href) || '#/shop/all', ratio: Number(s.ratio) || 2.68 }
@@ -186,7 +187,7 @@ export function contentRouter(guard) {
     res.json(Object.fromEntries(Object.keys(CONTENT).map(k => [k, c[k]])));
   }));
   router.put('/content/:section', guard('pages.manage'), wrap(async (req, res) => {
-    const fn = CONTENT[req.params.section];
+    const fn = Object.hasOwn(CONTENT, req.params.section) ? CONTENT[req.params.section] : null; // not "constructor" or "toString"
     if (!fn) throw fail(404, 'Unknown content section');
     const value = fn(req.body.value);
     const [[row]] = await pool.query('SELECT v FROM settings WHERE k = "content"');

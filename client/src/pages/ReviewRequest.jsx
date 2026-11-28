@@ -82,18 +82,19 @@ export default function ReviewRequest() {
   );
   const alert = err && <div className="rrq-alert" role="alert">{err}</div>;
 
+  if (phase === 'optDone') return shell(<div className="rrq-msg"><h1>✓</h1><p>{t.optDone}</p><Link className="rrq-btn" to="/">{t.shop}</Link></div>);
+  // the opt-out link must work after the review link has expired too (the server accepts it), so it is offered even though the form cannot be loaded
+  if (phase === 'optAsk' && (d || fail?.status === 410)) {
+    return shell(<div className="rrq-msg"><p>{t.optConfirm}</p>{alert}
+      <button type="button" className="rrq-btn" onClick={optout}>{t.optout}</button>
+      {d && <button type="button" className="rrq-link" onClick={() => setPhase('form')}>{t.hi(d.firstName)}</button>}</div>);
+  }
   if (fail) {
     const gone = fail.status === 410;
     return shell(<div className="rrq-msg"><h1>{gone ? t.goneTitle : t.badTitle}</h1><p>{gone ? t.goneBody : t.badBody}</p><Link className="rrq-btn" to="/">{t.shop}</Link></div>);
   }
   if (!d) return shell(<div className="rrq-load" role="status"><span className="spin" /><span>{t.loading}</span></div>);
-  if (phase === 'optDone') return shell(<div className="rrq-msg"><h1>✓</h1><p>{t.optDone}</p><Link className="rrq-btn" to="/">{t.shop}</Link></div>);
   if (phase === 'thanks') return shell(<div className="rrq-msg"><h1>{t.thanksTitle}</h1><p>{t.thanksBody}</p><Link className="rrq-btn" to="/">{t.shop}</Link></div>);
-  if (phase === 'optAsk') {
-    return shell(<div className="rrq-msg"><p>{t.optConfirm}</p>{alert}
-      <button type="button" className="rrq-btn" onClick={optout}>{t.optout}</button>
-      <button type="button" className="rrq-link" onClick={() => setPhase('form')}>{t.hi(d.firstName)}</button></div>);
-  }
 
   return shell(
     <form onSubmit={submit} noValidate>

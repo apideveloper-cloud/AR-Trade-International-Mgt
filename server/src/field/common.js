@@ -4,8 +4,9 @@ import { pool } from '../db.js';
 import { digits, fail, wrap, parseJson, nextSeq } from '../util.js';
 import { guard } from '../admin.js';
 import { can } from '../permissions.js';
+import { serialize } from './core/serialize.js';
 
-export { pool, digits, fail, wrap, parseJson, nextSeq, guard, can };
+export { pool, digits, fail, wrap, parseJson, nextSeq, guard, can, serialize };
 
 /** Mobile-app role keys. The web console's staff.role names map onto the six roles of the field app. */
 const ROLE_KEYS = {
@@ -98,3 +99,9 @@ export async function addColumn(table, column, ddl) {
 
 /** Optional idempotency key from the app: a short string, or null when absent / unusable. */
 export const clientRefOf = body => { const v = body && body.clientRef; return typeof v === 'string' && v.trim() ? v.trim().slice(0, 64) : null; };
+
+/** wrap() for a create route that takes clientRef: a retry that arrives while the first attempt is still running waits for it, then finds the saved row. */
+export const wrapOnce = (name, fn) => wrap((req, res) => {
+  const ref = clientRefOf(req.body);
+  return serialize(ref && `${name}:${req.staff.id}:${ref}`, () => fn(req, res));
+});

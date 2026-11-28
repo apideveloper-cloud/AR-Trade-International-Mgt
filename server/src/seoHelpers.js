@@ -1,4 +1,5 @@
 // Pure helpers for search-engine output (titles, descriptions, paging, structured data). No database, no request: easy to test.
+import { brandSlug } from './brands.js';
 
 export const NAME = 'AR Trade International';
 export const SHORT = 'AR Trade';
@@ -7,8 +8,9 @@ export const PER_PAGE = 24;
 
 export const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const ENTITY = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&apos;': "'", '&#39;': "'", '&#x27;': "'" };
+// the order matters: whole tags go first, or the fragment rule would cut the end off <p class="x"> and the text after it would be taken for part of the tag
 /** Plain one-line text from HTML: tags removed (also a tag whose closing > was saved as &gt;, or an attribute fragment left behind such as class=”x”&gt;), common entities decoded once, spaces collapsed. Callers escape it again for HTML. */
-export const plain = h => String(h || '').replace(/<[a-z][^<>]*?&gt;/gi, ' ').replace(/\b(?:class|id|style)\s*=\s*[“”"'][^“”"'<>]*[“”"'](?:&gt;|>)/gi, ' ').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&(?:amp|lt|gt|quot|apos|#39|#x27);/gi, m => ENTITY[m.toLowerCase()]).replace(/\s+/g, ' ').trim();
+export const plain = h => String(h || '').replace(/<[a-z][^<>]*?&gt;/gi, ' ').replace(/<[^>]*>/g, ' ').replace(/\b(?:class|id|style)\s*=\s*[“”"'][^“”"'<>]*[“”"'](?:&gt;|>)/gi, ' ').replace(/&nbsp;/g, ' ').replace(/&(?:amp|lt|gt|quot|apos|#39|#x27);/gi, m => ENTITY[m.toLowerCase()]).replace(/\s+/g, ' ').trim();
 /** Cuts at a word boundary, never inside a word. */
 export const clip = (s, n) => (s.length <= n ? s : s.slice(0, n).replace(/\s+\S*$/, ''));
 export const taka = n => '৳' + Math.round(Number(n) || 0).toLocaleString('en-US');
@@ -93,8 +95,7 @@ export function collectionLd({ name, url, description, total, offset, items }) {
 const hasText = v => v !== undefined && v !== null && String(v).trim() !== '';
 /** First value that holds text (trimmed, one line); '' when none. */
 export const pickText = (...vals) => { const v = vals.find(hasText); return v === undefined ? '' : oneLine(v); };
-/** Same rule as brands.js: lower case, non-alphanumeric -> '-', no leading/trailing '-'. */
-export const brandSlug = name => String(name ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+export { brandSlug };
 /** Products of one brand (rows with .brand), same order. */
 export const brandProducts = (rows, slug) => (slug ? (rows || []).filter(r => brandSlug(r.brand) === slug) : []);
 
@@ -244,8 +245,9 @@ export function makeRedirectLookup({ fetch, ttl = 30000, max = 5000, now = Date.
   let map = new Map(), t = now();
   const get = async src => {
     if (now() - t >= ttl || map.size > max) { map = new Map(); t = now(); }
-    if (!map.has(src)) map.set(src, (await fetch(src)) || null);
-    return map.get(src);
+    const memo = map; // another request may replace the memo while this one waits: keep reading the one it wrote to
+    if (!memo.has(src)) memo.set(src, (await fetch(src)) || null);
+    return memo.get(src);
   };
   return {
     async lookup(source) {

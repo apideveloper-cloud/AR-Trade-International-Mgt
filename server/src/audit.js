@@ -107,7 +107,8 @@ function summarise(body) {
 /** Records the request once it has been answered. Never slows or breaks the request: failures to log are only printed. */
 export function auditMiddleware(req, res, next) {
   const url = req.originalUrl.split('?')[0];
-  const wanted = PREFIX.test(url) && !SKIP.some(r => r.test(url)) && (MUTATING.has(req.method) || (req.method === 'GET' && OPENED.test(url)));
+  const low = url.toLowerCase(); // Express matches a path in any letter case, so the log must too
+  const wanted = PREFIX.test(low) && !SKIP.some(r => r.test(low)) && (MUTATING.has(req.method) || (req.method === 'GET' && OPENED.test(low)));
   if (!wanted) return next();
   let payload;
   const json = res.json.bind(res);
@@ -119,7 +120,7 @@ export function auditMiddleware(req, res, next) {
 }
 
 async function record(req, res, url, payload) {
-  const pattern = req.route ? (req.baseUrl || '') + (typeof req.route.path === 'string' ? req.route.path : '') : url;
+  const pattern = req.route ? (req.baseUrl || '').toLowerCase() + (typeof req.route.path === 'string' ? req.route.path : '') : url.toLowerCase();
   const d = describe(req.method, pattern, req.params, payload, req.body);
   const signedIn = req.staff || payload?.staff;
   const ok = res.statusCode < 400;
@@ -131,14 +132,6 @@ async function record(req, res, url, payload) {
     [signedIn?.id ?? null, signedIn?.name || tried || '', signedIn?.role || '', d.module, d.action, d.entity, d.entityId, req.method, url.slice(0, 255), res.statusCode, ok ? 1 : 0, ok ? '' : String(payload?.error || '').slice(0, 255),
       summarise(body), body ? JSON.stringify(body).slice(0, 8000) : null, ip, String(req.headers['user-agent'] || '').slice(0, 200)]
   );
-}
-
-/** For events that do not come from an HTTP request (for example the automatic backups). */
-export async function auditEvent({ module = 'System', action, entity = '', entityId = '', ok = true, summary = '', staff = null }) {
-  try {
-    await pool.query('INSERT INTO audit_log (staff_id, staff_name, staff_role, module, action, entity, entity_id, method, ok, summary) VALUES (?,?,?,?,?,?,?,?,?,?)',
-      [staff?.id ?? null, staff?.name || 'System', staff?.role || '', module, action, entity, entityId, 'SYS', ok ? 1 : 0, String(summary).slice(0, 480)]);
-  } catch (e) { console.error('audit event failed:', e.message); }
 }
 
 export function startAuditPrune() {

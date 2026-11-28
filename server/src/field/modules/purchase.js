@@ -17,7 +17,7 @@ import requestRoutes from '../purchase/requests.js';
 import orderReadRoutes from '../purchase/ordersRead.js';
 import orderWriteRoutes from '../purchase/orders.js';
 
-export { BUDGET, VAT_PCT, numberId } from '../purchase/calc.js';
+export { BUDGET, numberId } from '../purchase/calc.js';
 export { PO_SELECT, poOut } from '../purchase/poOut.js';
 
 const router = Router();

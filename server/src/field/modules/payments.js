@@ -5,9 +5,10 @@
 // Partial payments are allowed: the amount (capped at the selected invoices' dues) settles the OLDEST selected invoice first.
 // A cheque is recorded as ChequePending (it counts against the dues straight away, like in the design).
 import { Router } from 'express';
-import { pool, fail, wrap, guardRole, nextSeq, notify, staffIdsByRole, UTC, clientRefOf } from '../common.js';
-import { bdDayStartUtc, customerById, seesAll } from '../sales_util.js';
-import { addRange, addSearch, pageOf, whereOf, wantsPage } from '../../listing.js';
+import { pool, fail, wrap, wrapOnce, guardRole, notify, staffIdsByRole, UTC, clientRefOf } from '../common.js';
+import { seedSeq, takeSeq } from '../../util.js';
+import { addBdRange, bdDayStartUtc, customerById, seesAll } from '../sales_util.js';
+import { addSearch, pageOf, whereOf, wantsPage } from '../../listing.js';
 
 const router = Router();
 const guardSales = guardRole('rm', 'manager', 'accountant');
@@ -26,7 +27,7 @@ router.get('/customers', guardSales, wrap(async (req, res) => {
   const paged = wantsPage(req);
   const q = String(req.query.q || '').trim().slice(0, 60);
   const inv = [], iargs = [];
-  addRange(inv, iargs, 'i.created_at', req);
+  addBdRange(inv, iargs, 'i.created_at', req);
   const exist = ['i.customer_id = c.id', ...inv, ...(req.query.due === '1' ? ['i.total > i.paid'] : [])];
   const cond = [`EXISTS (SELECT 1 FROM field_invoices i WHERE ${exist.join(' AND ')})`], args = [...iargs];
   if (paged) addSearch(cond, args, ['c.name', 'c.area', 'c.phone', 'c.contact_person'], req.query.q);
@@ -62,7 +63,14 @@ const receiptOut = async (p, customer) => {
     invoices: String(p.invoice_refs || '').split(', ').filter(Boolean), status: p.status, by: '', at: at.at, balance: Number(bal.due) };
 };
 
-router.post('/', guardSales, wrap(async (req, res) => {
+/** The receipt's invoice list, cut to whole entries that fit field_payments.invoice_refs (255); every part is still kept in field_payment_items. */
+export function invoiceRefsText(parts, max = 255) {
+  let text = parts.join(', ');
+  for (let n = parts.length - 1; text.length > max && n > 0; n--) text = `${parts.slice(0, n).join(', ')}, +${parts.length - n} more`;
+  return text;
+}
+
+router.post('/', guardSales, wrapOnce('payment', async (req, res) => {
   const ref = clientRefOf(req.body);
   if (ref) { // a retry of a payment this person already posted: return the same receipt, do not post it twice
     const [[dup]] = await pool.query('SELECT * FROM field_payments WHERE staff_id = ? AND client_ref = ? LIMIT 1', [req.staff.id, ref]);
@@ -82,6 +90,7 @@ router.post('/', guardSales, wrap(async (req, res) => {
   let amount = Math.round(Number(req.body.amount));
   if (!(amount > 0)) throw fail(400, 'Enter the amount received');
 
+  await seedSeq('field_mr', 'field_payments', 'MR-', 5118);
   const conn = await pool.getConnection();
   let receipt;
   try {
@@ -93,7 +102,7 @@ router.post('/', guardSales, wrap(async (req, res) => {
     if (!open.length) throw fail(409, 'The selected invoices are already paid');
     amount = Math.min(amount, dueTotal);
 
-    const id = await nextSeq('field_mr', 'field_payments', 'MR-', 5118);
+    const id = await takeSeq(conn, 'field_mr', 'MR-');
     let left = amount;
     const parts = [];
     for (const i of open) {
@@ -106,7 +115,7 @@ router.post('/', guardSales, wrap(async (req, res) => {
     }
     const status = method === 'Cheque' ? 'ChequePending' : 'Received';
     await conn.query('INSERT INTO field_payments (id, invoice_id, invoice_refs, customer_id, staff_id, method, amount, reference, status, client_ref, created_at) VALUES (?,?,?,?,?,?,?,?,?,?, UTC_TIMESTAMP())',
-      [id, open[0].id, parts.join(', '), customer.id, req.staff.id, method, amount, reference, status, ref]);
+      [id, open[0].id, invoiceRefsText(parts), customer.id, req.staff.id, method, amount, reference, status, ref]);
     const [[bal]] = await conn.query('SELECT COALESCE(SUM(total - paid), 0) due FROM field_invoices WHERE customer_id = ?', [customer.id]);
     await conn.commit();
     receipt = { id, customer: customer.name, customerId: customer.id, method, referenceLabel: REF_LABEL[method], reference, amount, invoices: parts, status, by: req.staff.name, at: new Date().toISOString(), balance: Number(bal.due) };

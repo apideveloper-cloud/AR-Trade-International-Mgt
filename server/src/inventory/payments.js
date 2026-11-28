@@ -2,7 +2,7 @@
 import { Router } from 'express';
 import { pool } from '../db.js';
 import { guard } from '../admin.js';
-import { D, fail, int, iso, nextSeq, text, today, tx, wrap } from '../util.js';
+import { D, fail, int, iso, text, today, tx, wrap, seedSeq, takeSeq } from '../util.js';
 import { addAmount, addRange, addSearch, whereOf } from '../listing.js';
 import { VIEW, MANAGE, METHODS } from './constants.js';
 import { addVendorFilter, pagingFor, vendorOf } from './helpers.js';
@@ -12,7 +12,7 @@ const router = Router();
 
 /** Inserts one vendor payment row inside the caller's transaction. */
 async function addPayment(conn, { vendorId, receiptId = null, amount, method, reference, date, note, by }) {
-  const id = await nextSeq('stock_vpy', 'vendor_payments', 'VPY-', 1000);
+  const id = await takeSeq(conn, 'stock_vpy', 'VPY-');
   await conn.query('INSERT INTO vendor_payments (id, vendor_id, receipt_id, amount, method, reference, paid_on, note, staff_name) VALUES (?,?,?,?,?,?,?,?,?)',
     [id, vendorId, receiptId, amount, METHODS.includes(method) ? method : 'Cash', text(reference, 80), iso(date, today()), text(note, 300), by]);
   return { id, amount };
@@ -38,14 +38,19 @@ router.post('/payments', guard(MANAGE), wrap(async (req, res) => {
   const b = req.body;
   const amount = int(b.amount);
   if (amount <= 0) throw fail(400, 'Enter the amount paid');
+  if (Math.round(Number(b.amount)) > amount) throw fail(400, 'That amount is too large'); // int() caps: a bigger payment must not be saved as a smaller one
+  await seedSeq('stock_vpy', 'vendor_payments', 'VPY-', 1000);
   const out = await tx(async conn => {
-    const v = await vendorOf(conn, b.vendorId);
     const receiptId = text(b.receiptId, 20) || null;
+    // Two payments at once must not both fit in the same balance. The purchase is locked by the FIRST statement of the transaction:
+    // under REPEATABLE READ the first plain read fixes what the transaction can see, so everything read after the lock includes the other payment.
+    const [[r]] = receiptId ? await conn.query('SELECT id, total, vendor_id, status FROM stock_receipts WHERE id = ? FOR UPDATE', [receiptId]) : [[null]];
+    const v = await vendorOf(conn, b.vendorId);
     if (receiptId) {
-      const [[r]] = await conn.query('SELECT id, total, vendor_id, status, (SELECT COALESCE(SUM(amount), 0) FROM vendor_payments p WHERE p.receipt_id = stock_receipts.id) paid FROM stock_receipts WHERE id = ? FOR UPDATE', [receiptId]); // locked: two payments at once cannot both fit in the same balance
       if (!r || r.vendor_id !== v.id) throw fail(400, 'That purchase does not belong to this vendor');
       if (!billedOf(r.status)) throw fail(409, `${r.id} is not approved yet, so it cannot be paid`);
-      if (amount > r.total - Number(r.paid)) throw fail(409, `Only ৳ ${(r.total - Number(r.paid)).toLocaleString('en-US')} is still due on ${r.id}`);
+      const [[{ paid }]] = await conn.query('SELECT COALESCE(SUM(amount), 0) paid FROM vendor_payments WHERE receipt_id = ?', [receiptId]);
+      if (amount > r.total - Number(paid)) throw fail(409, `Only ৳ ${(r.total - Number(paid)).toLocaleString('en-US')} is still due on ${r.id}`);
     }
     return addPayment(conn, { vendorId: v.id, receiptId, amount, method: b.method, reference: b.reference, date: b.date, note: b.note, by: req.staff.name });
   });

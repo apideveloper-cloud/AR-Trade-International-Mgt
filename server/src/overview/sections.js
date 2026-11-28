@@ -28,7 +28,7 @@ export function customersSection(raw) {
 
 export function deliverySection(raw) {
   const d = raw.delivery || {};
-  return { flow: d.flow || {}, open: sum(Object.values(d.flow || {})), codWith: d.codWith || 0, returnsPending: d.returnsPending || 0, pendingOld: d.pendingOld || 0 };
+  return { flow: d.flow || {}, open: sum(Object.values(d.flow || {})), codWith: d.codWith || 0, returnsPending: d.returnsPending || 0 };
 }
 
 export function financeSection(raw) {

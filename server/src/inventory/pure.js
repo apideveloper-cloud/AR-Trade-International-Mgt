@@ -9,7 +9,7 @@ export const billedOf = st => st === 'Approved' || st === 'Stocked';
 export const yearYY = d => String(new Date(d).getFullYear()).slice(2);
 
 /** Normalises posted lines to [{ productId, qty, unitCost, discount }], dropping rows without a product or quantity (max 60). */
-export const normalizeLines = raw => (Array.isArray(raw) ? raw : []).slice(0, 60).map(l => ({ productId: parseInt(l.productId, 10), qty: int(l.qty, 100000), unitCost: int(l.unitCost), discount: int(l.discount) })).filter(l => l.productId && l.qty > 0);
+export const normalizeLines = raw => (Array.isArray(raw) ? raw : []).slice(0, 60).filter(Boolean).map(l => ({ productId: parseInt(l.productId, 10), qty: int(l.qty, 100000), unitCost: int(l.unitCost), discount: int(l.discount) })).filter(l => l.productId && l.qty > 0);
 
 /** Checks normalised lines (at least one, prices, discounts) and throws 400 with the messages the API always used. */
 export function checkLines(lines, needCost = true) {
@@ -33,4 +33,4 @@ export const vOut = r => ({
 /** Cleans a posted vendor body. */
 export const vendorBody = b => ({ name: text(b.name, 160), vtype: b.vtype === 'Foreign' ? 'Foreign' : 'Local', kind: text(b.kind, 60), contact: text(b.contact, 120), picDesig: text(b.picDesig, 80), picPhone: text(b.picPhone, 30), phone: text(b.phone, 30), email: text(b.email, 160), address: text(b.address, 300), note: text(b.note, 300), opening: Math.round(Number(b.opening) || 0), active: b.active === false ? 0 : 1 });
 /** Indexes the posted `lines` of an approval / stock-in body by product id. */
-export const linesByProduct = body => new Map((Array.isArray(body?.lines) ? body.lines : []).map(l => [parseInt(l.productId, 10), l]));
+export const linesByProduct = body => new Map((Array.isArray(body?.lines) ? body.lines : []).filter(Boolean).map(l => [parseInt(l.productId, 10), l]));

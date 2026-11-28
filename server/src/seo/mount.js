@@ -19,6 +19,8 @@ import { baseUrl, canonicalBase, dec, rememberBase, search, siteBase } from './u
 
 /** Public content pages: their address is forced to lower case and no trailing slash. Tokens (reset, prefs) and the apps are not touched. */
 const PUBLIC_PAGE = /^\/(shop|brand|product|blog|services|about|contact|faq|offers|careers|policy)(\/|$)/i;
+/** A job address ends in the job's id (J-101), which the app compares exactly: its case must not be changed. */
+const JOB_PAGE = /^\/careers\/./i;
 /** The SEO settings; {} when the catalogue cannot be read. */
 const seoSettings = async () => (await catalog().catch(() => ({ S: {} }))).S;
 
@@ -98,7 +100,7 @@ function mountPages(app, dist) {
     const p = req.path.replace(/\/+$/, '') || '/';
     // one address per page: lower case, no trailing slash (a second spelling would be a duplicate page for search engines)
     const shown = dec(p);
-    if (PUBLIC_PAGE.test(shown) && shown !== shown.toLowerCase()) return res.redirect(301, encodeURI(shown.toLowerCase()) + search(req));
+    if (PUBLIC_PAGE.test(shown) && !JOB_PAGE.test(shown) && shown !== shown.toLowerCase()) return res.redirect(301, encodeURI(shown.toLowerCase()) + search(req));
     if (PUBLIC_PAGE.test(req.path) && req.path.length > 1 && req.path.endsWith('/')) return res.redirect(301, p + search(req));
     // admin-managed redirects (old product / blog / page addresses)
     const moved = await adminRedirect(shown, p);

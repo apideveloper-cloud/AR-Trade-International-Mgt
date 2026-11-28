@@ -4,7 +4,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { Router } from 'express';
-import { pool, guard, wrap, fail, notify, staffIdsByRole, clientRefOf, isApprover, UTC } from '../common.js';
+import { pool, guard, wrap, wrapOnce, fail, notify, staffIdsByRole, clientRefOf, isApprover, UTC } from '../common.js';
 import { parseExpense, parseVoucher } from './rules.js';
 
 const router = Router();
@@ -18,7 +18,7 @@ const expenseOut = e => ({
 const EXPENSE_SELECT = `SELECT e.*, ${UTC('CONVERT_TZ(e.created_at, @@session.time_zone, "+00:00")')} created_utc, s.name FROM field_expenses e JOIN staff s ON s.id = e.staff_id`;
 const tk = n => '৳ ' + Number(n).toLocaleString('en-IN');
 
-router.post('/expenses', guard(), wrap(async (req, res) => {
+router.post('/expenses', guard(), wrapOnce('expense', async (req, res) => {
   const { title, category, amount } = parseExpense(req.body);
   const ref = clientRefOf(req.body);
   if (ref) { // retry of a claim this person already submitted: return it again

@@ -42,9 +42,11 @@ export function registerLiveRoutes(pub) {
     if (!RETURN_REASONS.includes(reason)) throw fail(400, 'Choose a reason');
     const el = returnEligible(o, reason);
     if (!el.ok) throw fail(400, el.why);
+    const taken = () => fail(409, 'A return was already requested for this order');
     const [[ex]] = await pool.query('SELECT id FROM order_returns WHERE order_id = ?', [o.id]);
-    if (ex) throw fail(409, 'A return was already requested for this order');
-    await pool.query('INSERT INTO order_returns (order_id,reason,note) VALUES (?,?,?)', [o.id, reason, String(note || '').slice(0, 500)]);
+    if (ex) throw taken();
+    // order_id is unique: a second tap that slipped past the check above gets the same answer
+    await pool.query('INSERT INTO order_returns (order_id,reason,note) VALUES (?,?,?)', [o.id, reason, String(note || '').slice(0, 500)]).catch(e => { throw e.code === 'ER_DUP_ENTRY' ? taken() : e; });
     res.json({ ok: true });
   }));
 }

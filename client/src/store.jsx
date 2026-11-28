@@ -103,9 +103,10 @@ export function StoreProvider({ children }) {
   const toggleWish = useCallback(id => setWish(w => (w.includes(id) ? w.filter(x => x !== id) : [...w, id])), [setWish]);
   const toggleCompare = useCallback(id => {
     if (compare.includes(id)) return setCompare(compare.filter(x => x !== id));
-    if (compare.length >= 3) return say('Compare holds up to 3 products');
-    setCompare([...compare, id]);
-  }, [compare, say, setCompare]);
+    const listed = compare.filter(find); // a saved product that has left the catalogue is invisible: it must not take up one of the places
+    if (listed.length >= 3) return say('Compare holds up to 3 products');
+    setCompare([...listed, id]);
+  }, [compare, find, say, setCompare]);
 
   const cartLines = useMemo(() => Object.entries(cart).map(([id, qty]) => ({ p: find(id), qty })).filter(l => l.p), [cart, find]);
   const cartCount = useMemo(() => cartLines.reduce((a, l) => a + l.qty, 0), [cartLines]);
@@ -132,6 +133,12 @@ export function StoreProvider({ children }) {
     return r;
   }, [say]);
 
+  /** Fetches the catalogue again (past the browser's cached copy) and re-checks the sign-in: used when the server's prices differ from the ones on screen. */
+  const refresh = useCallback(() => {
+    fetch('/api/bootstrap', { cache: 'no-cache', credentials: 'same-origin' }).then(r => (r.ok ? r.json().then(setData) : null)).catch(() => {});
+    if (getToken()) api.get('/auth/me').then(r => setUser(r.user)).catch(e => { if (e.status === 401 || e.status === 403) { setToken(null); setUser(null); } });
+  }, []);
+
   const site = data?.site;
   const totals = useCallback(opts => computeTotals(cartLines, site, { member: !!user, ...opts }), [cartLines, site, user]);
   const tkSite = useCallback(s => tk(s, site || {}), [site]);
@@ -144,8 +151,8 @@ export function StoreProvider({ children }) {
     user, setUser, authReady, login, autoAccount, register, social, logout,
     toast, say, dismissToast, cartOpen, setCartOpen, loginOpen, setLoginOpen,
     optMail, setOptMail, optIn, subscribed,
-    totals, tk: tkSite
+    totals, tk: tkSite, refresh
   }), [data, error, site, find, cart, cartLines, cartCount, cartSubtotal, addToCart, setQty, clearCart, wish, toggleWish, compare, setCompare, toggleCompare,
-    user, authReady, login, autoAccount, register, social, logout, toast, say, dismissToast, cartOpen, loginOpen, optMail, optIn, subscribed, totals, tkSite]);
+    user, authReady, login, autoAccount, register, social, logout, toast, say, dismissToast, cartOpen, loginOpen, optMail, optIn, subscribed, totals, tkSite, refresh]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

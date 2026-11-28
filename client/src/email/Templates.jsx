@@ -1,13 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useApiData } from '../admin/hooks/useApiData.js';
 import { mktApi as api } from '../admin/adminApi.js';
 import { useDialog } from '../admin/hooks/useDialog.js';
 
 export default function Templates() {
-  const [rows, setRows] = useState(null);
+  const { data: rows, error } = useApiData(() => api.get('/templates'));
   const [pv, setPv] = useState(null);
   const box = useDialog(() => setPv(null), !!pv);
-  useEffect(() => { api.get('/templates').then(setRows).catch(() => {}); }, []);
-  if (!rows) return <span className="spin" />;
+  if (!rows) return error ? <div className="a-msg err">{error}</div> : <span className="spin" />;
   return (
     <>
       <div className="em-tpl-grid">

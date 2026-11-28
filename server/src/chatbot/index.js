@@ -6,6 +6,7 @@
 //     model numbers, follow-up questions, and the shop's services and policies, in English and Bangla.
 import { engineReply } from './engine.js';
 import { claudeReply } from './claude.js';
+import { fillContent } from '../seoHelpers.js';
 
 export { parseBudget } from './budget.js';
 export { brandsOf, understand } from './understand.js';
@@ -13,7 +14,8 @@ export { searchProducts } from './search.js';
 export { engineReply };
 
 /** The reply for one customer message. data = { products, cats, site, content }. */
-export async function chatReply(body, data) {
+export async function chatReply(body, shop) {
+  const data = { ...shop, content: fillContent(shop.content, shop.site) }; // FAQ and policy texts carry {phone}-style tokens
   const text = String(body.text || '').trim().slice(0, 1000);
   const ctx = body.ctx && typeof body.ctx === 'object' ? body.ctx : {};
   const base = engineReply({ text, ctx }, data);

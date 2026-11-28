@@ -42,12 +42,16 @@ router.post('/vendors', guard(MANAGE), wrap(async (req, res) => {
 router.put('/vendors/:id', guard(MANAGE), wrap(async (req, res) => {
   const v = vendorBody(req.body);
   if (!v.name) throw fail(400, 'Vendor name is required');
-  try { await pool.query('UPDATE field_vendors SET name=?, vtype=?, kind=?, contact=?, pic_desig=?, pic_phone=?, phone=?, email=?, address=?, note=?, opening=?, active=? WHERE id=?', [v.name, v.vtype, v.kind, v.contact, v.picDesig, v.picPhone, v.phone, v.email, v.address, v.note, v.opening, v.active, req.params.id]); } catch (e) { if (e.code === 'ER_DUP_ENTRY') throw fail(409, DUP_NAME); throw e; }
+  try {
+    const [r] = await pool.query('UPDATE field_vendors SET name=?, vtype=?, kind=?, contact=?, pic_desig=?, pic_phone=?, phone=?, email=?, address=?, note=?, opening=?, active=? WHERE id=?', [v.name, v.vtype, v.kind, v.contact, v.picDesig, v.picPhone, v.phone, v.email, v.address, v.note, v.opening, v.active, req.params.id]);
+    if (!r.affectedRows) throw fail(404, 'Vendor not found');
+  } catch (e) { if (e.code === 'ER_DUP_ENTRY') throw fail(409, DUP_NAME); throw e; }
   res.json({ ok: true });
 }));
 
 router.delete('/vendors/:id', guard(MANAGE), wrap(async (req, res) => {
   const id = parseInt(req.params.id, 10);
+  if (!Number.isInteger(id)) throw fail(404, 'Vendor not found');
   const [[u]] = await pool.query('SELECT (SELECT COUNT(*) FROM stock_receipts WHERE vendor_id = ?) + (SELECT COUNT(*) FROM vendor_payments WHERE vendor_id = ?) + (SELECT COUNT(*) FROM vendor_returns WHERE vendor_id = ?) + (SELECT COUNT(*) FROM field_purchase_orders WHERE vendor_id = ?) n', [id, id, id, id]).catch(() => [[{ n: 1 }]]);
   if (Number(u.n)) throw fail(409, 'This vendor has purchases or payments on record. Mark it inactive instead of deleting it.');
   await pool.query('DELETE FROM field_vendors WHERE id = ?', [id]);

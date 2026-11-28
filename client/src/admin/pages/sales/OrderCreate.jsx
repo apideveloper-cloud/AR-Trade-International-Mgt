@@ -19,15 +19,15 @@ function Pick({ onPick }) {
   useEffect(() => {
     if (dq.length < 2) { setRows(null); return undefined; }
     let stale = false;
-    adm.get(`/products?q=${encodeURIComponent(dq)}&priced=1&size=8&page=1`).then(r => { if (!stale) setRows(r.rows || r.items || []); }).catch(() => { if (!stale) setRows([]); });
+    adm.get(`/products?q=${encodeURIComponent(dq)}&priced=1&size=8&page=1`).then(r => { if (!stale) setRows(r.rows || r.items || []); }).catch(e => { if (!stale) setRows({ error: e.message }); });
     return () => { stale = true; };
   }, [dq]);
   return (
     <div className="iv-pick">
-      <input className="a-input" value={q} onChange={e => setQ(e.target.value)} placeholder={tr('Search a product to add…')} aria-label={tr('Search products')} />
+      <input className="a-input" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') e.preventDefault(); }} placeholder={tr('Search a product to add…')} aria-label={tr('Search products')} />
       {dq.length >= 2 && (
         <div className="iv-res">
-          {rows === null ? <small>{tr('Searching…')}</small> : !rows.length ? <small>{tr('No product found.')}</small> : rows.map(p => (
+          {rows === null ? <small>{tr('Searching…')}</small> : rows.error ? <small role="alert">{tr(rows.error)}</small> : !rows.length ? <small>{tr('No product found.')}</small> : rows.map(p => (
             <button key={p.id} type="button" onClick={() => { onPick(p); setQ(''); }}><span>{p.name}</span><em>{tr('{price} · stock {n}', { price: fmtMoney(p.price), n: p.stock })}</em></button>
           ))}
         </div>

@@ -76,6 +76,20 @@ async function gtinWarning(g, id) {
   return [o && `Same GTIN as product ${o.id}`, !gtinValid(g) && 'GTIN check digit does not match (saved anyway)'].filter(Boolean).join('. ');
 }
 
+/** 400 for a category that does not exist (otherwise the foreign key answers with a server error). */
+async function mustHaveCategory(id) {
+  const [[c]] = await pool.query('SELECT id FROM categories WHERE id = ?', [String(id)]);
+  if (!c) throw fail(400, 'Choose a category');
+}
+
+/** The product form sends every field back, including the read-only stock box with the figure from when it was opened.
+ *  Saving it would undo the sales, purchases and counts made since, so stock is only taken from a request that is not the whole form. */
+function withoutStaleStock(body) {
+  if (!body || !('stock' in body) || !('name' in body)) return body;
+  const { stock: _stale, ...rest } = body;
+  return rest;
+}
+
 /** Runs UPDATE <table> SET <sets> WHERE id = ? and returns how many rows matched. */
 const updateById = async (table, sets, vals, id) => (await pool.query(`UPDATE ${table} SET ${sets.join(', ')} WHERE id = ?`, [...vals, id]))[0].affectedRows;
 
@@ -104,9 +118,11 @@ export function mountCatalogRoutes(router, guard) {
   }));
 
   router.put('/products/:id', guard('products.manage'), wrap(async (req, res) => {
-    const jump = await checkPriceChange(req.body, req.params.id);
-    if (jump && req.body.confirmJump !== true) return res.status(409).json({ error: 'The price changes by ' + jump.pct + '%. Confirm to continue.', needsConfirm: true, jump });
-    const { sets, vals } = productPatch(req.body);
+    const body = withoutStaleStock(req.body);
+    if (body.cat) await mustHaveCategory(body.cat);
+    const jump = await checkPriceChange(body, req.params.id);
+    if (jump && body.confirmJump !== true) return res.status(409).json({ error: 'The price changes by ' + jump.pct + '%. Confirm to continue.', needsConfirm: true, jump });
+    const { sets, vals } = productPatch(body);
     const gtin = gtinOf(req.body);
     if (gtin !== undefined) { sets.push('gtin = ?'); vals.push(gtin); if (sets.length === 1) sets.push('edited = 1'); }
     const seo = seoFieldsOf(req.body);
@@ -139,6 +155,7 @@ export function mountCatalogRoutes(router, guard) {
     if (typeof b.name !== 'string' || typeof b.cat !== 'string' || typeof b.brand !== 'string' || !b.name || !b.cat || !b.brand) throw fail(400, 'Name, brand and category are required');
     const gtin = gtinOf(b);
     const seo = seoFieldsOf(b);
+    await mustHaveCategory(b.cat);
     const [[{ m }]] = await pool.query('SELECT COALESCE(MAX(id), 29999) m FROM products WHERE id >= 30000');
     const id = Math.max(30000, m + 1);
     await pool.query('INSERT INTO products (id,category_id,brand,name,old_price,price,img,stock,is_new,active,tech,color,yield_info,part,compat,spec,description,gallery,edited) VALUES (?,?,?,?,?,?,?,?,1,1,?,?,?,?,?,?,?,?,1)',

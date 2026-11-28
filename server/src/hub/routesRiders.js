@@ -52,11 +52,16 @@ export function registerRiderRoutes(hub) {
     if (!r) throw fail(404, 'Return not found');
     if (r.status !== 'Requested') throw fail(400, 'This return is already resolved');
     const { action } = req.body;
+    // the status is checked again in the UPDATE itself, so of two answers sent at once only the first one counts
+    const resolve = async (sets, vals = []) => {
+      const [u] = await pool.query(`UPDATE order_returns SET ${sets}, done_at = NOW() WHERE id = ? AND status = "Requested"`, [...vals, r.id]);
+      if (!u.affectedRows) throw fail(400, 'This return is already resolved');
+    };
     if (action === 'reject') {
-      await pool.query('UPDATE order_returns SET status = "Rejected", done_at = NOW() WHERE id = ?', [r.id]);
+      await resolve('status = "Rejected"');
     } else if (action === 'refund' || action === 'replace') {
       const mode = action === 'refund' ? 'Refund' : 'Replacement';
-      await pool.query('UPDATE order_returns SET status = "Approved", mode = ?, refund = ?, done_at = NOW() WHERE id = ?', [mode, action === 'refund' ? r.total : 0, r.id]);
+      await resolve('status = "Approved", mode = ?, refund = ?', [mode, action === 'refund' ? r.total : 0]);
       await applyFlow(r.order_id, 'Returned', `${mode} · ${r.reason}`);
     } else throw fail(400, 'Choose refund, replace or reject');
     res.json({ ok: true });

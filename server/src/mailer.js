@@ -45,12 +45,6 @@ export async function sendMail({ channel, to, cc, bcc, subject, html, text, repl
   await transport(a).sendMail({ from: a.from, to, cc, bcc, subject, html, text, replyTo, attachments });
   return true;
 }
-/** Logs in to the account without sending anything: { ok, user } or { ok: false, error }. */
-export async function verifyMail(channel) {
-  const a = account(channel);
-  if (!a) return { ok: false, error: 'not configured' };
-  try { await transport(a).verify(); return { ok: true, user: a.user }; } catch (e) { return { ok: false, user: a.user, error: e.message }; }
-}
 
 // contact-form notification to the shop + a thank-you copy to the customer when they gave an email address
 export async function mailContact({ name, contact, company, msg, subject }, shopEmail) {

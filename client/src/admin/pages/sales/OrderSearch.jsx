@@ -5,6 +5,7 @@ import { useT } from '../../i18n/lang.jsx';
 import '../../i18n/dict/sales.js';
 import '../../filterCard.css';
 import { svg24 as svg } from '../../svg24.jsx';
+import { TypedInput } from '../../TypedInput.jsx';
 
 const SEARCH_KEYS = ['customer', 'product', 'pay', 'from', 'to', 'min', 'max', 'source'];
 /** First and last day of the current month (Dhaka time): the Orders list opens on this month. */
@@ -21,14 +22,14 @@ export function OrderSearch({ t }) {
   const text = (k, v) => { clearTimeout(timer.current[k]); timer.current[k] = setTimeout(() => t.set({ [k]: v }), 350); };
   const isDefault = p.from === mr.from && p.to === mr.to;
   const active = SEARCH_KEYS.filter(k => p[k] && !(isDefault && (k === 'from' || k === 'to'))).length + (p.status ? 1 : 0);
-  const clear = () => t.set({ ...Object.fromEntries(SEARCH_KEYS.map(k => [k, ''])), status: '', ...mr });
+  const clear = () => { Object.values(timer.current).forEach(clearTimeout); t.set({ ...Object.fromEntries(SEARCH_KEYS.map(k => [k, ''])), status: '', ...mr }); };
   const now = new Date();
   const ranges = [['today', 'Today', ymd(now), ymd(now)], ['d7', 'Last 7 days', ymd(new Date(now.getTime() - 6 * 864e5)), ymd(now)], ['month', 'This month', mr.from, mr.to], ['d30', 'Last 30 days', ymd(new Date(now.getTime() - 29 * 864e5)), ymd(now)], ['all', 'All time', '', '']];
   const current = (ranges.find(r => r[2] === (p.from || '') && r[3] === (p.to || '')) || [])[0];
   const found = t.loading ? tr('Searching…') : t.data.total === 1 ? tr('{n} order found', { n: 1 }) : tr('{n} orders found', { n: t.data.total });
   const text_ = (k, label, icon, props = {}) => (
     <label className="os-f os-s">{tr(label)}
-      <span className="os-in">{icon}<input key={k + (p[k] === '' ? '-e' : '')} defaultValue={p[k] || ''} onChange={e => text(k, e.target.value)} {...props} placeholder={props.placeholder ? tr(props.placeholder) : undefined} /></span>
+      <span className="os-in">{icon}<TypedInput value={p[k]} onType={v => text(k, v)} {...props} placeholder={props.placeholder ? tr(props.placeholder) : undefined} /></span>
     </label>
   );
   const stIc = svg(<><circle cx="12" cy="12" r="8.5" /><path d="m8.5 12.3 2.4 2.4 4.6-4.9" /></>);
@@ -67,7 +68,7 @@ export function OrderSearch({ t }) {
             <label className="os-f c3">{tr('Date from')}<span className="os-in os-dt">{calIc}<input type="date" value={p.from || ''} max={p.to || undefined} onChange={e => t.set({ from: e.target.value })} /></span></label>
             <label className="os-f c3">{tr('Date to')}<span className="os-in os-dt">{calIc}<input type="date" value={p.to || ''} min={p.from || undefined} onChange={e => t.set({ to: e.target.value })} /></span></label>
             <div className="os-f os-amt c4">{tr('Order amount')}
-              <div><b>৳</b><input key={'min' + (p.min === '' ? '-e' : '')} type="number" min="0" placeholder={tr('Min')} defaultValue={p.min || ''} onChange={e => text('min', e.target.value)} aria-label={tr('Minimum amount')} /><span>{tr('to')}</span><input key={'max' + (p.max === '' ? '-e' : '')} type="number" min="0" placeholder={tr('Max')} defaultValue={p.max || ''} onChange={e => text('max', e.target.value)} aria-label={tr('Maximum amount')} /></div>
+              <div><b>৳</b><TypedInput type="number" min="0" placeholder={tr('Min')} value={p.min} onType={v => text('min', v)} aria-label={tr('Minimum amount')} /><span>{tr('to')}</span><TypedInput type="number" min="0" placeholder={tr('Max')} value={p.max} onType={v => text('max', v)} aria-label={tr('Maximum amount')} /></div>
             </div>
             <div className="os-f c2 os-end">{(active > 0 || !isDefault) ? <button type="button" className="os-clr" onClick={clear}>↺ {tr('Reset')}</button> : <span className="os-hint">{tr('This month')}</span>}</div>
           </div>

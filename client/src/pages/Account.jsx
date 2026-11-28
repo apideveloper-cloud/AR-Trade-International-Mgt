@@ -39,7 +39,7 @@ export default function Account() {
         <AccountSidebar orders={orders} rems={rems} />
         <main className="ac-main">
           <Routes>
-            <Route index element={<Overview orders={orders} profile={profile} reminders={rems} />} />
+            <Route index element={<Overview orders={orders} reminders={rems} />} />
             <Route path="orders" element={<Orders orders={orders} />} />
             <Route path="orders/:id" element={<OrderDetail orders={orders} reload={reloadOrders} />} />
             <Route path="wishlist" element={<Wishlist />} />

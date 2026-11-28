@@ -31,9 +31,8 @@ export function MemberModal({ add, setAdd, roles, onSaved }) {
       onSaved();
     } catch (x) { setAdd(v => ({ ...v, busy: false, err: tr(x.message) })); }
   };
-  const copy = () => {
-    try { navigator.clipboard.writeText(`AR Trade admin console\n${window.location.origin}/admin\nLogin: ${add.email} or ${add.phone}\nPassword: ${add.password}`); } catch { /* clipboard unavailable */ }
-    setCopied(true);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(`AR Trade admin console\n${window.location.origin}/admin\nLogin: ${add.email} or ${add.phone}\nPassword: ${add.password}`); setCopied(true); } catch { /* clipboard unavailable: the details stay on screen to be copied by hand */ }
   };
   return (
     <Modal side kicker={tr('Team')} title={add.done ? tr('Account created') : add.id ? tr('Team member details') : tr('Add a team member')} onClose={close} onSubmit={submit}

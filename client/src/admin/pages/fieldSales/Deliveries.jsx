@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { fld, slNo, useTable, viewFieldFile } from '../../adminApi.js';
-import { Drawer, Empty, Pager, Summary, Toolbar } from '../../ui.jsx';
+import { Drawer, Empty, Pager, Summary, Toolbar, alertBox } from '../../ui.jsx';
 import { ListFilter } from '../../ListFilter.jsx';
 import { Chip, Fact, Notice, PdfButton, PdfPreview, Skeleton, Tabs, fDateTime, taka, toneOf, useFld } from '../../fieldKit.jsx';
 import { Rows } from './Rows.jsx';
@@ -49,8 +49,8 @@ export function FieldDeliveries() {
               </div>
               <div className="fd-bar">
                 <PdfButton title={tr('Preview the delivery note as a PDF')} label={tr('Delivery note PDF')} onClick={() => setPdf(d)} />
-                {d.hasPhoto && <button type="button" className="a-mini" onClick={() => viewFieldFile(`/api/field/deliveries/${d.id}/proof/photo`).catch(() => {})}>{tr('View delivery photo')}</button>}
-                {d.hasSignature && <button type="button" className="a-mini" onClick={() => viewFieldFile(`/api/field/deliveries/${d.id}/proof/signature`).catch(() => {})}>{tr('View signature')}</button>}
+                {d.hasPhoto && <button type="button" className="a-mini" onClick={() => viewFieldFile(`/api/field/deliveries/${d.id}/proof/photo`).catch(e => alertBox(tr(e.message)))}>{tr('View delivery photo')}</button>}
+                {d.hasSignature && <button type="button" className="a-mini" onClick={() => viewFieldFile(`/api/field/deliveries/${d.id}/proof/signature`).catch(e => alertBox(tr(e.message)))}>{tr('View signature')}</button>}
               </div>
             </>
           )}

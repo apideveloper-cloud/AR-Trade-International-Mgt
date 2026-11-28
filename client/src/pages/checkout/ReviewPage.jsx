@@ -5,11 +5,11 @@ import { bgImage } from './constants.js';
 import { fullAddress } from './helpers.js';
 
 /**
- * Last look before the order is placed. `review` is the checked form, `info` holds { t, area, dest, exOn, partnerName, payName, online, busy }.
+ * Last look before the order is placed. `review` is the checked form, `info` holds { t, area, dest, exOn, partnerName, payName, online, busy, checking, problem, repriced }.
  * The heading takes focus when the page opens.
  */
 export default function ReviewPage({ review, info, onEdit, onConfirm }) {
-  const { t, area, dest, exOn, partnerName, payName, online, busy } = info;
+  const { t, area, dest, exOn, partnerName, payName, online, busy, checking, problem, repriced } = info;
   const head = useRef(null);
   useEffect(() => { head.current?.focus({ preventScroll: true }); }, []);
   const edit = <button type="button" className="rvw2-ed" onClick={onEdit}>Edit</button>;
@@ -39,8 +39,9 @@ export default function ReviewPage({ review, info, onEdit, onConfirm }) {
             <div className="rvw2-row"><span>Delivery{exOn ? ' (express)' : ''}</span><span>{t.delivery ? fmt(t.delivery) : 'Free'}</span></div>
             <div className="rvw2-tot"><span>Total</span><b>{fmt(t.total)}</b></div>
             <small className="rvw2-m">Excluding all Govt VAT &amp; taxes</small>
+            {(problem || repriced) && <div className="err" role="alert">{problem || repriced}</div>}
             <div className="rvw2-btns">
-              <button type="button" className="btn btn-blue ct-place rvw2-ok" onClick={onConfirm} disabled={busy}>{online ? 'Confirm & pay' : 'Confirm order'}</button>
+              <button type="button" className="btn btn-blue ct-place rvw2-ok" onClick={onConfirm} disabled={busy || checking || !!problem}>{checking ? 'Checking prices…' : online ? 'Confirm & pay' : 'Confirm order'}</button>
               <button type="button" className="rvw2-edit" onClick={onEdit}>✎ Edit</button>
             </div>
           </aside>

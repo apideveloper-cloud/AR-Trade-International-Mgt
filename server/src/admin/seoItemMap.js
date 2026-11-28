@@ -109,13 +109,13 @@ export function normaliseSlug(v) {
   return { slug: s };
 }
 
-/** Public address of an item. Site pages: servicing -> /services/x, clients -> /clients/x, company -> /about/x. */
+/** Public address of an item. Every site page (servicing, clients, company) opens at /services/x: the app has no /about/x or /clients/x. */
 export function urlFor(type, row) {
   if (type === 'product') return '/product/' + (row.slug || row.id);
   if (type === 'category') return '/shop/' + row.id;
   if (type === 'brand') return '/brand/' + row.slug;
   if (type === 'blog') return '/blog/' + row.slug;
-  return (row.grp === 'clients' ? '/clients/' : row.grp === 'company' ? '/about/' : '/services/') + row.slug;
+  return '/services/' + row.slug;
 }
 
 export const jsonList = v => { if (Array.isArray(v)) return v; try { const a = JSON.parse(v); return Array.isArray(a) ? a : []; } catch { return []; } };

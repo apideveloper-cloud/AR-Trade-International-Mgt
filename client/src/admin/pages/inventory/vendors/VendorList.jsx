@@ -3,7 +3,7 @@ import { can, invApi, slNo, useTable } from '../../../adminApi.js';
 import { Summary, Toolbar } from '../../../ui.jsx';
 import { ListFilter } from '../../../ListFilter.jsx';
 import { Chip, Grid, Notice, taka } from '../../../fieldKit.jsx';
-import { useInv, useVendors } from '../kit/useInv.js';
+import { useInv } from '../kit/useInv.js';
 import { CsvButton, exportCsv } from '../kit/csvExport.jsx';
 import { AddBtn, balText, balTone } from '../kit/invKit.jsx';
 import { VendorDrawer } from './VendorDrawer.jsx';
@@ -25,10 +25,10 @@ function VendorCell({ r }) {
 export function VendorList({ staff }) {
   const tr = useT();
   const t = useTable('/vendors', { q: '', status: '', vtype: '' }, [], invApi);
-  const s = useInv('/summary'); const all = useVendors();
+  const s = useInv('/summary'); const every = useInv('/vendors'); const all = every.data?.items || [];
   const [open, setOpen] = useState(null); const [add, setAdd] = useState(false);
   const canEdit = can(staff, 'inventory.manage');
-  const reload = () => { t.reload(); s.reload(); };
+  const reload = () => { t.reload(); s.reload(); every.reload(); };
   const download = () => exportCsv('/vendors', t.params, 'vendors.csv', ['Vendor ID', 'Vendor', 'Phone', 'Bills', 'Returns', 'Paid', 'Balance'], r => [r.code, r.name, r.phone, r.bills, r.returns, r.paid, r.balance], tr);
   return (
     <>

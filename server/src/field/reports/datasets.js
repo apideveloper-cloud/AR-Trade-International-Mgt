@@ -1,6 +1,6 @@
 // The tables behind GET /export: each returns { title, columns, rows } for a window, limited to what the caller may see.
-import { pool, fail, UTC_TS, distKm } from '../common.js';
-import { tsBetween, toSql, bdParts, bdDateStr, seesAll, MON } from '../report_util.js';
+import { pool, fail, UTC, UTC_TS, distKm } from '../common.js';
+import { tsBetween, utcBetween, toSql, bdParts, bdDateStr, seesAll, MON } from '../report_util.js';
 import { scopeOf } from './shared.js';
 import { attendanceDays, clockerIds, lateDay } from './attendance.js';
 
@@ -10,21 +10,21 @@ export const dateText = v => { const p = bdParts(new Date(v)); return `${p.d} ${
 export const clockText = min => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
 
 const sales = async (win, sf, sa) => {
-  const t = tsBetween('x.created_at', win.start, win.end);
-  const [rows] = await pool.query(`SELECT x.id, x.total, x.status, x.approval_status, ${UTC_TS('x.created_at')} at_utc, c.name customer, s.name rep FROM field_sales_orders x LEFT JOIN field_customers c ON c.id = x.customer_id LEFT JOIN staff s ON s.id = x.staff_id WHERE ${t.sql}${sf} ORDER BY x.created_at`, [...t.args, ...sa]);
+  const t = utcBetween('x.created_at', win.start, win.end);
+  const [rows] = await pool.query(`SELECT x.id, x.total, x.status, x.approval_status, ${UTC('x.created_at')} at_utc, c.name customer, s.name rep FROM field_sales_orders x LEFT JOIN field_customers c ON c.id = x.customer_id LEFT JOIN staff s ON s.id = x.staff_id WHERE ${t.sql}${sf} ORDER BY x.created_at`, [...t.args, ...sa]);
   return { title: 'Sales summary', columns: ['Order', 'Date', 'Customer', 'Sales rep', 'Total (Tk)', 'Status', 'Approval'], rows: rows.map(r => [r.id, dateText(r.at_utc), r.customer, r.rep, r.total, r.status, r.approval_status]) };
 };
 
 const collection = async (win, sf, sa) => {
-  const t = tsBetween('x.created_at', win.start, win.end);
-  const [rows] = await pool.query(`SELECT x.id, x.invoice_refs, x.method, x.amount, x.status, ${UTC_TS('x.created_at')} at_utc, c.name customer, s.name who FROM field_payments x LEFT JOIN field_customers c ON c.id = x.customer_id LEFT JOIN staff s ON s.id = x.staff_id WHERE ${t.sql}${sf} ORDER BY x.created_at`, [...t.args, ...sa]);
+  const t = utcBetween('x.created_at', win.start, win.end);
+  const [rows] = await pool.query(`SELECT x.id, x.invoice_refs, x.method, x.amount, x.status, ${UTC('x.created_at')} at_utc, c.name customer, s.name who FROM field_payments x LEFT JOIN field_customers c ON c.id = x.customer_id LEFT JOIN staff s ON s.id = x.staff_id WHERE ${t.sql}${sf} ORDER BY x.created_at`, [...t.args, ...sa]);
   return { title: 'Collection report', columns: ['Receipt', 'Date', 'Customer', 'Invoices', 'Method', 'Amount (Tk)', 'Received by', 'Status'], rows: rows.map(r => [r.id, dateText(r.at_utc), r.customer, r.invoice_refs, r.method, r.amount, r.who, r.status]) };
 };
 
 const delivery = async (win, req) => {
-  const t = tsBetween('x.created_at', win.start, win.end);
+  const t = utcBetween('x.created_at', win.start, win.end);
   const all = seesAll(req.staff);
-  const [rows] = await pool.query(`SELECT x.id, x.order_id, x.status, x.address, x.received_by, ${UTC_TS('x.created_at')} at_utc, c.name customer FROM field_deliveries x JOIN field_sales_orders o ON o.id = x.order_id LEFT JOIN field_customers c ON c.id = o.customer_id WHERE ${t.sql}${all ? '' : ' AND o.staff_id = ?'} ORDER BY x.created_at`, [...t.args, ...(all ? [] : [req.staff.id])]);
+  const [rows] = await pool.query(`SELECT x.id, x.order_id, x.status, x.address, x.received_by, ${UTC('x.created_at')} at_utc, c.name customer FROM field_deliveries x JOIN field_sales_orders o ON o.id = x.order_id LEFT JOIN field_customers c ON c.id = o.customer_id WHERE ${t.sql} AND o.status <> 'Cancelled'${all ? '' : ' AND o.staff_id = ?'} ORDER BY x.created_at`, [...t.args, ...(all ? [] : [req.staff.id])]);
   return { title: 'Delivery report', columns: ['Delivery', 'Order', 'Customer', 'Address', 'Status', 'Received by'], rows: rows.map(r => [r.id, r.order_id, r.customer, r.address, r.status, r.received_by]) };
 };
 
@@ -56,8 +56,8 @@ const leave = async (win, sf, sa) => {
 };
 
 const ledger = async (win, sf, sa) => {
-  const t = tsBetween('x.created_at', win.start, win.end);
-  const [rows] = await pool.query(`SELECT x.id, x.total, x.accounting_synced, ${UTC_TS('x.created_at')} at_utc, c.name customer FROM field_sales_orders x LEFT JOIN field_customers c ON c.id = x.customer_id WHERE ${t.sql}${sf} ORDER BY x.created_at`, [...t.args, ...sa]);
+  const t = utcBetween('x.created_at', win.start, win.end);
+  const [rows] = await pool.query(`SELECT x.id, x.total, x.accounting_synced, ${UTC('x.created_at')} at_utc, c.name customer FROM field_sales_orders x LEFT JOIN field_customers c ON c.id = x.customer_id WHERE ${t.sql}${sf} ORDER BY x.created_at`, [...t.args, ...sa]);
   return { title: 'Ledger sync', columns: ['Order', 'Date', 'Customer', 'Total (Tk)', 'Posted to accounts'], rows: rows.map(r => [r.id, dateText(r.at_utc), r.customer, r.total, r.accounting_synced ? 'Yes' : 'No']) };
 };
 

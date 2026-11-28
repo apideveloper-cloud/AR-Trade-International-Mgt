@@ -2,7 +2,7 @@
 import { Router } from 'express';
 import { pool } from '../db.js';
 import { guard } from '../admin.js';
-import { D, fail, iso, nextSeq, text, today, tx, wrap } from '../util.js';
+import { D, fail, iso, text, today, tx, wrap, seedSeq, takeSeq } from '../util.js';
 import { addAmount, addRange, addSearch, whereOf } from '../listing.js';
 import { VIEW, MANAGE } from './constants.js';
 import { addVendorFilter, cleanLines, move, pagingFor, vendorOf } from './helpers.js';
@@ -36,6 +36,7 @@ router.post('/returns', guard(MANAGE), wrap(async (req, res) => {
   const b = req.body, by = req.staff.name;
   const reason = text(b.reason, 300);
   if (!reason) throw fail(400, 'Write why the goods are going back to the vendor');
+  await seedSeq('stock_vrt', 'vendor_returns', 'VRT-', 1000);
   const out = await tx(async conn => {
     const v = await vendorOf(conn, b.vendorId);
     const lines = await cleanLines(conn, b.lines);
@@ -44,7 +45,7 @@ router.post('/returns', guard(MANAGE), wrap(async (req, res) => {
       const [[rc]] = await conn.query('SELECT vendor_id FROM stock_receipts WHERE id = ?', [receiptId]);
       if (!rc || rc.vendor_id !== v.id) throw fail(400, 'That purchase does not belong to this vendor');
     }
-    const id = await nextSeq('stock_vrt', 'vendor_returns', 'VRT-', 1000);
+    const id = await takeSeq(conn, 'stock_vrt', 'VRT-');
     const total = sum(lines);
     await conn.query('INSERT INTO vendor_returns (id, vendor_id, receipt_id, returned_on, reason, total, staff_name) VALUES (?,?,?,?,?,?,?)', [id, v.id, receiptId, iso(b.date, today()), reason, total, by]);
     for (const l of lines) {

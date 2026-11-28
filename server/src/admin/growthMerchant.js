@@ -145,8 +145,8 @@ export function mountGrowthMerchantRoutes(router, guard) {
     for (const c of v.changes) {
       const set = [], p = [];
       if (c.excluded !== undefined) { set.push('merchant_exclude = ?'); p.push(c.excluded ? 1 : 0); }
-      if (c.itemGroupId !== undefined) { set.push('item_group_id = ?'); p.push(c.itemGroupId || null); }
-      if (c.googleCategory !== undefined) { set.push('google_category = ?'); p.push(c.googleCategory || null); }
+      if (c.itemGroupId !== undefined) { set.push('item_group_id = ?'); p.push(c.itemGroupId); } // '' = none (the column is NOT NULL)
+      if (c.googleCategory !== undefined) { set.push('google_category = ?'); p.push(c.googleCategory); }
       if (set.length) { const [r] = await pool.query(`UPDATE products SET ${set.join(', ')} WHERE id = ?`, [...p, c.id]); updated += r.affectedRows ? 1 : 0; }
     }
     if (updated) await bump();

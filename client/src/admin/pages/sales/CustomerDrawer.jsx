@@ -39,7 +39,7 @@ export function CustomerDrawer({ c, onClose, onReset, onSetPassword }) {
           <div><span className="od-ic"><svg viewBox="0 0 24 24"><path d="M6 3h12l2 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7z" /><path d="M4 7h16M9 11a3 3 0 0 0 6 0" /></svg></span><div><small>{tr('Average order')}</small><span>{c.n ? fmtMoney(avg) : '—'}</span></div></div>
           <div><span className="od-ic"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.5" /><path d="M4 10h16M9 3v4M15 3v4" /></svg></span><div><small>{tr('Last order')}</small><span>{c.last ? dateF(c.last) : '—'}</span></div></div>
         </div>
-        {c.userId ? (
+        {!onReset ? null : c.userId ? (
           <div className="cu-tools">
             <button type="button" className="a-btn sm" onClick={() => onReset(c)} title={tr('Create a one-time link the customer can use to choose a new password')}><i className="cu-i">{KEY_ICON}</i> {tr('Create reset link')}</button>
             <button type="button" className="a-btn sm" onClick={() => onSetPassword(c)} title={tr('Type a new password for this customer yourself')}><i className="cu-i">{LOCK_ICON}</i> {tr('Set password')}</button>

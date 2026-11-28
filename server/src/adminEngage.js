@@ -11,6 +11,14 @@ import { REVIEW_STATUSES, buildReviewStats, parseReviewUpdate } from './growth/r
 
 const CV_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../uploads/cv');
 
+/** An unused id for a new job. The clock part repeats every 100,000 seconds, and the save below overwrites a job with the same id. */
+async function newJobId() {
+  for (let n = Math.floor(Date.now() / 1000) % 100000; ; n++) {
+    const [taken] = await pool.query('SELECT 1 FROM jobs WHERE id = ?', ['J-' + n]);
+    if (!taken.length) return 'J-' + n;
+  }
+}
+
 export function mountEngageRoutes(router, guard) {
   // ---------- product reviews moderation ----------
   router.get('/reviews', guard('reviews.moderate'), wrap(async (req, res) => {
@@ -108,13 +116,14 @@ export function mountEngageRoutes(router, guard) {
 
   // ---------- careers ----------
   router.get('/jobs', guard('careers.manage'), wrap(async (req, res) => {
-    const [rows] = await pool.query('SELECT j.*, (SELECT COUNT(*) FROM applications a WHERE a.job_id = j.id) apps FROM jobs j ORDER BY j.deadline DESC');
-    res.json(rows.map(j => ({ id: j.id, title: j.title, dept: j.dept, type: j.type, loc: j.loc, exp: j.exp, salary: j.salary, vacancies: j.vacancies, deadline: j.deadline, open: !!j.open, about: j.about, resp: parseJson(j.resp) || [], req: parseJson(j.req) || [], perks: parseJson(j.perks) || [], apps: j.apps })));
+    // the deadline goes out as the stored wall-clock text: as a Date it was converted to UTC, and saving the edit form then moved it back a day
+    const [rows] = await pool.query("SELECT j.*, DATE_FORMAT(j.deadline, '%Y-%m-%dT%H:%i:%s') deadline_text, (SELECT COUNT(*) FROM applications a WHERE a.job_id = j.id) apps FROM jobs j ORDER BY j.deadline DESC");
+    res.json(rows.map(j => ({ id: j.id, title: j.title, dept: j.dept, type: j.type, loc: j.loc, exp: j.exp, salary: j.salary, vacancies: j.vacancies, deadline: j.deadline_text, open: !!j.open, about: j.about, resp: parseJson(j.resp) || [], req: parseJson(j.req) || [], perks: parseJson(j.perks) || [], apps: j.apps })));
   }));
   router.post('/jobs', guard('careers.manage'), wrap(async (req, res) => {
     const j = req.body;
     if (!j.title || !j.dept) throw fail(400, 'Title and department are required');
-    const id = String(j.id || 'J-' + (Math.floor(Date.now() / 1000) % 100000)).slice(0, 20);
+    const id = j.id ? String(j.id).slice(0, 20) : await newJobId();
     const due = j.deadline ? new Date(j.deadline) : new Date(Date.now() + 30 * 864e5);
     if (isNaN(due)) throw fail(400, 'Enter a valid deadline date');
     const lines = v => (Array.isArray(v) ? v : String(v || '').split('\n')).map(s => s.trim()).filter(Boolean);

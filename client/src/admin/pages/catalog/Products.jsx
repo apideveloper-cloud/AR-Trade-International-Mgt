@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { adm, can, fmtMoney, useTable } from '../../adminApi.js';
+import { can, fmtMoney, useTable } from '../../adminApi.js';
+import { putProduct } from './putProduct.js';
 import { ListFilter } from '../../ListFilter.jsx';
 import { Empty, Pager, Summary, Toolbar, ViewToggle, alertBox, useView } from '../../ui.jsx';
 import { Editor } from './ProductEditor.jsx';
@@ -31,7 +32,8 @@ export function Products({ cats, staff }) {
   const t = useTable('/products', { cat: '', stock: '', live: '', seo: '' });
   const [view, setView] = useView('products');
   const [edit, setEdit] = useState(null); // null | 'new' | product
-  const patch = async (p, body) => { try { await adm.put('/products/' + p.id, body); t.reload(); } catch (e) { alertBox(tr(e.message)); } };
+  // true when the change was saved; the inline number boxes go back to the saved value otherwise
+  const patch = async (p, body) => { try { const saved = await putProduct(p.id, body, tr); if (saved) t.reload(); return !!saved; } catch (e) { alertBox(tr(e.message)); return false; } };
   const catName = id => cats.find(c => c.id === id)?.title || id;
   const View = view === 'grid' ? ProductCards : ProductTable;
   return (

@@ -3,6 +3,7 @@ import { adm, dateTimeF, useTable } from '../adminApi.js';
 import { Drawer, Empty, Pager, Summary, alertBox, hueOf } from '../ui.jsx';
 import { Chip, Fact, Notice, Skeleton, downloadCsv, initials } from '../fieldKit.jsx';
 import { daysAgo, ymd } from '../ListFilter.jsx';
+import { TypedInput } from '../TypedInput.jsx';
 import { useApiData } from '../hooks/useApiData.js';
 import { useDebouncedCallback } from '../hooks/useDebouncedCallback.js';
 import { useT } from '../i18n/lang.jsx';
@@ -80,7 +81,7 @@ export function Audit() {
           <div className="os-grid">
             <label className="os-f os-s c4">{tr('Search')}
               <span className="os-in"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4-4" /></svg>
-                <input key={'q' + (p.q === '' ? '-e' : '')} defaultValue={p.q} placeholder={tr('Staff, action, order no., details…')} onChange={e => typeSearch(e.target.value)} /></span>
+                <TypedInput value={p.q} placeholder={tr('Staff, action, order no., details…')} onType={typeSearch} /></span>
             </label>
             <label className="os-f c3">{tr('Staff')}<span className="os-in os-sel"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4" /><path d="M5 20c.7-3.6 3.6-5.6 7-5.6s6.3 2 7 5.6" /></svg><select value={p.staff} onChange={e => t.set({ staff: e.target.value })}><option value="">{tr('All staff')}</option>{(dt.staff || []).map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></span></label>
             <label className="os-f c3">{tr('Module')}<span className="os-in os-sel"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2" /><rect x="13" y="3" width="8" height="8" rx="2" /><rect x="3" y="13" width="8" height="8" rx="2" /><rect x="13" y="13" width="8" height="8" rx="2" /></svg><select value={p.module} onChange={e => t.set({ module: e.target.value })}><option value="">{tr('All modules')}</option>{(dt.modules || []).map(m => <option key={m} value={m}>{tr(m)}</option>)}</select></span></label>

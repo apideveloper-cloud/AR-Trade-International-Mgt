@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useStore } from '../../store.jsx';
 import { Empty, H2, acc } from './shared.jsx';
 
 const THANAS = ['Ramna', 'Motijheel', 'Dhanmondi', 'Mirpur', 'Uttara', 'Gulshan', 'Banani', 'Tejgaon', 'Mohammadpur', 'Paltan', 'Khilgaon', 'Savar', 'Gazipur Sadar', 'Narayanganj Sadar', 'Kotwali', 'Panchlaish'];
@@ -9,7 +10,9 @@ export default function Addresses() {
   const [pin, setPin] = useState({ lat: 23.7394, lng: 90.4119 });
   const [saved, setSaved] = useState(false);
   const [err, setErr] = useState('');
+  const { refresh } = useStore();
   const load = () => acc.get('/addresses').then(setRows).catch(() => setRows(r => r || []));
+  const changed = () => { load(); refresh(); }; // the default address is also the account's address, which pre-fills the checkout
   useEffect(() => { load(); }, []);
   const map = (lat, lng, z = 16) => `https://maps.google.com/maps?q=${lat},${lng}&z=${z}&output=embed`;
   const nudge = (dy, dx) => setPin(p => ({ lat: +(p.lat + dy).toFixed(6), lng: +(p.lng + dx).toFixed(6) }));
@@ -17,7 +20,7 @@ export default function Addresses() {
   const add = async e => {
     e.preventDefault(); setErr('');
     const d = Object.fromEntries(new FormData(e.target).entries());
-    try { await acc.post('/addresses', { ...d, isDefault: !!d.def, lat: pin.lat, lng: pin.lng }); e.target.reset(); setSaved(true); setTimeout(() => setSaved(false), 2500); load(); } catch (er) { setErr(er.message); }
+    try { await acc.post('/addresses', { ...d, isDefault: !!d.def, lat: pin.lat, lng: pin.lng }); e.target.reset(); setSaved(true); setTimeout(() => setSaved(false), 2500); changed(); } catch (er) { setErr(er.message); }
   };
   return (
     <>
@@ -33,7 +36,7 @@ export default function Addresses() {
               {a.lat && <span className="mono ac-coords">📍 {a.lat}, {a.lng}</span>}
             </div>
             <div className="ac-addr-actions">
-              {!a.isDefault && <button className="ac-btn ghost sm" onClick={async () => { try { await acc.put(`/addresses/${a.id}/default`); } catch (er) { setErr(er.message); } load(); }}>Set default</button>}
+              {!a.isDefault && <button className="ac-btn ghost sm" onClick={async () => { try { await acc.put(`/addresses/${a.id}/default`); } catch (er) { setErr(er.message); } changed(); }}>Set default</button>}
               <button className="ac-btn ghost sm ac-s52" onClick={async () => { try { await acc.del('/addresses/' + a.id); } catch (er) { setErr(er.message); } load(); }}>Remove</button>
             </div>
           </div>

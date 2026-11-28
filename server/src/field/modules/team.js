@@ -5,7 +5,8 @@
 //   GET  /api/field/team/:id/messages     chat thread between me and :id (marks theirs as read)
 //   POST /api/field/team/:id/messages     { body }
 import { Router } from 'express';
-import { pool, wrap, fail, guard, isApprover, roleKey, ROLE_LABELS, UTC, todayBD, notify, distKm, pathKm } from '../common.js';
+import { pool, wrap, fail, guard, isApprover, roleKey, ROLE_LABELS, UTC, todayBD, notify, distKm, pathKm, mysqlDate } from '../common.js';
+import { bdDayStartUtc } from '../core/rules.js';
 import { placeNow } from './mytrack.js';
 
 const router = Router();
@@ -15,9 +16,6 @@ const OFFICE = { lat: Number(process.env.FIELD_OFFICE_LAT || 23.7465), lng: Numb
 const ZONE_KM = Number(process.env.FIELD_ZONE_KM || 10);
 const OFFICE_KM = 0.3;
 
-const mysql = d => d.toISOString().slice(0, 19).replace('T', ' ');
-/** Start of "today" in Bangladesh time, as a UTC Date. */
-const dayStart = () => new Date(`${todayBD()}T00:00:00+06:00`);
 
 function allowed(req, res, next) {
   if (isApprover(req.staff) || ['manager', 'admin'].includes(roleKey(req.staff.role))) return next();
@@ -45,12 +43,12 @@ function statusOf({ clocked, pos, atClient }) {
 }
 
 router.get('/', guard(), allowed, wrap(async (req, res) => {
-  const from = mysql(dayStart());
+  const from = mysqlDate(bdDayStartUtc());
   const [staff] = await pool.query('SELECT id, name, role, phone, email FROM staff WHERE status = "Active" ORDER BY name');
   const [last] = await pool.query(
     // one lookup per staff member (idx_staff_at), not one per attendance row
     `SELECT a.staff_id, a.type FROM staff s
-     JOIN field_attendance a ON a.id = (SELECT b.id FROM field_attendance b WHERE b.staff_id = s.id ORDER BY b.at DESC, b.id DESC LIMIT 1)`);
+     JOIN field_attendance a ON a.id = (SELECT b.id FROM field_attendance b WHERE b.staff_id = s.id AND b.at >= ? ORDER BY b.at DESC, b.id DESC LIMIT 1)`, [from]);
   const [firstIn] = await pool.query(`SELECT staff_id, ${UTC('MIN(at)')} at FROM field_attendance WHERE type = 'Clocked In' AND at >= ? GROUP BY staff_id`, [from]);
   const [pts] = await pool.query('SELECT staff_id, lat, lng, at FROM field_track WHERE at >= ? ORDER BY staff_id, at', [from]);
   const [latest] = await pool.query(
@@ -89,7 +87,7 @@ router.get('/:id/route', guard(), wrap(async (req, res) => {
   const id = parseInt(req.params.id, 10);
   if (!id) throw fail(400, 'Invalid staff id');
   if (id !== req.staff.id && !isApprover(req.staff) && !['manager', 'admin'].includes(roleKey(req.staff.role))) throw fail(403, 'Your role cannot do this');
-  const [rows] = await pool.query(`SELECT lat, lng, ${UTC('at')} time FROM field_track WHERE staff_id = ? AND at >= ? ORDER BY at LIMIT 5000`, [id, mysql(dayStart())]);
+  const [rows] = await pool.query(`SELECT lat, lng, ${UTC('at')} time FROM field_track WHERE staff_id = ? AND at >= ? ORDER BY at LIMIT 5000`, [id, mysqlDate(bdDayStartUtc())]);
   res.json(rows.map(r => ({ lat: Number(r.lat), lng: Number(r.lng), time: r.time })));
 }));
 

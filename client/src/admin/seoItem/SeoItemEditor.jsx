@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Switch } from '../ui.jsx';
 import { useSeoItem } from './useSeoItem.js';
+import { can } from '../adminApi.js';
+import { useStaff } from '../pages/sales/staffContext.js';
 import { ScoreBadge } from './ScoreBadge.jsx';
 import { SerpPreview } from './SerpPreview.jsx';
 import { MetaFields } from './MetaFields.jsx';
@@ -75,7 +77,11 @@ function Editor({ type, id, mode, onChanged }) {
 
 /** The editor plus its change History; a revert remounts the editor so it shows the restored values. */
 export default function SeoItemEditor({ type, id, mode = 'full', onChanged }) {
+  const tr = useT();
+  const staff = useStaff();
   const [rev, setRev] = useState(0);
+  // it also sits in the product, category, article and page forms, whose editors need not have the SEO permission (every call would be refused)
+  if (!can(staff, 'seo.manage')) return <div className="adsi-muted">{tr('Only people with the SEO permission can see and change these settings.')}</div>;
   return (
     <>
       <Editor key={rev} type={type} id={id} mode={mode} onChanged={onChanged} />

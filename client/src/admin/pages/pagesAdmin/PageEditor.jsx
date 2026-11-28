@@ -20,7 +20,7 @@ const folderFor = (group, slug) => `${group === 'servicing' ? 'services' : group
 /** Create / edit one static page (servicing, corporate client or company profile) with a rich-text body. */
 export function PageEditor({ id, group, onDone }) {
   const tr = useT();
-  const { f, set, patch, loading, loadErr, busy, setBusy, upl, msg, setMsg, ed, cmd, addImage, setCover } = useRichEditor({
+  const { savedSlug, keep, syncSeo, f, set, patch, loading, loadErr, busy, setBusy, upl, msg, setMsg, ed, cmd, addImage, setCover } = useRichEditor({
     id, endpoint: '/pages', initial: INITIAL, fromRecord, folderOf: f => folderFor(group, f.slug)
   });
   const folder = folderFor(group, f.slug);
@@ -29,7 +29,7 @@ export function PageEditor({ id, group, onDone }) {
     setBusy(true); setMsg(null);
     try {
       const body = { ...f, group, body: ed.current.innerHTML };
-      if (id) await adm.put('/pages/' + id, body); else { const r = await adm.post('/pages', body); setMsg({ t: 'Created.' }); onDone(r.id); setBusy(false); return; }
+      if (id) { await adm.put('/pages/' + id, body); keep(body); } else { const r = await adm.post('/pages', body); setMsg({ t: 'Created.' }); onDone(r.id); setBusy(false); return; }
       setMsg({ t: 'Saved.' });
     } catch (e) { setMsg({ err: true, t: e.message }); }
     setBusy(false);
@@ -67,7 +67,7 @@ export function PageEditor({ id, group, onDone }) {
         {group !== 'servicing' && <small className="pgx-note">{tr('This page is shown on the About page. Its title and description are used for /about when this is the Company profile; keywords of all three About pages are merged.')}</small>}
         <details className="a-card adbr-adv">
           <summary><b>{tr('Advanced SEO')}</b></summary>
-          {id && f.slug ? <SeoItemEditor type="page" id={f.slug} mode="advanced" /> : <small>{tr('Save first to edit advanced SEO')}</small>}
+          {id && savedSlug ? <SeoItemEditor type="page" id={savedSlug} mode="advanced" onChanged={syncSeo} /> : <small>{tr('Save first to edit advanced SEO')}</small>}
         </details>
       </div>
     </div>

@@ -50,7 +50,8 @@ export function mountSystemRoutes(router, guard) {
       offerTitle: b.offerTitle ?? cur.offerTitle, offerSub: b.offerSub ?? cur.offerSub,
       insideFee: 'insideFee' in b ? num(b.insideFee) : cur.insideFee, outsideFee: 'outsideFee' in b ? num(b.outsideFee) : cur.outsideFee,
       suburbFee: 'suburbFee' in b ? num(b.suburbFee) : cur.suburbFee, freeOver: 'freeOver' in b ? num(b.freeOver) : cur.freeOver,
-      coupon: b.coupon ? String(b.coupon).toUpperCase() : cur.coupon, couponPct: 'couponPct' in b ? Math.min(90, num(b.couponPct)) : cur.couponPct,
+      coupon: 'coupon' in b ? String(b.coupon ?? '').trim().toUpperCase() : cur.coupon, // an emptied box switches the coupon off
+      couponPct: 'couponPct' in b ? Math.min(90, num(b.couponPct)) : cur.couponPct,
       phone: b.phone ?? cur.phone, whatsapp: b.whatsapp ?? cur.whatsapp, email: b.email ?? cur.email, address: b.address ?? cur.address,
       delivery: 'delivery' in b ? validateDelivery(b.delivery) : cur.delivery,
       payments: b.payments ?? cur.payments, svcPrices: b.svcPrices ?? cur.svcPrices,

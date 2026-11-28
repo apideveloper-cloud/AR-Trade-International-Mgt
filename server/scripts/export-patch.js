@@ -2,16 +2,11 @@
  *  Run `npm run db:setup` on the target first so the new columns/tables exist. */
 import fs from 'node:fs';
 import { pool } from '../src/db.js';
+import { sqlValue as esc } from './sqlValue.js';
 
 const out = process.argv[2] || 'catalog-patch.sql';
-const esc = v => {
-  if (v === null || v === undefined) return 'NULL';
-  if (v instanceof Date) return `'${v.toISOString().slice(0, 19).replace('T', ' ')}'`;
-  if (typeof v === 'number' || typeof v === 'bigint') return String(v);
-  if (typeof v === 'object') v = JSON.stringify(v);
-  return "'" + String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n').replace(/\r/g, '\\r').replace(/\0/g, '') + "'";
-};
-// table -> [where, replaceAll]  (replaceAll: child rows are wiped for the exported parents then re-inserted)
+// table -> [where, replaceChildren]  (replaceChildren: the rows of the exported products are removed, then inserted again; the rows of a
+// product that exists only on the target are left alone)
 const PLAN = [
   ['products', '', false], ['product_images', '', true], ['product_specs', '', true],
   ['site_pages', '', false], ['blog_posts', '', false],
@@ -19,14 +14,16 @@ const PLAN = [
 ];
 const w = fs.createWriteStream(out);
 w.write('-- AR Trade International: catalog patch (upserts only)\nSET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS = 0;\nSTART TRANSACTION;\n\n');
+let productIds = []; // filled by the products table, which comes first
 for (const [t, where, wipe] of PLAN) {
   const [rows] = await pool.query(`SELECT * FROM \`${t}\`${where ? ' WHERE ' + where : ''}`);
-  if (wipe) w.write(`DELETE FROM \`${t}\`;\n`);
+  if (t === 'products') productIds = rows.map(r => r.id);
+  if (wipe) for (let i = 0; i < productIds.length; i += 500) w.write(`DELETE FROM \`${t}\` WHERE product_id IN (${productIds.slice(i, i + 500).join(',')});\n`);
   for (let i = 0; i < rows.length; i += 200) {
     const part = rows.slice(i, i + 200);
-    const keys = Object.keys(part[0]);
+    const keys = Object.keys(part[0]).filter(k => !(wipe && k === 'id')); // a child row's own id is given by the target: it may be taken there
     const cols = keys.map(k => '`' + k + '`').join(',');
-    w.write(`INSERT INTO \`${t}\` (${cols}) VALUES\n${part.map(r => '(' + Object.values(r).map(esc).join(',') + ')').join(',\n')}\n` +
+    w.write(`INSERT INTO \`${t}\` (${cols}) VALUES\n${part.map(r => '(' + keys.map(k => esc(r[k])).join(',') + ')').join(',\n')}\n` +
       (wipe ? ';\n' : `ON DUPLICATE KEY UPDATE ${keys.map(k => `\`${k}\`=VALUES(\`${k}\`)`).join(',')};\n`));
   }
   console.log(t.padEnd(18), rows.length);

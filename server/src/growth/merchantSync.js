@@ -53,7 +53,11 @@ export function diffItems(items, states, full = false) {
     if (!s || full || s.status !== 'Synced' || s.hash !== hash) toSend.push({ pid, item: it, hash, oldOffer: s && s.status === 'Synced' && s.offer_id && s.offer_id !== String(it.id) ? s.offer_id : '' });
     else unchanged++;
   }
-  for (const s of states) if (s.status === 'Synced' && !seen.has(Number(s.product_id))) remove.push({ pid: Number(s.product_id), offerId: s.offer_id });
+  // refused ones are retried after the others, or a run's limit could be used up by the same refused products for ever
+  const refused = t => (byPid.get(t.pid)?.status === 'Error' ? 1 : 0);
+  toSend.sort((a, b) => refused(a) - refused(b));
+  // 'Error' too: Google may still list it (a failed update or a failed removal); removing one it never had answers 404, which counts as removed
+  for (const s of states) if (['Synced', 'Error'].includes(s.status) && s.offer_id && !seen.has(Number(s.product_id))) remove.push({ pid: Number(s.product_id), offerId: s.offer_id });
   return { toSend, remove, unchanged };
 }
 

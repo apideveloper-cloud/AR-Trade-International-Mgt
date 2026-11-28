@@ -12,12 +12,13 @@ export default function Prefs() {
   const [d, setD] = useState(null);
   const [err, setErr] = useState('');
   const [saved, setSaved] = useState(false);
-  const [qs] = useSearchParams();
+  const [qs, setQs] = useSearchParams();
   const [welcome, setWelcome] = useState(false);
   const load = () => api.get('/prefs/' + token).then(setD).catch(e => setErr(e.message));
   // the link in the confirmation email carries ?confirm=1: opening it is the double opt-in click
   useEffect(() => {
-    if (qs.get('confirm') === '1') api.post('/optin/confirm', { token }).then(() => setWelcome(true)).catch(e => setErr(e.message)).finally(load);
+    // once used, ?confirm=1 leaves the address: a reload after "Unsubscribe from all" must not subscribe the person again
+    if (qs.get('confirm') === '1') api.post('/optin/confirm', { token }).then(() => { setWelcome(true); setQs({}, { replace: true }); }).catch(e => setErr(e.message)).finally(load);
     else load();
   }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
 

@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react';
 import { pressKeys } from '../../hooks/pressKeys.js';
 import { fld } from '../../adminApi.js';
 import { Summary } from '../../ui.jsx';
-import { Notice, usePaged } from '../../fieldKit.jsx';
-import { saveTextFile } from '../../hooks/download.js';
+import { Notice, downloadCsv, usePaged } from '../../fieldKit.jsx';
 import { hhmm, hours, Av, Chip } from './shared.jsx';
 import { ATT, AttendanceModal } from './attendance/AttendanceModal.jsx';
 import { useT } from '../../i18n/lang.jsx';
@@ -30,9 +29,7 @@ export function FieldAttendance() {
   const pg = usePaged(rows);
   const n = st => (d?.rows || []).filter(r => r.status === st).length;
   const exportCsv = () => {
-    const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-    const csv = ['Name,Role,Phone,Status,Clock in,Clock out,Hours,Days this month', ...rows.map(r => [r.name, r.roleLabel, r.phone, r.status, hhmm(r.firstIn), hhmm(r.lastOut), hours(r.minutes), r.monthDays].map(esc).join(','))].join('\n');
-    saveTextFile(`attendance-${d.date}.csv`, '﻿' + csv);
+    downloadCsv(`attendance-${d.date}.csv`, ['Name', 'Role', 'Phone', 'Status', 'Clock in', 'Clock out', 'Hours', 'Days this month'], rows.map(r => [r.name, r.roleLabel, r.phone, r.status, hhmm(r.firstIn), hhmm(r.lastOut), hours(r.minutes), r.monthDays]));
   };
   if (err && !d) return <Notice err={tr(err)} />;
   if (!d) return <span className="spin" />;

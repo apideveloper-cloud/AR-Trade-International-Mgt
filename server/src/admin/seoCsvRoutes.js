@@ -1,7 +1,7 @@
 // CSV export / import of the SEO fields of products (permission seo.manage). The audit middleware already records every POST under /api/admin, so no extra audit event is written here.
 import { pool } from '../db.js';
 import { fail, wrap } from '../util.js';
-import { like } from '../adminHelpers.js';
+import { FROM_SQL, whereFor } from './seoBulkMap.js';
 import { bustSeo } from '../seoBust.js';
 import { COLUMNS, buildCsv, exportRow, parseChecked, keysOf, makeLookup, planImport, previewRows, tokenOf, tokenOk, CsvError, MAX_ROWS } from './seoCsv.js';
 
@@ -26,25 +26,13 @@ async function lookupFor(parsed) {
   return makeLookup(list, await metasFor(list.map(p => p.id)));
 }
 
-const FILTERS = {
-  missing_title: "(p.meta_title IS NULL OR p.meta_title = '' OR p.meta_title LIKE '%| AR Trade' OR p.meta_title LIKE '%| AR Trade International')",
-  missing_desc: "(p.meta_desc IS NULL OR p.meta_desc = '' OR p.meta_desc LIKE '%Genuine, fast delivery.')",
-  noindex: 'p.noindex = 1',
-  missing_gtin: "(p.gtin IS NULL OR p.gtin = '')"
-};
-
 export function mountSeoCsvRoutes(router, guard) {
   const G = guard('seo.manage');
 
   router.get('/seo/export.csv', G, wrap(async (req, res) => {
-    const cond = [], args = [];
-    const q = String(req.query.q || '').trim().slice(0, 80);
-    if (q) { const l = like(q); cond.push('(p.name LIKE ? OR p.sku LIKE ? OR p.part LIKE ? OR p.brand LIKE ?)'); args.push(l, l, l, l); }
-    const cat = String(req.query.cat || '').trim();
-    if (cat) { cond.push('p.category_id = ?'); args.push(cat); }
-    const f = FILTERS[String(req.query.filter || '')];
-    if (f) cond.push(f);
-    const [products] = await pool.query(`SELECT p.* FROM products p ${cond.length ? 'WHERE ' + cond.join(' AND ') : ''} ORDER BY p.id LIMIT ${MAX_ROWS}`, args);
+    // the same filters as the product list on screen (seoBulkMap.js), so the file holds exactly the products being looked at
+    const { where, params } = whereFor(req.query);
+    const [products] = await pool.query(`SELECT p.* ${FROM_SQL} ${where} ORDER BY p.id LIMIT ${MAX_ROWS}`, params);
     const metas = new Map((await metasFor(products.map(p => p.id))).map(m => [String(m.entity_id), m]));
     const csv = '﻿' + buildCsv(products.map(p => exportRow(p, metas.get(String(p.id)))), COLUMNS);
     res.set({ 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="seo-products-${new Date().toISOString().slice(0, 10)}.csv"`, 'Cache-Control': 'no-store' });

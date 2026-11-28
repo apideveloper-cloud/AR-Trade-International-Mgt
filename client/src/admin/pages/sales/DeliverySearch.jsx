@@ -4,6 +4,7 @@ import { useT } from '../../i18n/lang.jsx';
 import '../../i18n/dict/sales.js';
 import '../../filterCard.css';
 import { svg24 as svg } from '../../svg24.jsx';
+import { TypedInput } from '../../TypedInput.jsx';
 
 const KEYS = ['q', 'product', 'area', 'pay', 'from', 'to', 'min', 'max'];
 const ymd = d => new Date(d.getTime() + 6 * 3600e3).toISOString().slice(0, 10);
@@ -31,7 +32,7 @@ export function DeliverySearch({ lists }) {
   const current = (ranges.find(r => r[2] === (p.from || '') && r[3] === (p.to || '')) || [])[0];
   const box = (k, label, icon, props = {}) => (
     <label className="os-f os-s">{tr(label)}
-      <span className="os-in">{icon}<input key={k + (p[k] === '' ? '-e' : '')} defaultValue={p[k] || ''} onChange={e => text(k, e.target.value)} {...props} placeholder={props.placeholder ? tr(props.placeholder) : undefined} /></span>
+      <span className="os-in">{icon}<TypedInput value={p[k]} onType={v => text(k, v)} {...props} placeholder={props.placeholder ? tr(props.placeholder) : undefined} /></span>
     </label>
   );
   return (
@@ -58,9 +59,9 @@ export function DeliverySearch({ lists }) {
             <label className="os-f c3">{tr('Order date from')}<span className="os-in os-dt">{ICON.cal}<input type="date" value={p.from || ''} max={p.to || undefined} onChange={e => apply({ from: e.target.value })} /></span></label>
             <label className="os-f c3">{tr('Order date to')}<span className="os-in os-dt">{ICON.cal}<input type="date" value={p.to || ''} min={p.from || undefined} onChange={e => apply({ to: e.target.value })} /></span></label>
             <div className="os-f os-amt c4">{tr('Order amount')}
-              <div><b>৳</b><input key={'min' + (p.min === '' ? '-e' : '')} type="number" min="0" placeholder={tr('Min')} defaultValue={p.min || ''} onChange={e => text('min', e.target.value)} aria-label={tr('Minimum amount')} /><span>{tr('to')}</span><input key={'max' + (p.max === '' ? '-e' : '')} type="number" min="0" placeholder={tr('Max')} defaultValue={p.max || ''} onChange={e => text('max', e.target.value)} aria-label={tr('Maximum amount')} /></div>
+              <div><b>৳</b><TypedInput type="number" min="0" placeholder={tr('Min')} value={p.min} onType={v => text('min', v)} aria-label={tr('Minimum amount')} /><span>{tr('to')}</span><TypedInput type="number" min="0" placeholder={tr('Max')} value={p.max} onType={v => text('max', v)} aria-label={tr('Maximum amount')} /></div>
             </div>
-            <div className="os-f c2 os-end">{active > 0 ? <button type="button" className="os-clr" onClick={() => apply(Object.fromEntries(KEYS.map(k => [k, ''])))}>↺ {tr('Reset')}</button> : <span className="os-hint">{tr('No filters')}</span>}</div>
+            <div className="os-f c2 os-end">{active > 0 ? <button type="button" className="os-clr" onClick={() => { Object.values(timer.current).forEach(clearTimeout); apply(Object.fromEntries(KEYS.map(k => [k, '']))); }}>↺ {tr('Reset')}</button> : <span className="os-hint">{tr('No filters')}</span>}</div>
           </div>
         </div>
       )}

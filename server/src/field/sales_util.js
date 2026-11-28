@@ -5,8 +5,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { pool, fail, roleKey } from './common.js';
+import { pool, fail, roleKey, mysqlDate } from './common.js';
+import { bdDayStartUtc as dayStartInstant } from './core/rules.js';
 import { sendMail, mailReady } from '../mailer.js';
+import { esc } from '../util.js';
+import { day } from '../listing.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 /** Private folder (never served by /api/uploads): delivery proof photos and signatures. */
@@ -17,11 +20,18 @@ fs.mkdirSync(PROOFS, { recursive: true });
 export const seesAll = staff => ['manager', 'accountant', 'admin'].includes(roleKey(staff.role));
 
 /** Start of today in Bangladesh time (UTC+6), as a UTC 'YYYY-MM-DD HH:MM:SS' string for comparing with the UTC columns. */
-export const bdDayStartUtc = () => {
-  const d = new Date(Date.now() + 6 * 3600e3);
-  d.setUTCHours(0, 0, 0, 0);
-  return new Date(d.getTime() - 6 * 3600e3).toISOString().slice(0, 19).replace('T', ' ');
-};
+export const bdDayStartUtc = () => mysqlDate(dayStartInstant());
+
+/**
+ * ?from= &to= (whole Bangladesh days) on a column that holds UTC. listing.js addRange compares with midnight of the column's own clock,
+ * which on these columns would file everything between 00:00 and 06:00 in Dhaka under the day before.
+ */
+export function addBdRange(cond, args, col, req) {
+  const utc = ms => new Date(ms - 6 * 3600e3).toISOString().slice(0, 19).replace('T', ' ');
+  const a = day(req.query.from), b = day(req.query.to);
+  if (a) { cond.push(`${col} >= ?`); args.push(utc(Date.parse(a + 'T00:00:00Z'))); }
+  if (b) { cond.push(`${col} < ?`); args.push(utc(Date.parse(b + 'T00:00:00Z') + 864e5)); }
+}
 
 /** Customer row (id, name, contact_person, phone, address, area) or 404. */
 export async function customerById(id) {
@@ -53,8 +63,6 @@ export function saveImage(dataUrl, prefix, { png = false, maxMb = 2.5 } = {}) {
 }
 
 export const removeFile = f => { if (f) fs.rm(path.join(PROOFS, f), { force: true }, () => {}); };
-
-import { esc } from '../util.js';
 
 /**
  * Mails the customer's e-mail address on file (confirmation / receipt). Returns true ONLY when a message was really handed to

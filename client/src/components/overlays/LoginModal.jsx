@@ -22,7 +22,10 @@ export default function LoginModal() {
   useEscape(open && !user, close);
   if (!open || user) return null;
 
-  const done = () => { setLoginOpen(false); nav('/account'); };
+  const done = () => {
+    setLoginOpen(false);
+    if (!/^\/(checkout|product\/)/.test(pathname)) nav('/account'); // signing in for member pricing or to write a review keeps the page (and what was typed)
+  };
   const submit = async e => {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(e.target).entries());

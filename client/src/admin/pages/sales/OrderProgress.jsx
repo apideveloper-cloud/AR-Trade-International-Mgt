@@ -22,7 +22,7 @@ export function OrderProgress({ o, riderOnly, canEdit, onPick }) {
           );
           const style = { '--c': STATUS_COLORS[s][1] };
           const current = state === 'now' ? 'step' : undefined;
-          return canEdit
+          return canEdit && !(riderOnly && s === 'Delivered') // a rider closes a delivery in the Delivery Hub (OTP / signature): the server refuses it here
             ? <button key={s} type="button" className={'od-step ' + state} onClick={() => onPick(s)} style={style} title={tr('Set status to {s}', { s: tr(s) })} aria-current={current}>{inner}</button>
             : <div key={s} className={'od-step ro ' + state} style={style} aria-current={current}>{inner}</div>;
         })}

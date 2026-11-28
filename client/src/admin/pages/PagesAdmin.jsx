@@ -14,14 +14,14 @@ const GROUP_LOOK = { servicing: ['🛠', 215], clients: ['🏢', 160], company: 
 /** Servicing details, corporate clients and the company profile — editable by Admin and Content writer. */
 export function PagesAdmin({ staff }) {
   const tr = useT();
-  const pagesQ = useApiData(() => adm.get('/pages').catch(() => []));
+  const pagesQ = useApiData(() => adm.get('/pages'));
   const rows = pagesQ.data, load = pagesQ.reload;
   const [edit, setEdit] = useState(null); // null | { id } | { group } for new
   const [tab, setTab] = useState(GROUPS[0][0]);
   const [q, setQ] = useState('');
   const del = withAlert(async r => { if (await confirmBox(tr('Delete “{title}”?', { title: r.title }), { danger: true, confirmLabel: tr('Delete') })) { await adm.del('/pages/' + r.id); load(); } });
   if (edit) return <PageEditor id={edit.id} group={edit.group || rows?.find(r => r.id === edit.id)?.group} onDone={id => { setEdit(id ? { id } : null); load(); }} />;
-  if (!rows) return <div className="a-card">{tr('Loading…')}</div>;
+  if (!rows) return pagesQ.error ? <div className="a-msg err">{tr(pagesQ.error)}</div> : <div className="a-card">{tr('Loading…')}</div>;
   const isAdmin = can(staff, 'pages.delete');
   const cur = GROUPS.find(g => g[0] === tab) || GROUPS[0];
   const [icon, hue] = GROUP_LOOK[cur[0]];

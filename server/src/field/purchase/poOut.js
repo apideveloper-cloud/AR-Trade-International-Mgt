@@ -3,9 +3,11 @@ import { pool, fail, roleKey } from '../common.js';
 import { D } from '../../util.js';
 import { STATUS_KEY, budgetOf } from './calc.js';
 
-const T = c => `DATE_FORMAT(${c}, '%Y-%m-%dT%H:%i:%sZ')`;
+const T = c => `DATE_FORMAT(${c}, '%Y-%m-%dT%H:%i:%sZ')`; // for columns the app writes with UTC_TIMESTAMP()
+// created_at is stamped by the database in its own time zone, so it has to be converted before it may be labelled UTC
+const CREATED = c => T(`CONVERT_TZ(${c}, @@session.time_zone, "+00:00")`);
 
-export const PO_SELECT = `SELECT p.*, ${D('p.deliver_by')} deliver_by_d, ${T('p.created_at')} created_utc, ${T('p.submitted_at')} submitted_utc,
+export const PO_SELECT = `SELECT p.*, ${D('p.deliver_by')} deliver_by_d, ${CREATED('p.created_at')} created_utc, ${T('p.submitted_at')} submitted_utc,
   ${T('p.manager_at')} manager_utc, ${T('p.final_at')} final_utc, ${T('p.rejected_at')} rejected_utc,
   v.name vendor_name, v.email vendor_email, v.phone vendor_phone, s.name staff_name, mb.name manager_name, fb.name final_name, rb.name rejected_name,
   (SELECT COUNT(*) FROM field_purchase_order_items i WHERE i.po_id = p.id) line_count,
@@ -15,7 +17,7 @@ export const PO_SELECT = `SELECT p.*, ${D('p.deliver_by')} deliver_by_d, ${T('p.
   LEFT JOIN staff mb ON mb.id = p.manager_by LEFT JOIN staff fb ON fb.id = p.final_by LEFT JOIN staff rb ON rb.id = p.rejected_by`;
 
 /** The requisition SELECT shared by the list, detail and create-order routes (append a WHERE). */
-export const PR_SELECT = `SELECT (SELECT p.img FROM products p WHERE p.id = r.product_id) img, r.id, r.product_id, r.product_name, r.qty, ${D('r.need_by')} need_by, r.stock_now, r.stock_min, r.requested_by, r.status, ${T('r.created_at')} created_at FROM field_purchase_requests r`;
+export const PR_SELECT = `SELECT (SELECT p.img FROM products p WHERE p.id = r.product_id) img, r.id, r.product_id, r.product_name, r.qty, ${D('r.need_by')} need_by, r.stock_now, r.stock_min, r.requested_by, r.status, ${CREATED('r.created_at')} created_at FROM field_purchase_requests r`;
 
 /** What the caller may do with an order (own orders; admin everything). */
 export function permissionsOf(p, staff) {

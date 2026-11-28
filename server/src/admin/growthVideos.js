@@ -1,6 +1,7 @@
 // Admin routes of Search & Growth Phase 6 (product YouTube videos). Reads need seo.manage, writes products.manage.
 import { pool } from '../db.js';
 import { wrap } from '../util.js';
+import { bustSeo } from '../seoBust.js';
 import { dateText, validateVideoChange, youtubeId } from '../growth/youtube.js';
 
 const clampInt = (v, d, max) => Math.min(max, Math.max(1, parseInt(v, 10) || d));
@@ -57,7 +58,7 @@ export function mountGrowthVideosRoutes(router, guard) {
       }
       await conn.commit();
     } catch (e) { await conn.rollback().catch(() => {}); throw e; } finally { conn.release(); }
-    if (updated) { const m = await import('../seo.js'); if (typeof m.bustSeo === 'function') m.bustSeo(); }
+    if (updated) await bustSeo();
     res.json({ updated });
   }));
 }

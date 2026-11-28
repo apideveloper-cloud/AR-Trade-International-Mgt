@@ -13,6 +13,18 @@ export const paymentName = (pay, gw) => (pay === 'Card' ? 'Card · ' + gw : PAY_
 /** Total before delivery: subtotal minus coupon and member discounts. */
 export const totalBeforeDelivery = t => Math.max(0, t.subtotal - t.discount - t.member);
 
+const AMOUNTS = ['subtotal', 'discount', 'member', 'memberPct', 'delivery', 'express', 'total', 'vat'];
+const shortKey = list => list.map(s => s.id + ':' + s.avail).sort().join();
+
+/** The totals `t` worked out in the browser, with the server's amounts from POST /quote laid over them (`t` itself without a quote). */
+export const withQuote = (t, quote) => (quote ? { ...t, ...Object.fromEntries(AMOUNTS.filter(k => Number.isFinite(quote[k])).map(k => [k, quote[k]])) } : t);
+
+/** True when the server would charge other amounts, or has other stock, than the browser worked out. */
+export function quoteDiffers(t, quote) {
+  return ['subtotal', 'discount', 'member', 'delivery', 'total'].some(k => Number.isFinite(quote[k]) && quote[k] !== t[k])
+    || shortKey(quote.short || []) !== shortKey(t.lines.filter(l => l.short > 0));
+}
+
 /** Body of POST /orders: the checked form values `d` plus the checkout choices. */
 export function orderPayload({ d, lines, area, dest, partner, pay, gw, paid, coupon, exOn, partial }) {
   return {

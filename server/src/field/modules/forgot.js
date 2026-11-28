@@ -15,6 +15,8 @@ import { sendMail, mailReady } from '../../mailer.js';
 const router = Router();
 const PROD = process.env.NODE_ENV === 'production';
 const hash = (staffId, code) => crypto.createHash('sha256').update(`${staffId}:${code}:${secret()}`).digest('hex');
+// The reset token has its own signing key: signed with secret(), its `sid` claim made guard() accept it as a signed-in staff session.
+const resetKey = () => secret() + '|field-reset';
 
 async function findStaff(raw) {
   const id = String(raw || '').trim().toLowerCase();
@@ -47,19 +49,20 @@ router.post('/verify', wrap(async (req, res) => {
   const s = await findStaff(req.body.id);
   const [[row]] = await pool.query('SELECT * FROM field_reset_codes WHERE staff_id = ? AND used = 0 AND expires_at > UTC_TIMESTAMP() ORDER BY id DESC LIMIT 1', [s.id]);
   if (!row) throw fail(400, 'This code has expired. Please request a new one.');
-  if (row.attempts >= 5) throw fail(429, 'Too many wrong attempts. Please request a new code.');
-  await pool.query('UPDATE field_reset_codes SET attempts = attempts + 1 WHERE id = ?', [row.id]);
+  // the try is counted and limited in one statement: parallel guesses must not all see the old count
+  const [counted] = await pool.query('UPDATE field_reset_codes SET attempts = attempts + 1 WHERE id = ? AND attempts < 5', [row.id]);
+  if (!counted.affectedRows) throw fail(429, 'Too many wrong attempts. Please request a new code.');
   const given = Buffer.from(hash(s.id, String(req.body.code || '').trim()));
   const real = Buffer.from(row.code_hash);
   if (given.length !== real.length || !crypto.timingSafeEqual(given, real)) throw fail(400, 'That code is not correct.');
   await pool.query('UPDATE field_reset_codes SET used = 1 WHERE id = ?', [row.id]);
   // `pv` ties the token to the current password hash, so it works once: after the reset the hash changes and the token is dead
-  res.json({ resetToken: jwt.sign({ sid: s.id, purpose: 'field-reset', pv: hash(s.id, s.password_hash || '').slice(0, 16) }, secret(), { expiresIn: '10m' }) });
+  res.json({ resetToken: jwt.sign({ sid: s.id, purpose: 'field-reset', pv: hash(s.id, s.password_hash || '').slice(0, 16) }, resetKey(), { expiresIn: '10m' }) });
 }));
 
 router.post('/reset', wrap(async (req, res) => {
   let t;
-  try { t = jwt.verify(String(req.body.resetToken || ''), secret()); } catch { throw fail(400, 'This reset link has expired. Please start again.'); }
+  try { t = jwt.verify(String(req.body.resetToken || ''), resetKey()); } catch { throw fail(400, 'This reset link has expired. Please start again.'); }
   if (t.purpose !== 'field-reset') throw fail(400, 'This reset link is not valid.');
   checkPassword(req.body.password);
   const [[s]] = await pool.query('SELECT * FROM staff WHERE id = ?', [t.sid]);

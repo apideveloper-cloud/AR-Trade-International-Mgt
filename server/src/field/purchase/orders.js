@@ -1,6 +1,6 @@
 // Purchase order writes: create (empty or from a vendor quote), edit a draft, submit, reopen, delete.
 import { Router } from 'express';
-import { pool, fail, wrap, guardRole, nextSeq, notify, staffIdsByRole, clientRefOf } from '../common.js';
+import { pool, fail, wrap, wrapOnce, guardRole, nextSeq, notify, staffIdsByRole, clientRefOf } from '../common.js';
 import { iso, tx } from '../../util.js';
 import { BUDGET, TERMS, DELIVER_TO, numberId, totals, dueDateBD, cleanLine } from './calc.js';
 import { PR_SELECT, poOut, loadPo, mayTouch } from './poOut.js';
@@ -38,7 +38,7 @@ async function createFromQuote(r, q, staffId, ref) {
   return id;
 }
 
-router.post('/orders', guardRole('purchase', 'manager'), wrap(async (req, res) => {
+router.post('/orders', guardRole('purchase', 'manager'), wrapOnce('po', async (req, res) => {
   const ref = clientRefOf(req.body);
   if (ref) { // retry of a PO this person already created: return the existing one
     const [[dup]] = await pool.query('SELECT id FROM field_purchase_orders WHERE staff_id = ? AND client_ref = ? LIMIT 1', [req.staff.id, ref]);
@@ -111,9 +111,16 @@ router.post('/orders/:id/reopen', guardRole('purchase', 'manager'), wrap(async (
   const p = await loadPo(req.params.id);
   mayTouch(req.staff, p);
   if (!['Submitted', 'Rejected'].includes(p.status)) throw fail(409, 'Only a submitted order that nobody has approved yet, or a rejected one, can be reopened');
-  const [rr] = await pool.query("UPDATE field_purchase_orders SET status = 'Draft', rev = rev + 1 WHERE id = ? AND status IN ('Submitted', 'Rejected')", [p.id]);
-  if (!rr.affectedRows) throw fail(409, 'This purchase order was just decided, so it cannot be reopened');
-  if (p.pr_id) await pool.query("UPDATE field_purchase_requests SET status = 'Ordered' WHERE id = ?", [p.pr_id]);
+  await tx(async conn => {
+    if (p.status === 'Rejected' && p.pr_id) { // rejecting frees the requisition: if another order was made from it since, reopening this one would buy the goods twice
+      await conn.query('SELECT status FROM field_purchase_requests WHERE id = ? FOR UPDATE', [p.pr_id]); // same lock as createFromQuote
+      const [[other]] = await conn.query("SELECT id FROM field_purchase_orders WHERE pr_id = ? AND id <> ? AND status <> 'Rejected' LIMIT 1 FOR UPDATE", [p.pr_id, p.id]);
+      if (other) throw fail(409, `${other.id} was already created from this requisition, so this order cannot be reopened`);
+    }
+    const [rr] = await conn.query("UPDATE field_purchase_orders SET status = 'Draft', rev = rev + 1 WHERE id = ? AND status IN ('Submitted', 'Rejected')", [p.id]);
+    if (!rr.affectedRows) throw fail(409, 'This purchase order was just decided, so it cannot be reopened');
+    if (p.pr_id) await conn.query("UPDATE field_purchase_requests SET status = 'Ordered' WHERE id = ?", [p.pr_id]);
+  });
   res.json(await poOut(await loadPo(p.id), true, req.staff));
 }));
 

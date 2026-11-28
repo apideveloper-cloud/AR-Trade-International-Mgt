@@ -26,7 +26,7 @@ async function call(method, url, body, base = '/api/admin') {
   if (res.status === 401 && t) { if (data.code === 'session_replaced') { try { sessionStorage.setItem('ar_admin_notice', data.error); } catch { /* storage unavailable */ } } onUnauthorized(); }
   if (!res.ok) {
     const fallback = res.status >= 502 && res.status <= 504 ? 'The server is restarting or busy. Please try again in a moment.' : res.status >= 500 ? 'The server had a problem with this request. Please try again.' : res.status === 404 ? 'We could not find what you asked for.' : 'Something went wrong';
-    throw Object.assign(new Error(data.error || fallback), { status: res.status });
+    throw Object.assign(new Error(data.error || fallback), { status: res.status, body: data });
   }
   return data;
 }
@@ -68,6 +68,16 @@ export const fld = {
   post: (url, body) => call('POST', url, body, '/api/field'),
   put: (url, body) => call('PUT', url, body, '/api/field')
 };
+
+/** "All time" leaves from and to empty (useTable drops them), but some field reports then answer for their own default period (this month, or today).
+ *  This variant of `fld` says "since the beginning" instead. */
+export const withAllTime = url => {
+  const [path, query = ''] = url.split('?');
+  const p = new URLSearchParams(query);
+  if (!p.get('from') && !p.get('to')) p.set('from', '2000-01-01');
+  return path + '?' + p;
+};
+export const fldAllTime = { get: url => fld.get(withAllTime(url)) };
 
 /** Opens a private field-app file (an expense voucher photo) in a new tab, fetched with the staff token. */
 export async function viewFieldFile(url) {

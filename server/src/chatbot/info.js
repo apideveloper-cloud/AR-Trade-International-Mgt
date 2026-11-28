@@ -1,5 +1,6 @@
 // The shop's own information: intents, policies, FAQs and the canned answers.
 import { dl, taka } from './text.js';
+import { fillTokens } from '../seoHelpers.js';
 
 const INTENTS = [
   ['greet', /^\s*(hi+|hello|hey|salam|assalamu|হাই|হ্যালো|সালাম|আসসালামু)\b[\s!.,]*$/i],
@@ -74,5 +75,5 @@ export function faqAnswer(text, content, site) {
     const s = [...w].filter(x => q.has(x)).length;
     if (s > score) { score = s; best = f; }
   }
-  return score >= 2 ? best.a.replace('{phone}', site.phone) : null;
+  return score >= 2 ? fillTokens(best.a, site) : null;
 }

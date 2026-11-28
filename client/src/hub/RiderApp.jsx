@@ -3,6 +3,7 @@ import { can, hubApi as hub } from '../admin/adminApi.js';
 import { FLOW_COLOR } from '../components/LiveTrack.jsx';
 import { fmt } from '../api.js';
 import { isRiderOnly } from './hubUtils.js';
+import { useBusy } from '../admin/hooks/useBusy.js';
 import './hubInline.css';
 
 export default function RiderApp({ staff, reload }) {
@@ -19,13 +20,15 @@ export default function RiderApp({ staff, reload }) {
   const signed = useRef(false);
   const liveRider = useRef(riderId); // ignore a slow response for a rider tab the user already left
 
-  const loadRiders = useCallback(() => hub.get('/riders').then(r => { setRiders(r); setRiderId(id => id ?? r[0]?.id); }).catch(e => setErr(e.message)), []);
+  const [noRiders, setNoRiders] = useState(false); // nobody has the Delivery rider role: say so instead of spinning for ever
+  const loadRiders = useCallback(() => hub.get('/riders').then(r => { setRiders(r); setNoRiders(!r.length); setRiderId(id => id ?? r[0]?.id); }).catch(e => setErr(e.message)), []);
+  const [, once] = useBusy(); // a second tap while the first request is on its way is ignored
   const loadMe = useCallback(() => (riderId ? hub.get('/riders/' + riderId).then(d => { if (liveRider.current === riderId) setData(d); }).catch(e => setErr(e.message)) : Promise.resolve()), [riderId]);
   liveRider.current = riderId;
   useEffect(() => { loadRiders(); }, [loadRiders]);
   useEffect(() => { loadMe(); }, [loadMe]);
   const refresh = () => { loadMe(); loadRiders(); reload?.(); };
-  const run = async fn => { setErr(''); try { await fn(); refresh(); return true; } catch (e) { setErr(e.message); return false; } };
+  const run = fn => once(async () => { setErr(''); try { await fn(); refresh(); return true; } catch (e) { setErr(e.message); return false; } });
 
   const sigRef = el => {
     canvas.current = el;
@@ -48,7 +51,7 @@ export default function RiderApp({ staff, reload }) {
     if (ok) setPod(null);
   };
 
-  if (!data) return err ? <div className="a-msg err">{err}</div> : <span className="spin" />;
+  if (!data) return err ? <div className="a-msg err">{err}</div> : noRiders ? <div className="a-empty">No active delivery rider yet. Give a team member the "Delivery rider" role on the Team page.</div> : <span className="spin" />;
   const me = data.rider;
   const cashRows = riders;
   return (

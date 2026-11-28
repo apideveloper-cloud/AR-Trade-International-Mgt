@@ -27,7 +27,7 @@ export default function Chat() {
   const [typing, setTyping] = useState(false);
   const [seen, setSeen] = useState(0);
   const box = useRef(null);
-  const timer = useRef();
+  const timers = useRef([]); // one per answer still being "typed"
 
   useEffect(() => {
     const on = () => { setOpen(true); setSeen(msgs.filter(m => m.from === 'agent').length); };
@@ -47,7 +47,7 @@ export default function Chat() {
     return () => { window.removeEventListener('scroll', place); window.removeEventListener('resize', place); };
   }, []);
   useEffect(() => { if (open && box.current) box.current.scrollTop = box.current.scrollHeight; }, [msgs, typing, open]);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   const canned = t => {
     t = t.toLowerCase();
@@ -71,7 +71,7 @@ export default function Chat() {
         ? (top.price > 0 ? `${top.name}: ${fmt(top.price)}, ${stockTxt(top)}. Tap the card to open it or add it to your cart.`
           : `${top.name} is ${stockTxt(top)}. Its price is on request, so please call ${site.phone} or WhatsApp us and we will quote it today.`)
         : `I found ${items.length} matching products.${items.some(p => !(p.price > 0)) ? ` Where the price says "on request", call ${site.phone} or WhatsApp us for today's quote.` : ''}`;
-      return { text, items: items.map(p => ({ id: p.id, name: p.name, img: p.img, price: p.price, stock: p.stock })) };
+      return { text, items: items.map(p => ({ id: p.id, name: p.name, img: p.img, price: p.price, stock: p.stock, slug: p.slug })) };
     }
     return { text: canned(t) };
   };
@@ -87,11 +87,10 @@ export default function Chat() {
     const history = msgs.slice(-8).map(m => ({ from: m.from, text: m.text }));
     setMsgs(m => [...m, { from: 'me', text: t, at: Date.now() }]);
     setText(''); setTyping(true);
-    clearTimeout(timer.current);
     const started = Date.now();
     const show = r => {
       // never answer faster than a person would type; the shop's own answer comes from the server, the built-in one is the fallback
-      timer.current = setTimeout(() => { setMsgs(m => [...m, { from: 'agent', text: r.text, items: r.items, at: Date.now() }]); setTyping(false); }, Math.max(0, 900 - (Date.now() - started)));
+      timers.current.push(setTimeout(() => { setMsgs(m => [...m, { from: 'agent', text: r.text, items: r.items, at: Date.now() }]); setTyping(false); }, Math.max(0, 900 - (Date.now() - started))));
     };
     api.post('/chat', { text: t, ctx: ctxRef.current, history, lead: lead?.token })
       .then(res => { if (res?.reply?.text) { ctxRef.current = res.reply.ctx || {}; show(res.reply); } else show(reply(t)); })

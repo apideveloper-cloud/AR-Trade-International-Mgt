@@ -2,10 +2,10 @@
 import { Router } from 'express';
 import { pool } from '../db.js';
 import { guard } from '../admin.js';
-import { D, fail, iso, nextSeq, text, today, tx, wrap } from '../util.js';
+import { D, fail, iso, text, today, tx, wrap, seedSeq, takeSeq } from '../util.js';
 import { addAmount, addRange, addSearch, whereOf } from '../listing.js';
 import { VIEW, MANAGE, BILLED, PAID } from './constants.js';
-import { nextInvoiceNo } from './numbering.js';
+import { nextInvoiceNo, seedInvoiceNo, takeInvoiceNo } from './numbering.js';
 import { addVendorFilter, cleanLines, pagingFor, vendorOf } from './helpers.js';
 import { billedOf, sum } from './pure.js';
 
@@ -60,21 +60,25 @@ router.get('/open-orders/:id', guard(VIEW), wrap(async (req, res) => {
 /** Step 1: record a purchase; it starts as Pending until someone approves it. */
 router.post('/receipts', guard(MANAGE), wrap(async (req, res) => {
   const b = req.body, by = req.staff.name;
+  const buyDate = iso(b.date, today());
+  await seedSeq('stock_grn', 'stock_receipts', 'GRN-', 1000);
+  const highestInvoice = await seedInvoiceNo(buyDate.slice(2, 4));
   const out = await tx(async conn => {
+    const poId = text(b.poId, 20) || null;
+    // One purchase order is received once. Its row is locked by the FIRST statement of the transaction, so a second request waits here
+    // and then (REPEATABLE READ: no plain read has happened yet) sees the purchase the first one saved.
+    const [[po]] = poId ? await conn.query('SELECT vendor_id, status FROM field_purchase_orders WHERE id = ? FOR UPDATE', [poId]) : [[null]];
     const v = await vendorOf(conn, b.vendorId);
     const lines = await cleanLines(conn, b.lines);
-    const poId = text(b.poId, 20) || null;
     if (poId) {
-      const [[po]] = await conn.query('SELECT vendor_id, status FROM field_purchase_orders WHERE id = ?', [poId]);
       if (!po || po.status !== 'Approved') throw fail(400, `${poId} is not an approved purchase order`);
       if (po.vendor_id !== v.id) throw fail(400, `${poId} belongs to a different vendor`);
       const [[dup]] = await conn.query("SELECT id FROM stock_receipts WHERE po_id = ? AND status <> 'Rejected' LIMIT 1", [poId]);
       if (dup) throw fail(409, `${poId} was already received as ${dup.id}`);
     }
-    const id = await nextSeq('stock_grn', 'stock_receipts', 'GRN-', 1000);
+    const id = await takeSeq(conn, 'stock_grn', 'GRN-');
     const total = sum(lines);
-    const buyDate = iso(b.date, today());
-    const invoiceNo = await nextInvoiceNo(buyDate.slice(2, 4));
+    const invoiceNo = await takeInvoiceNo(conn, buyDate.slice(2, 4), highestInvoice);
     await conn.query("INSERT INTO stock_receipts (id, vendor_id, po_id, invoice_no, reference_no, received_on, note, total, staff_name, status) VALUES (?,?,?,?,?,?,?,?,?,'Pending')", [id, v.id, poId, invoiceNo, text(b.referenceNo, 60), buyDate, text(b.note, 300), total, by]);
     for (const l of lines) await conn.query('INSERT INTO stock_receipt_items (receipt_id, product_id, name, qty, unit_cost, discount) VALUES (?,?,?,?,?,?)', [id, l.productId, l.name, l.qty, l.unitCost, l.discount]);
     return { id, total, status: 'Pending', invoiceNo };

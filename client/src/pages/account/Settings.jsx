@@ -13,7 +13,7 @@ export default function Settings({ profile, setProfile }) {
   const toggle = async (topic, ch, on) => {
     const notifs = { ...profile.notifs, [topic]: { ...profile.notifs[topic], [ch]: on } };
     setProfile({ ...profile, notifs });
-    try { await acc.put('/profile', { ...profile, notifs }); } catch (e) { say(e.message); }
+    try { await acc.put('/profile', { ...profile, notifs }); } catch (e) { setProfile(profile); say(e.message); } // not saved: the box goes back
   };
   const download = async () => {
     try {

@@ -4,6 +4,8 @@ import { Empty, Pager, Summary, Toolbar } from '../../ui.jsx';
 import { ListFilter } from '../../ListFilter.jsx';
 import { Chip, Notice, PdfButton, PdfPreview, fDateTime, taka, toneOf } from '../../fieldKit.jsx';
 import { Rows } from './Rows.jsx';
+import { useBusy } from '../../hooks/useBusy.js';
+import { useStaff } from '../sales/staffContext.js';
 import { useT } from '../../i18n/lang.jsx';
 import '../../i18n/dict/field.js';
 import { Rich } from '../growth/parts.jsx';
@@ -18,10 +20,12 @@ export function FieldOrders() {
   const [pdf, setPdf] = useState(null);
   const [msg, setMsg] = useState('');
   const data = t.data, items = data.rows || [];
-  const decide = async (id, status, remarks = '') => {
+  const mayDecide = ['Master Admin', 'Admin', 'Manager'].includes(useStaff()?.role); // the server's rule
+  const [deciding, runDecide] = useBusy();
+  const decide = (id, status, remarks = '') => runDecide(async () => {
     setMsg('');
     try { await fld.put(`/orders/${id}/approve`, { status, remarks }); setRej(null); t.reload(); } catch (e) { setMsg(e.message); }
-  };
+  });
   return (
     <>
       <Summary items={[
@@ -43,9 +47,9 @@ export function FieldOrders() {
               <div className="fd-sub-sum"><Rich text={tr(o.synced ? 'Subtotal {sub} · Discount {disc} · <b>Total {total}</b> · posted to accounts' : 'Subtotal {sub} · Discount {disc} · <b>Total {total}</b>', { sub: taka(o.subtotal), disc: taka(o.discount), total: taka(o.total) })} /></div>
               {o.notes && <div className="fd-apd">{tr('Note: {note}', { note: o.notes })}</div>}
               <div className="fd-apa fd-apa-start"><PdfButton title={tr('Preview the sales order as a PDF')} label={tr('PDF preview')} onClick={() => setPdf(o)} /></div>
-              {o.approval === 'Pending' && (rej === o.id
-                ? <div className="fd-rej"><textarea id={'rj' + o.id} className="a-input" rows={2} placeholder={tr('Reason for rejecting')} aria-label={tr('Reason for rejecting')} autoFocus /><div><button type="button" className="a-mini" onClick={() => setRej(null)}>{tr('Cancel')}</button><button type="button" className="a-mini bad" onClick={() => decide(o.id, 'rejected', document.getElementById('rj' + o.id).value.trim())}>{tr('Confirm reject')}</button></div></div>
-                : <div className="fd-apa"><button type="button" className="a-mini ok" onClick={() => decide(o.id, 'approved')}>{tr('Approve')}</button><button type="button" className="a-mini" onClick={() => setRej(o.id)}>{tr('Reject')}</button></div>)}
+              {mayDecide && o.approval === 'Pending' && (rej === o.id
+                ? <div className="fd-rej"><textarea id={'rj' + o.id} className="a-input" rows={2} placeholder={tr('Reason for rejecting')} aria-label={tr('Reason for rejecting')} autoFocus /><div><button type="button" className="a-mini" onClick={() => setRej(null)}>{tr('Cancel')}</button><button type="button" className="a-mini bad" disabled={deciding} onClick={() => decide(o.id, 'rejected', document.getElementById('rj' + o.id).value.trim())}>{tr('Confirm reject')}</button></div></div>
+                : <div className="fd-apa"><button type="button" className="a-mini ok" disabled={deciding} onClick={() => decide(o.id, 'approved')}>{tr('Approve')}</button><button type="button" className="a-mini" onClick={() => setRej(o.id)}>{tr('Reject')}</button></div>)}
             </div>] }] : [])])} />
         <Empty t={t} /><Pager t={t} />
       </section>

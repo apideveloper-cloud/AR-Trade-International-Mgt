@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { adm } from '../../adminApi.js';
+import { adm, can } from '../../adminApi.js';
+import { useStaff } from '../sales/staffContext.js';
 import { Summary, ViewToggle, confirmBox, useView } from '../../ui.jsx';
 import { readFileAsDataUrl as readFile } from '../../hooks/download.js';
 import { useApiData } from '../../hooks/useApiData.js';
@@ -14,6 +15,7 @@ import './catalogPage.css';
 /** Categories page: summary, tiles (grid or list) and the add / edit form. */
 export function Categories({ onChanged }) {
   const tr = useT();
+  const staff = useStaff();
   const list = useApiData(() => adm.get('/categories'), [], []);
   const rows = list.data, load = list.reload;
   const [view, setView] = useView('categories', 'grid');
@@ -45,7 +47,7 @@ export function Categories({ onChanged }) {
   const remove = async c => {
     if (!(await confirmBox(tr('Delete the category “{name}”? It has no products. This cannot be undone.', { name: c.title }), { danger: true, confirmLabel: tr('Delete category') }))) return;
     setErr('');
-    try { await adm.del('/categories/' + c.id); await refresh(); setGone(c); } catch (e) { setErr(e.message); }
+    try { await adm.del('/categories/' + c.id); await refresh(); if (can(staff, 'seo.manage')) setGone(c); } catch (e) { setErr(e.message); }
   };
   return (
     <>

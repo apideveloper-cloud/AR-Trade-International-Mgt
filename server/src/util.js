@@ -88,13 +88,30 @@ export async function readCustomer(req, cookieName = 'ar_session') {
   return u && pv(u) === t.pv ? u : null;
 }
 
-/** Collision-free ids such as AR-10501: an atomic counter (seeded from the highest id already in `table`) instead of COUNT(*)+1. */
 let countersReady;
+/** Creates the counters table once per run. A failed attempt is forgotten, so the next caller tries again.
+ *  It uses a pool connection of its own: await it BEFORE taking a connection for a transaction. */
+export function ensureCounters() {
+  countersReady ||= pool.query('CREATE TABLE IF NOT EXISTS counters (name VARCHAR(30) PRIMARY KEY, v BIGINT NOT NULL)').catch(e => { countersReady = undefined; throw e; });
+  return countersReady;
+}
+
+/**
+ * Collision-free ids such as AR-10501: an atomic counter (seeded from the highest id already in `table`) instead of COUNT(*)+1.
+ * Inside a transaction NEVER call nextSeq: it asks the pool for a second connection while the transaction holds one, and once ten such
+ * requests run at the same time every connection is held and every request waits for ever. Call seedSeq() BEFORE taking the connection
+ * and takeSeq(conn, ...) inside: one UPDATE on the same connection, and a rolled back request gives its number back.
+ */
 export async function nextSeq(name, table, prefix, base) {
-  countersReady ||= pool.query('CREATE TABLE IF NOT EXISTS counters (name VARCHAR(30) PRIMARY KEY, v BIGINT NOT NULL)');
-  await countersReady;
+  await seedSeq(name, table, prefix, base);
+  return takeSeq(pool, name, prefix);
+}
+export async function seedSeq(name, table, prefix, base) {
+  await ensureCounters();
   await pool.query(`INSERT IGNORE INTO counters (name, v) SELECT ?, GREATEST(?, COALESCE(MAX(CAST(SUBSTRING(id, ?) AS UNSIGNED)), 0)) FROM \`${table}\``, [name, base, prefix.length + 1]);
-  const [r] = await pool.query('UPDATE counters SET v = LAST_INSERT_ID(v + 1) WHERE name = ?', [name]);
+}
+export async function takeSeq(db, name, prefix) {
+  const [r] = await db.query('UPDATE counters SET v = LAST_INSERT_ID(v + 1) WHERE name = ?', [name]);
   return prefix + r.insertId;
 }
 

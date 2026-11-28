@@ -8,12 +8,7 @@ import { Spinner } from '../../components/PageLoader.jsx';
 
 export const acc = {
   get: u => api.get('/account' + u), post: (u, b) => api.post('/account' + u, b), put: (u, b) => api.put('/account' + u, b),
-  del: async (u, b) => {
-    const res = await fetch('/api/account' + u, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: b ? JSON.stringify(b) : undefined });
-    const d = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(d.error || 'Something went wrong');
-    return d;
-  }
+  del: (u, b) => api.del('/account' + u, b)
 };
 export const STEPS = ['Pending', 'Confirmed', 'Packed', 'Shipped', 'Delivered'];
 export const SCOL = { Pending: ['oklch(0.95 0.05 85)', 'oklch(0.45 0.12 70)'], Confirmed: ['oklch(0.95 0.03 240)', 'oklch(0.42 0.15 250)'], Packed: ['oklch(0.95 0.03 300)', 'oklch(0.42 0.14 300)'], Shipped: ['oklch(0.95 0.04 200)', 'oklch(0.42 0.12 210)'], Delivered: ['oklch(0.95 0.05 150)', 'oklch(0.4 0.12 150)'], Cancelled: ['oklch(0.96 0.03 25)', 'oklch(0.48 0.17 25)'], New: ['oklch(0.95 0.05 85)', 'oklch(0.45 0.12 70)'], Scheduled: ['oklch(0.95 0.03 240)', 'oklch(0.42 0.15 250)'], 'In progress': ['oklch(0.95 0.03 300)', 'oklch(0.42 0.14 300)'], Completed: ['oklch(0.95 0.05 150)', 'oklch(0.4 0.12 150)'] };

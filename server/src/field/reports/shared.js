@@ -1,6 +1,6 @@
 // Helpers shared by the report routes: period kind, sums, who-can-see-what scope, timestamp reads, custom date windows.
-import { pool, UTC_TS } from '../common.js';
-import { tsBetween, seesAll, MON, DAY, BD } from '../report_util.js';
+import { pool, UTC, UTC_TS } from '../common.js';
+import { tsBetween, utcBetween, seesAll, MON, DAY, BD } from '../report_util.js';
 import { day } from '../../listing.js';
 
 /** 'day' | 'week' | 'month' (anything else -> 'week'). */
@@ -11,12 +11,16 @@ export const sum = (rows, f) => rows.reduce((t, r) => t + Number(f(r) || 0), 0);
 /** [sqlFragment, args] limiting a table's `staff_id` to the caller unless they may see everybody. */
 export const scopeOf = (req, col = 'staff_id') => (seesAll(req.staff) ? ['', []] : [` AND ${col} = ?`, [req.staff.id]]);
 
+/** Tables whose created_at the app writes as UTC (see report_util.utcBetween). */
+const UTC_WRITTEN = new Set(['field_sales_orders', 'field_payments']);
+
 /** Rows of `table` whose timestamp column lies in the window (or the previous window), each with `at_utc`. */
 export async function rowsIn(table, tsCol, win, extra = '', args = [], prev = false, select = '*') {
   const from = prev ? win.prevStart : win.start;
   const to = prev ? win.prevEnd : win.end;
-  const r = tsBetween(tsCol, from, to);
-  const [rows] = await pool.query(`SELECT ${select}, ${UTC_TS(tsCol)} AS at_utc FROM ${table} WHERE ${r.sql}${extra}`, [...r.args, ...args]);
+  const isUtc = UTC_WRITTEN.has(table);
+  const r = (isUtc ? utcBetween : tsBetween)(tsCol, from, to);
+  const [rows] = await pool.query(`SELECT ${select}, ${(isUtc ? UTC : UTC_TS)(tsCol)} AS at_utc FROM ${table} WHERE ${r.sql}${extra}`, [...r.args, ...args]);
   return rows;
 }
 

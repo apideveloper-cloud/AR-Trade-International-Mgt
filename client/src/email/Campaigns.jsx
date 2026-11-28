@@ -4,6 +4,7 @@ import { fmt, fmtTime } from '../api.js';
 import { CampaignForm } from './CampaignForm.jsx';
 import { Pill } from './EmailParts.jsx';
 import { act, dash, pct, TAG } from './emailShared.js';
+import { useApiData } from '../admin/hooks/useApiData.js';
 
 /** Collapsed button that opens a small form to type in the results the email provider reported. */
 function ResultsForm({ c, onDone }) {
@@ -24,15 +25,15 @@ function ResultsForm({ c, onDone }) {
 }
 
 export default function Campaigns() {
-  const [camps, setCamps] = useState(null);
+  const { data: camps, error, reload: load } = useApiData(() => api.get('/campaigns'));
   const [tpls, setTpls] = useState([]);
-  const load = () => api.get('/campaigns').then(setCamps).catch(() => {});
-  useEffect(() => { load(); api.get('/templates').then(setTpls).catch(() => {}); }, []);
+  useEffect(() => { api.get('/templates').then(setTpls).catch(() => {}); }, []);
   const tpl = id => tpls.find(t => t.id === id);
   return (
     <div className="em-camp-layout">
       <CampaignForm tpls={tpls} onDone={load} />
       <div className="em-camp-list">
+        {error && <div className="a-msg err">{error}</div>}
         {camps && !camps.length && <div className="em-card em-empty-card">No campaigns yet. Create the first one.</div>}
         {camps?.map(c => {
           const [tb, tf] = TAG[c.tag] || TAG.Offer;
@@ -66,8 +67,8 @@ export default function Campaigns() {
               )}
               {c.status === 'Scheduled' && (
                 <div className="em-camp-actions">
-                  <button onClick={() => act(() => api.post(`/campaigns/${c.id}/send`), load)} className="em-pill-btn em-pill-btn--solid">Send now</button>
-                  <button onClick={() => act(() => api.del('/campaigns/' + c.id), load)} className="em-pill-btn">Cancel</button>
+                  <button onClick={() => { if (window.confirm('Send "' + c.name + '" to its subscribers now?')) act(() => api.post(`/campaigns/${c.id}/send`), load); }} className="em-pill-btn em-pill-btn--solid">Send now</button>
+                  <button onClick={() => { if (window.confirm('Cancel and delete the scheduled campaign "' + c.name + '"?')) act(() => api.del('/campaigns/' + c.id), load); }} className="em-pill-btn">Cancel</button>
                 </div>
               )}
             </div>

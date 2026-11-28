@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { useT } from './i18n/lang.jsx';
+import { TypedInput } from './TypedInput.jsx';
 import './i18n/dict/common.js';
 import './filterCard.css';
 import { svg24 as svg } from './svg24.jsx';
@@ -62,7 +63,7 @@ export function ListFilter({ t, title = 'Search & filter', noun = 'record', plur
   const current = (quick.find(r => r[2] === (p.from || '') && r[3] === (p.to || '')) || [])[0];
   const found = t.loading ? tr('Searching…') : tr('{n} {what} found', { n: t.data.total, what: tr(t.data.total === 1 ? noun : plural || noun + 's') });
   const input = (k, placeholder, icon, type = 'text') => (
-    <span className="os-in">{icon}<input key={k + (p[k] === '' ? '-e' : '')} type={type} defaultValue={p[k] || ''} placeholder={placeholder ? tr(placeholder) : placeholder} onChange={e => typed(k, e.target.value)} /></span>
+    <span className="os-in">{icon}<TypedInput type={type} value={p[k]} placeholder={placeholder ? tr(placeholder) : placeholder} onType={v => typed(k, v)} /></span>
   );
   return (
     <section className="os-card">
@@ -104,9 +105,9 @@ export function ListFilter({ t, title = 'Search & filter', noun = 'record', plur
             {amount && (
               <div className={'os-f os-amt ' + SPAN.amount}>{tr(amount.label || 'Amount')}
                 <div><b>৳</b>
-                  <input key={'min' + (p.min === '' ? '-e' : '')} type="number" min="0" placeholder={tr('Min')} defaultValue={p.min || ''} onChange={e => typed('min', e.target.value)} aria-label={tr('Minimum')} />
+                  <TypedInput type="number" min="0" placeholder={tr('Min')} value={p.min} onType={v => typed('min', v)} aria-label={tr('Minimum')} />
                   <span>{tr('to')}</span>
-                  <input key={'max' + (p.max === '' ? '-e' : '')} type="number" min="0" placeholder={tr('Max')} defaultValue={p.max || ''} onChange={e => typed('max', e.target.value)} aria-label={tr('Maximum')} />
+                  <TypedInput type="number" min="0" placeholder={tr('Max')} value={p.max} onType={v => typed('max', v)} aria-label={tr('Maximum')} />
                 </div>
               </div>
             )}

@@ -96,7 +96,8 @@ export function mountTeamRoutes(router, guard) {
     const conn = await pool.getConnection();
     try {
       await conn.beginTransaction();
-      await conn.query('UPDATE staff SET role = "Admin" WHERE id = ? AND role = ?', [req.staff.id, MASTER]);
+      const [down] = await conn.query('UPDATE staff SET role = "Admin" WHERE id = ? AND role = ?', [req.staff.id, MASTER]);
+      if (!down.affectedRows) throw fail(409, 'The Master Admin role has already been handed over'); // a second transfer sent at once must not make a second Master Admin
       await conn.query('UPDATE staff SET role = ? WHERE id = ?', [MASTER, t.id]);
       await conn.commit();
     } catch (e) { await conn.rollback(); throw e; } finally { conn.release(); }

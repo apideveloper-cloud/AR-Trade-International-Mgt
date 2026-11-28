@@ -13,12 +13,12 @@ export const deadlineTone = j => (daysLeft(j) < 7 ? 'cr-dl-soon' : 'cr-dl-ok');
 /** "3 vacancies" / "1 vacancy". */
 export const vacancyLabel = j => j.vacancies + (j.vacancies > 1 ? ' vacancies' : ' vacancy');
 
-/** Loads all jobs once (null while loading, [] on failure). */
+/** Loads all jobs once (null while loading, false when they could not be loaded). */
 export function useJobs() {
   const [jobs, setJobs] = useState(null);
   useEffect(() => {
     let live = true;
-    api.get('/jobs').then(r => live && setJobs(r)).catch(() => live && setJobs([]));
+    api.get('/jobs').then(r => live && setJobs(r)).catch(() => live && setJobs(false));
     return () => { live = false; };
   }, []);
   return jobs;

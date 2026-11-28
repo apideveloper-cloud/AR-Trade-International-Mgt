@@ -15,7 +15,6 @@ export const bdDateStr = date => new Date(date.getTime() + BD).toISOString().sli
 export const isFriday = date => bdParts(date).dow === 5;
 
 const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const fmtDay = date => { const p = bdParts(date); return `${p.d} ${MON[p.m].slice(0, 3)}`; };
 
 /**
@@ -63,6 +62,11 @@ export const tsBetween = (col, from, to) => ({
   args: [toSql(from), toSql(to)]
 });
 export const toSql = d => d.toISOString().slice(0, 19).replace('T', ' ');
+/**
+ * The same test for a column that already holds UTC: field_sales_orders, field_payments, field_invoices and field_deliveries write created_at
+ * with UTC_TIMESTAMP(), so tsBetween() would shift them a second time on a database whose time zone is not UTC.
+ */
+export const utcBetween = (col, from, to) => ({ sql: `${col} >= ? AND ${col} < ?`, args: [toSql(from), toSql(to)] });
 
 /** Short taka text like the design: ৳ 486k, ৳ 3.2L, ৳ 950. */
 export const kfmt = n => {
@@ -91,4 +95,4 @@ export async function setting(key, fallback) {
 export const seesAll = staff => isApprover(staff) || ['manager', 'accountant', 'admin'].includes(roleKey(staff.role));
 
 export const CSV = rows => rows.map(r => r.map(c => { let s = String(c ?? ''); if (typeof c === 'string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\n');
-export { WD, MON, DAY, BD };
+export { MON, DAY, BD };

@@ -1,6 +1,6 @@
 // Live GPS tracking: upload points, who is on duty now, one person's route.
 import { Router } from 'express';
-import { trackPointOk } from './rules.js';
+import { trackPointOk, bdDayStartUtc } from './rules.js';
 import { pool, guard, wrap, fail, isApprover, mysqlDate, UTC, range, coord } from '../common.js';
 
 const router = Router();
@@ -24,8 +24,8 @@ router.get('/track/live', guard('field.approve'), wrap(async (req, res) => {
     FROM staff s
     JOIN (SELECT staff_id, MAX(at) at FROM field_track WHERE at >= UTC_TIMESTAMP() - INTERVAL 15 MINUTE GROUP BY staff_id) m ON m.staff_id = s.id
     JOIN field_track t ON t.staff_id = m.staff_id AND t.at = m.at
-    WHERE (SELECT type FROM field_attendance a WHERE a.staff_id = s.id ORDER BY a.at DESC, a.id DESC LIMIT 1) = 'Clocked In'
-    GROUP BY s.id, s.name, s.role, t.lat, t.lng, t.at`);
+    WHERE (SELECT type FROM field_attendance a WHERE a.staff_id = s.id AND a.at >= ? ORDER BY a.at DESC, a.id DESC LIMIT 1) = 'Clocked In'
+    GROUP BY s.id, s.name, s.role, t.lat, t.lng, t.at`, [mysqlDate(bdDayStartUtc())]);
   res.json(rows.map(r => ({ id: r.id, name: r.name, role: r.role, lat: Number(r.lat), lng: Number(r.lng), at: r.at })));
 }));
 

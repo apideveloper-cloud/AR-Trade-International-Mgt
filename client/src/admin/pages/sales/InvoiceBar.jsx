@@ -12,7 +12,7 @@ export function InvoiceBar({ id, o, docNo, docOrder, onPdf, onEmail, onError }) 
       <div className="od-inv-a">
         <button type="button" onClick={onPdf} title={tr('View the invoice as PDF')}><PdfIcon size={14} /> PDF</button>
         <button type="button" onClick={() => downloadFile(`/orders/${id}/invoice.pdf`, docNo + '.pdf').catch(e => onError(tr(e.message)))} title={tr('Download the invoice')}>⤓ {tr('Download')}</button>
-        <button type="button" className="hot" onClick={onEmail} title={tr('Email the invoice to the customer')}>✉ {tr('Email')}</button>
+        {onEmail && <button type="button" className="hot" onClick={onEmail} title={tr('Email the invoice to the customer')}>✉ {tr('Email')}</button>}
       </div>
     </div>
   );

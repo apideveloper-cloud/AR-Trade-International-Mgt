@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { mktApi as api } from '../admin/adminApi.js';
 import { fmtTime } from '../api.js';
+import { useBusy } from '../admin/hooks/useBusy.js';
 
 const HEROES = [['navy', 'Navy', '#0b1631'], ['pink', 'Rose', '#f4a9b8'], ['blue', 'Sky', '#bfe0f8'], ['green', 'Green', '#0f6b52'], ['red', 'Red', '#b3261e'], ['gold', 'Gold', '#b7791f']];
 const taka = n => '৳ ' + Number(n || 0).toLocaleString('en-US');
@@ -19,7 +20,11 @@ export function CampaignForm({ tpls, onDone }) {
   const tplSel = useMemo(() => tpls.find(t => t.id === f.tpl), [tpls, f.tpl]);
 
   useEffect(() => { if (!f.tpl && tpls[0]) setF(v => ({ ...v, tpl: tpls[0].id })); }, [tpls, f.tpl]);
-  useEffect(() => { const t = setTimeout(() => api.get('/products?q=' + encodeURIComponent(q)).then(setFound).catch(() => setFound([])), 250); return () => clearTimeout(t); }, [q]);
+  useEffect(() => {
+    let stale = false; // an answer for earlier text must not replace the list for the current one
+    const t = setTimeout(() => api.get('/products?q=' + encodeURIComponent(q)).then(r => { if (!stale) setFound(r); }).catch(() => { if (!stale) setFound([]); }), 250);
+    return () => { stale = true; clearTimeout(t); };
+  }, [q]);
 
   const design = useMemo(() => ({ kicker: f.kicker, headline: f.headline, hero: f.hero, cta: f.cta, ctaUrl: f.ctaUrl, products: picked.map(p => p.id) }), [f.kicker, f.headline, f.hero, f.cta, f.ctaUrl, picked]);
   const seq = useRef(0);
@@ -30,14 +35,17 @@ export function CampaignForm({ tpls, onDone }) {
   }, [f.subjA, f.body, f.tpl, design]);
 
   const toggle = p => setPicked(l => (l.some(x => x.id === p.id) ? l.filter(x => x.id !== p.id) : l.length < 8 ? [...l, p] : l));
-  const create = async e => {
-    e.preventDefault(); setErr(''); setMsg('');
+  const [busy, once] = useBusy();
+  const create = e => { e.preventDefault(); return once(async () => {
+    setErr(''); setMsg('');
     try {
-      const c = await api.post('/campaigns', { name: f.name, tpl: f.tpl, subjA: f.subjA, subjB: f.subjB, aud: f.aud, when: f.when, body: f.body, design });
+      // the date box gives a time without a zone; sent as it is, a server on UTC would send the campaign 6 hours late
+      const when = f.when ? new Date(f.when).toISOString() : '';
+      const c = await api.post('/campaigns', { name: f.name, tpl: f.tpl, subjA: f.subjA, subjB: f.subjB, aud: f.aud, when, body: f.body, design });
       setMsg(c.status === 'Sent' ? `✓ Recorded for ${c.sent} subscriber${c.sent === 1 ? '' : 's'}` : '✓ Scheduled for ' + fmtTime(c.at));
       setF(v => ({ ...v, name: '', subjA: '', subjB: '', when: '', kicker: '', headline: '', body: '' })); setPicked([]); onDone();
     } catch (er) { setErr(er.message); }
-  };
+  }); };
 
   return (
     <div className="em-cf">
@@ -90,7 +98,7 @@ export function CampaignForm({ tpls, onDone }) {
         <label className="em-cf-lbl">Audience<select value={f.aud} onChange={set('aud')} className="em-cf-inp"><option value="offers">Subscribers who want offers</option><option value="festivals">Subscribers who want festival campaigns</option><option value="tips">Subscribers who want health tips</option><option value="all">All confirmed subscribers</option></select></label>
         <label className="em-cf-lbl">Schedule <span className="em-cf-hint">Leave empty to send now</span><input type="datetime-local" value={f.when} onChange={set('when')} className="em-cf-inp" /></label>
         {msg && <span className="em-cf-msg">{msg}</span>}{err && <span className="em-cf-msg em-cf-msg--err">{err}</span>}
-        <button className="em-cf-submit">Schedule / send campaign</button>
+        <button className="em-cf-submit" disabled={busy}>{busy ? 'Saving…' : 'Schedule / send campaign'}</button>
         <span className="em-cf-foot">Logo, unsubscribe and preference links are added automatically. Only confirmed subscribers receive it.</span>
       </form>
       <div className="em-cf-card em-cf-preview">

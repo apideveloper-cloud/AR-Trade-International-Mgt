@@ -17,14 +17,15 @@ const today = () => ymd(new Date()); // the date in Dhaka (UTC+6), not UTC
 const INITIAL = () => ({ title: '', slug: '', category: '', excerpt: '', cover: '', status: 'Draft', date: today(), metaTitle: '', metaDesc: '', metaKeywords: '', noindex: false });
 const fromRecord = r => ({ title: r.title, slug: r.slug, category: r.category, excerpt: r.excerpt, cover: r.cover, status: r.status, date: r.date, metaTitle: r.metaTitle, metaDesc: r.metaDesc, metaKeywords: r.metaKeywords, noindex: r.noindex });
 const folderOf = f => 'blog/' + (f.category.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'general');
-const slugOf = title => title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
+// \p{M} keeps Bangla vowel signs (the same rule as the server's slug)
+const slugOf = title => title.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
 const IMG_TYPES = 'image/png,image/jpeg,image/gif,image/webp';
 
 /** Create / edit one article. The body is a small rich-text editor; the server sanitises it again on save. */
 export function BlogEditor({ id, cats, onDone }) {
   const tr = useT();
   const [slugTouched, setSlugTouched] = useState(false);
-  const { f, set, patch, loading, loadErr, busy, setBusy, upl, msg, setMsg, ed, cmd, addImage, setCover } = useRichEditor({
+  const { savedSlug, keep, syncSeo, f, set, patch, loading, loadErr, busy, setBusy, upl, msg, setMsg, ed, cmd, addImage, setCover } = useRichEditor({
     id, endpoint: '/blog', initial: INITIAL(), fromRecord, folderOf, onLoaded: () => setSlugTouched(true)
   });
 
@@ -34,7 +35,7 @@ export function BlogEditor({ id, cats, onDone }) {
       const body = { ...f, status: status || f.status, body: ed.current.innerHTML };
       const r = id ? await adm.put('/blog/' + id, body) : await adm.post('/blog', body);
       setMsg({ t: (status || f.status) === 'Published' ? 'Saved and published.' : 'Saved as draft.' });
-      if (!id) onDone(r.id); else set('slug', r.slug);
+      if (!id) onDone(r.id); else { set('slug', r.slug); keep({ ...body, slug: r.slug }); }
       if (status) set('status', status);
     } catch (e) { setMsg({ err: true, t: e.message }); }
     setBusy(false);
@@ -87,7 +88,7 @@ export function BlogEditor({ id, cats, onDone }) {
         </div>
         <details className="a-card adbr-adv">
           <summary><b>{tr('Advanced SEO')}</b></summary>
-          {id && f.slug ? <SeoItemEditor type="blog" id={f.slug} mode="advanced" /> : <small>{tr('Save first to edit advanced SEO')}</small>}
+          {id && savedSlug ? <SeoItemEditor type="blog" id={savedSlug} mode="advanced" onChanged={syncSeo} /> : <small>{tr('Save first to edit advanced SEO')}</small>}
         </details>
         <div className="a-card">
           <h3>{tr('Details')}</h3>

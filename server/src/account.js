@@ -4,7 +4,7 @@ import { pool } from './db.js';
 import { digits, fail, parseJson, wrap, checkPassword, readCustomer, sessionCookie, str, verifyPassword } from './util.js';
 import { limit } from './middleware/security.js';
 import { cancelOrder } from './flow.js';
-import { normPhone } from './routes/auth.js';
+import { isPlaceholderEmail, normPhone } from './routes/auth.js';
 
 const router = Router();
 
@@ -45,12 +45,13 @@ router.put('/profile', wrap(async (req, res) => {
   const area = ['inside', 'suburb', 'outside'].includes(b.area) ? b.area : req.user.area;
   const email = (str(b.email).trim().toLowerCase().slice(0, 160)) || req.user.email;
   if (email !== req.user.email) {
-    if (!/^\S+@\S+\.\S+$/.test(email)) throw fail(400, 'Enter a valid email');
+    if (!/^\S+@\S+\.\S+$/.test(email) || isPlaceholderEmail(email)) throw fail(400, 'Enter a valid email');
     const [ex] = await pool.query('SELECT id FROM users WHERE email = ? AND id <> ?', [email, req.user.id]);
     if (ex.length) throw fail(409, 'That email is already used by another account');
   }
   const phone = digits(b.phone) ? normPhone(b.phone) : req.user.phone; // same stored form as sign-up and sign-in (01XXXXXXXXX); an empty box keeps the number, so a phone-only account cannot lock itself out
   if (phone && phone !== req.user.phone) {
+    if (!/^01\d{9}$/.test(phone)) throw fail(400, 'Enter a valid mobile number (01XXXXXXXXX)'); // the same rule as sign-up
     const [ex] = await pool.query('SELECT id FROM users WHERE phone = ? AND id <> ?', [phone, req.user.id]);
     if (ex.length) throw fail(409, 'That mobile number is already used by another account');
   }
@@ -89,8 +90,11 @@ router.put('/addresses/:id/default', wrap(async (req, res) => {
 }));
 router.delete('/addresses/:id', wrap(async (req, res) => {
   await pool.query('DELETE FROM user_addresses WHERE id = ? AND user_id = ?', [req.params.id, req.user.id]);
-  const [[first]] = await pool.query('SELECT id FROM user_addresses WHERE user_id = ? ORDER BY id LIMIT 1', [req.user.id]);
-  if (first) await pool.query('UPDATE user_addresses SET is_default = 1 WHERE id = ? AND NOT EXISTS (SELECT 1 FROM (SELECT id FROM user_addresses WHERE user_id = ? AND is_default = 1) d)', [first.id, req.user.id]);
+  const [[first]] = await pool.query('SELECT * FROM user_addresses WHERE user_id = ? ORDER BY id LIMIT 1', [req.user.id]);
+  if (first) {
+    const [u] = await pool.query('UPDATE user_addresses SET is_default = 1 WHERE id = ? AND NOT EXISTS (SELECT 1 FROM (SELECT id FROM user_addresses WHERE user_id = ? AND is_default = 1) d)', [first.id, req.user.id]);
+    if (u.affectedRows) await pool.query('UPDATE users SET address = ? WHERE id = ?', [`${first.line}, ${first.area}, ${first.thana}, ${first.district}`, req.user.id]); // the default changed, so the account address follows it
+  }
   res.json({ ok: true });
 }));
 

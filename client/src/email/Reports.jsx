@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useApiData } from '../admin/hooks/useApiData.js';
+import { downloadCsv } from '../admin/fieldKit.jsx';
 import { mktApi as api } from '../admin/adminApi.js';
 import { fmt, fmtDate } from '../api.js';
 import { Note, NoProvider, PanelHead } from './EmailParts.jsx';
@@ -14,15 +15,11 @@ const bar = (v, max, c) => (v == null ? <span className="em-dim">{dash}</span> :
 ));
 
 export default function Reports() {
-  const [d, setD] = useState(null);
-  useEffect(() => { api.get('/reports').then(setD).catch(() => {}); }, []);
-  if (!d) return <span className="spin" />;
+  const { data: d, error } = useApiData(() => api.get('/reports'));
+  if (!d) return error ? <div className="a-msg err">{error}</div> : <span className="spin" />;
   const T = d.totals;
   const kpis = [['Emails sent', T.sent.toLocaleString('en-US'), `${d.campaignsSent} campaigns sent`], ['Open rate', d.hasTracking ? pct(T.opens, T.sent) + '%' : dash, d.hasTracking ? T.opens + ' opens' : 'Needs provider tracking'], ['Click rate', d.hasTracking ? pct(T.clicks, T.sent) + '%' : dash, d.hasTracking ? T.clicks + ' clicks' : 'Needs provider tracking'], ['Unsubscribes', String(d.unsubscribed), 'Recorded in the preference log'], ['Revenue from email', T.revenue ? fmt(T.revenue) : dash, 'From results you enter']];
-  const exportCsv = () => {
-    const rows = [['name', 'type', 'sent', 'opens', 'clicks', 'unsubscribes', 'revenue_bdt'], ...d.rows.map(r => [r.name, r.kind, r.sent, r.opens ?? '', r.clicks ?? '', r.unsubs, r.revenue ?? ''])];
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map(x => x.map(y => { const s = String(y); return '"' + (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s) ? "'" : '') + s.replace(/"/g, '""') + '"'; }).join(',')).join('\n')], { type: 'text/csv' })); a.download = 'ar-email-report.csv'; a.click();
-  };
+  const exportCsv = () => downloadCsv('ar-email-report.csv', ['name', 'type', 'sent', 'opens', 'clicks', 'unsubscribes', 'revenue_bdt'], d.rows.map(r => [r.name, r.kind, r.sent, r.opens, r.clicks, r.unsubs, r.revenue]));
   return (
     <>
       <NoProvider connected={d.connected} />

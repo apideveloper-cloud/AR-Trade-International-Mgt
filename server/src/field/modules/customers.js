@@ -7,7 +7,8 @@
 import { Router } from 'express';
 import { pool, guard, guardRole, wrap, fail, digits } from '../common.js';
 import { customerOut, duesByCustomer } from '../crm_util.js';
-import { pageOf, addRange, addSearch, whereOf, wantsPage } from '../../listing.js';
+import { addBdRange } from '../sales_util.js';
+import { pageOf, addSearch, whereOf, wantsPage } from '../../listing.js';
 
 const router = Router();
 const str = (v, n) => String(v ?? '').trim().slice(0, n);
@@ -20,7 +21,7 @@ router.get('/', guard(), wrap(async (req, res) => {
     const { size, page, offset } = pageOf(req);
     const cond = [], args = [];
     if (kind === 'active') cond.push("kind <> 'Upcoming'"); else if (kind === 'upcoming') cond.push("kind = 'Upcoming'");
-    addRange(cond, args, 'created_at', req, {});
+    addBdRange(cond, args, 'CONVERT_TZ(created_at, @@session.time_zone, "+00:00")', req);
     const sc = [], sa = [];
     addSearch(sc, sa, ['name', 'contact_person', 'area', 'phone'], q);
     if (sc.length) {

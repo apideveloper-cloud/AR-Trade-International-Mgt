@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { fld, useTable } from '../../adminApi.js';
+import { fldAllTime, useTable } from '../../adminApi.js';
 import { HBars } from '../../charts.jsx';
 import { ListFilter, periodOf } from '../../ListFilter.jsx';
 import { Empty, Pager, Summary, Toolbar, alertBox } from '../../ui.jsx';
@@ -14,7 +14,7 @@ export function AccReports() {
   const [type, setType] = useState('sales');
   const [period, setPeriod] = useState('month');
   const sm = useFld(`/reports/summary?type=${type}&period=${period}`);
-  const t = useTable('/reports/export', { name: 'sales', size: 25, ...periodOf('month') }, [], fld);
+  const t = useTable('/reports/export', { name: 'sales', size: 25, ...periodOf('month') }, [], fldAllTime);
   const r = t.data, name = t.params.name;
   const [busy, setBusy] = useState(false);
   const csv = async () => {
@@ -22,7 +22,7 @@ export function AccReports() {
     try {
       const { page: _p, size: _s, ...rest } = t.params;
       const qs = new URLSearchParams(Object.entries({ ...rest, format: 'json' }).filter(([, v]) => v !== '' && v != null));
-      const all = await fld.get('/reports/export?' + qs);
+      const all = await fldAllTime.get('/reports/export?' + qs);
       downloadCsv(`${name}-${t.params.from || 'all'}_${t.params.to || 'all'}.csv`, all.columns, all.rows);
     } catch (e) { alertBox(tr(e.message)); }
     setBusy(false);
@@ -43,7 +43,7 @@ export function AccReports() {
       </section>
       <ListFilter t={t} noun="row" title={r.title ? tr('Search {name}', { name: tr(r.title).toLowerCase() }) : tr('Search report')} search={{ placeholder: 'Search this report…' }} range={{ label: 'Report date', def: 'month' }} />
       <Toolbar t={t} search={false}>
-        {r.title && <b>{tr(r.title)}</b>}{r.period && <span className="fd-sub">{tr(r.period)}</span>}
+        {r.title && <b>{tr(r.title)}</b>}{r.period && <span className="fd-sub">{tr(!t.params.from && !t.params.to ? 'All time' : r.period)}</span>}
         <button type="button" className="a-mini" style={{ width: 'auto', flex: 'none' }} disabled={busy || !r.total} onClick={csv}>{busy ? tr('Preparing…') : tr('⤓ Download CSV')}</button>
       </Toolbar>
       <section className="a-card">

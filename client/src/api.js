@@ -28,8 +28,12 @@ const write = (method, url, body) => call(method, url, body);
 export const api = {
   get,
   post: (url, body) => write('POST', url, body),
-  put: (url, body) => write('PUT', url, body)
+  put: (url, body) => write('PUT', url, body),
+  del: (url, body) => write('DELETE', url, body)
 };
+
+/** A quick account made from an order has a made-up address (…@noemail.invalid, see the server's auth routes): it is never shown or pre-filled. */
+export const realEmail = e => (/@noemail\.invalid$/i.test(e || '') ? '' : e || '');
 
 /** Copies text to the clipboard; resolves true/false and never rejects (the Clipboard API is missing or refused on plain http and some browsers). */
 export const copyText = text => { try { return Promise.resolve(navigator.clipboard.writeText(text)).then(() => true, () => false); } catch { return Promise.resolve(false); } };

@@ -15,8 +15,11 @@ export function setBootCache(payload) {
   return bootCache;
 }
 
-/** Any write (an order takes stock, staff change a price) throws the kept catalogue away; chat messages change nothing in it. */
+/** The two price checks of the checkout are POSTs that only read. (Staff quotations live under /quotes and are not meant here.) */
+const READ_ONLY_POSTS = ['/quote', '/delivery/quote'];
+
+/** Any write (an order takes stock, staff change a price) throws the kept catalogue away; chat messages and price checks change nothing in it. */
 export function invalidateBootCacheOnWrite(req, res, next) {
-  if (req.method !== 'GET' && !req.path.startsWith('/chat')) bootCache = null;
+  if (req.method !== 'GET' && !req.path.startsWith('/chat') && !READ_ONLY_POSTS.includes(req.path.toLowerCase().replace(/\/$/, ''))) bootCache = null;
   next();
 }

@@ -12,7 +12,7 @@ export function ResetLinkModal({ link, onClose }) {
   return (
     <Modal kicker={tr('Password reset')} title={tr('Reset link for {name}', { name: link.name })} onClose={onClose}
       footer={<>
-        <button type="button" className="a-btn sm" onClick={() => { navigator.clipboard?.writeText(link.url)?.catch(() => {}); setCopied(true); setTimeout(() => setCopied(false), 2000); }}>{copied ? tr('Copied ✓') : tr('Copy link')}</button>
+        <button type="button" className="a-btn sm" onClick={async () => { try { await navigator.clipboard.writeText(link.url); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* clipboard refused: the link is in the box below to copy by hand */ } }}>{copied ? tr('Copied ✓') : tr('Copy link')}</button>
         <a className="a-btn ghost sm" target="_blank" rel="noreferrer" href={`https://wa.me/88${String(link.phone || '').replace(/\D/g, '')}?text=${encodeURIComponent(`AR Trade: set a new password here (valid ${link.hours || 24} hours): ` + link.url)}`}>{tr('Send on WhatsApp')}</a>
         <button type="button" className="a-btn ghost sm" onClick={onClose}>{tr('Close')}</button>
       </>}>

@@ -185,9 +185,11 @@ export function mountOrderRoutes(router, guard) {
   }));
 
   router.delete('/orders/:id', guard('orders.delete'), wrap(async (req, res) => {
-    const [[o]] = await pool.query('SELECT status FROM orders WHERE id = ?', [req.params.id]);
+    const [[o]] = await pool.query('SELECT status, cod_collected, cod_deposited_at FROM orders WHERE id = ?', [req.params.id]);
     if (!o) throw fail(404, 'Order not found');
     if (o.status !== 'Cancelled') throw fail(400, 'Only cancelled orders can be deleted. Cancel it first so the stock goes back.');
+    // a returned order also shows as Cancelled; while the rider still holds its cash, deleting it would erase that money from the books
+    if (o.cod_collected > 0 && !o.cod_deposited_at) throw fail(409, 'The cash collected for this order is not deposited yet. Confirm the rider\'s deposit first.');
     await pool.query('DELETE FROM orders WHERE id = ?', [req.params.id]);
     res.json({ ok: true });
   }));

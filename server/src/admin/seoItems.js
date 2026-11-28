@@ -59,7 +59,11 @@ export async function changeSlug(db, type, id, newSlug, who = '', { source = 'ed
   if (dup.length) throw fail(409, 'This web address is already used by another ' + (type === 'product' ? 'product' : type === 'blog' ? 'article' : 'page'));
   await db.query(`UPDATE ${table} SET slug = ? WHERE id = ?`, [n.slug, it.row.id]);
   const byKey = type !== 'product';
-  if (byKey) await db.query('UPDATE seo_meta SET entity_id = ? WHERE entity_type = ? AND entity_id = ?', [n.slug, type, old]);
+  if (byKey) {
+    // no item has the new address (checked above), so SEO settings stored under it belonged to a deleted one: they would block the move (one row per address)
+    await db.query('DELETE FROM seo_meta WHERE entity_type = ? AND entity_id = ? AND entity_id <> ?', [type, n.slug, old]);
+    await db.query('UPDATE seo_meta SET entity_id = ? WHERE entity_type = ? AND entity_id = ?', [n.slug, type, old]);
+  }
   const url = urlFor(type, { ...it.row, slug: n.slug });
   let redirect = null;
   if (old) {

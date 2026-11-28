@@ -14,7 +14,7 @@ function setMeta(n, v) {
 export function useProductSeo(p, full) {
   useEffect(() => {
     if (!p) return undefined;
-    const own = full && full.id === p.id ? full : null; // right after moving to another product the previous record is still here
+    const own = full && full.id === p.id ? full : null;
     document.title = own?.metaTitle || `${p.name} | AR Trade International`;
     if (own?.metaDesc) setMeta('description', own.metaDesc);
     if (own?.metaKeywords) setMeta('keywords', own.metaKeywords);
@@ -66,19 +66,19 @@ export function useFullRecord(pid) {
     api.get('/products/' + pid).then(d => { if (live) setFull(d); }).catch(() => { if (live) setFull(null); });
     return () => { live = false; };
   }, [pid]);
-  return full;
+  return full && full.id === pid ? full : null; // right after moving to another product the previous record is still in state
 }
 
 /** Reviews for a product (reloaded when the user changes) plus a `reload` for after a review is submitted. */
 export function useReviews(pid, userId) {
-  const [rv, setRv] = useState(null);
-  const reload = () => (pid ? api.get(`/products/${pid}/reviews`).then(setRv).catch(() => setRv(null)) : null);
+  const [rv, setRv] = useState({ pid: null, d: null }); // tagged with its product, so another product's reviews are never drawn
+  const reload = () => (pid ? api.get(`/products/${pid}/reviews`).then(d => setRv({ pid, d })).catch(() => setRv({ pid, d: null })) : null);
   useEffect(() => {
-    setRv(null);
+    setRv({ pid: null, d: null });
     if (!pid) return undefined;
     let live = true;
-    api.get(`/products/${pid}/reviews`).then(d => { if (live) setRv(d); }).catch(() => { if (live) setRv(null); });
+    api.get(`/products/${pid}/reviews`).then(d => { if (live) setRv({ pid, d }); }).catch(() => { if (live) setRv({ pid, d: null }); });
     return () => { live = false; };
   }, [pid, userId]);
-  return [rv, reload];
+  return [rv.pid === pid ? rv.d : null, reload];
 }

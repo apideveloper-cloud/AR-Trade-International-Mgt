@@ -42,8 +42,13 @@ export function shareRoutes(router) {
   router.post('/:id/share', guard(MANAGE), wrap(async (req, res) => {
     const [[r]] = await pool.query('SELECT id, share_token FROM quotations WHERE id = ?', [req.params.id]);
     if (!r) throw fail(404, 'Quotation not found');
-    const token = r.share_token || crypto.randomBytes(24).toString('hex');
-    if (!r.share_token) await pool.query('UPDATE quotations SET share_token = ? WHERE id = ?', [token, r.id]);
+    let token = r.share_token;
+    if (!token) {
+      // only the first writer wins, so two clicks at once cannot replace a link that was just handed out
+      await pool.query('UPDATE quotations SET share_token = ? WHERE id = ? AND share_token IS NULL', [crypto.randomBytes(24).toString('hex'), r.id]);
+      const [[saved]] = await pool.query('SELECT share_token FROM quotations WHERE id = ?', [r.id]);
+      token = saved.share_token;
+    }
     await pool.query("UPDATE quotations SET status = 'Sent' WHERE id = ? AND status = 'Draft'", [r.id]);
     res.json({ token });
   }));

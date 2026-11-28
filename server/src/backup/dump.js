@@ -24,6 +24,12 @@ export function openGzipFile(file) {
   };
 }
 
+/**
+ * A JSON column is dumped as the text the server holds. The charset must be named: without it mysql2 reads the bytes as BINARY, every
+ * non-English character (Bangla, ৳, –) is saved garbled, a restore brings the garbled text back, and mysql2 warns once per value.
+ */
+export const dumpTypeCast = (field, next) => (field.type === 'JSON' ? field.string('utf8') : next());
+
 /** Writes the whole database to `file` (gzip). Resolves to { tables, rows }. */
 export async function dumpDb(file) {
   const conn = await pool.getConnection();
@@ -48,7 +54,7 @@ export async function dumpDb(file) {
       const [pk] = await conn.query("SELECT COLUMN_NAME c FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = 'PRIMARY' ORDER BY ORDINAL_POSITION", [t]);
       const order = pk.length ? ' ORDER BY ' + pk.map(p => mysql.escapeId(p.c)).join(', ') : '';
       for (let off = 0; ; off += BATCH) {
-        const [data, fields] = await conn.query({ sql: `SELECT * FROM ${id}${order} LIMIT ${BATCH} OFFSET ${off}`, dateStrings: true, typeCast: (f, next) => (f.type === 'JSON' ? f.string() : next()) });
+        const [data, fields] = await conn.query({ sql: `SELECT * FROM ${id}${order} LIMIT ${BATCH} OFFSET ${off}`, dateStrings: true, typeCast: dumpTypeCast });
         if (!data.length) break;
         const cols = fields.map(f => mysql.escapeId(f.name)).join(', ');
         await put(`INSERT INTO ${id} (${cols}) VALUES\n${data.map(r => '(' + fields.map(f => mysql.escape(r[f.name])).join(',') + ')').join(',\n')};\n`);

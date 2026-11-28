@@ -2,6 +2,7 @@
 // Pure helpers + one small stateful queue. No timers or database access at import; everything outside is injectable for tests.
 import crypto from 'node:crypto';
 import { productPath } from './slug.js';
+import { bustSeo } from './seoBust.js';
 
 export const INDEXNOW_ENDPOINT = 'https://api.indexnow.org/indexnow';
 export const DEBOUNCE_MS = 60000;
@@ -182,9 +183,6 @@ export function submitAllBatches(urls, host, size = 5000) {
 export function _resetIndexNowState() { queue = null; skipNote = ''; cfg.host = ''; cfg.key = ''; }
 
 // ---------- default dependencies (loaded lazily so tests never touch the database) ----------
-async function bustAll() {
-  try { const m = await import('./seo.js'); if (typeof m.bustSeo === 'function') await m.bustSeo(); if (typeof m.markSitemapDirty === 'function') m.markSitemapDirty(); } catch { /* optional */ }
-}
 async function dbQuery(sql, params) { const { pool } = await import('./db.js'); const [rows] = await pool.query(sql, params); return rows; }
 async function readSettings() {
   const { mergeSeoSettings } = await import('./seoSettings.js');
@@ -196,7 +194,7 @@ async function readSettings() {
 
 /** Builds the middleware. deps are injectable: bust(), getSettings(), query(sql, params), queue. */
 export function makeAfterAdminWrite(deps = {}) {
-  const bust = deps.bust || bustAll;
+  const bust = deps.bust || bustSeo; // also marks the sitemaps and the feed as changed
   const getSettings = deps.getSettings || readSettings;
   const query = deps.query || dbQuery;
   return function afterAdminWrite(req, res, next) {

@@ -1,12 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useApiData } from '../admin/hooks/useApiData.js';
 import { hubApi as hub } from '../admin/adminApi.js';
 import { fmt } from '../api.js';
 import './hubInline.css';
 
 export default function Branches() {
-  const [d, setD] = useState(null);
-  useEffect(() => { hub.get('/branches').then(setD).catch(() => {}); }, []);
-  if (!d) return <span className="spin" />;
+  const { data: d, error } = useApiData(() => hub.get('/branches'));
+  if (!d) return error ? <div className="a-msg err">{error}</div> : <span className="spin" />;
   return (
     <>
       <div className="hbr">{d.branches.map(b => <div key={b.id}><b className="hxi-brname">⌂ {b.name}</b><span className="hxi-brarea">{b.area}</span><b className="hxi-brcount">{b.riders} riders · {b.active} active orders</b></div>)}</div>

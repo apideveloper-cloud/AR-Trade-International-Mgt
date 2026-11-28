@@ -34,6 +34,8 @@ router.get('/', guard(), wrap(async (req, res) => {
   const now = Date.now();
   const per = Object.fromEntries(dates.map(d => [d, { firstIn: null, ms: 0, overtimeMs: 0 }]));
   let openIn = null;
+  // a clock-in that was never closed counts up to now, but not past the end of its own day
+  const closeForgotten = () => { close(openIn, Math.min(now, dayStartUtc(bdDate(openIn)) + DAY)); openIn = null; };
   const close = (inAt, outAt) => {
     const d = per[bdDate(inAt)];
     if (!d) return;
@@ -43,6 +45,8 @@ router.get('/', guard(), wrap(async (req, res) => {
   };
   for (const r of rows) {
     const at = Date.parse(r.at);
+    // a forgotten clock-out must not swallow the next day: that day's clock-in is allowed (core/attendance.js) and counts on its own
+    if (openIn !== null && bdDate(at) !== bdDate(openIn)) closeForgotten();
     if (r.type === 'Clocked In') {
       if (openIn === null) {
         openIn = at;
@@ -51,7 +55,7 @@ router.get('/', guard(), wrap(async (req, res) => {
       }
     } else if (openIn !== null) { close(openIn, at); openIn = null; }
   }
-  if (openIn !== null) close(openIn, Math.min(now, dayStartUtc(bdDate(openIn)) + DAY)); // still clocked in: counts up to now
+  if (openIn !== null) closeForgotten(); // still clocked in: counts up to now
 
   const onLeave = d => leave.some(l => l.f <= d && l.t >= d);
   let seconds = 0, overtime = 0, present = 0, late = 0, workdays = 0;

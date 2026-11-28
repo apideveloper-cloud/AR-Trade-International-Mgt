@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { api } from '../../api.js';
+import { api, realEmail } from '../../api.js';
 import Deadline from './Deadline.jsx';
 import CvUpload from './CvUpload.jsx';
 
@@ -35,7 +35,7 @@ export default function ApplyForm({ j, user, onDone }) {
       <label className="jlbl">Full name<input className="jfield" name="name" required defaultValue={user?.name} /></label>
       <div className="cr-grid2">
         <label className="jlbl">Mobile<input className="jfield" name="phone" required defaultValue={user?.phone} placeholder="01XXXXXXXXX" /></label>
-        <label className="jlbl">Email<input className="jfield" type="email" name="email" defaultValue={user?.email} /></label>
+        <label className="jlbl">Email<input className="jfield" type="email" name="email" defaultValue={realEmail(user?.email)} /></label>
         <label className="jlbl">Experience<input className="jfield" name="exp" placeholder="e.g. 2 years" /></label>
         <label className="jlbl">Expected salary (৳)<input className="jfield" type="number" name="salary" /></label>
       </div>

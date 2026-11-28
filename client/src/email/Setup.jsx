@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useApiData } from '../admin/hooks/useApiData.js';
 import { mktApi as api } from '../admin/adminApi.js';
 import { Note, PanelHead, Pill } from './EmailParts.jsx';
 import { act } from './emailShared.js';
@@ -6,19 +7,17 @@ import { act } from './emailShared.js';
 const RULES = [['✓', 'Double opt-in only', 'Nobody is added until they click the confirmation link.'], ['✓', 'One-click unsubscribe', 'Every email carries unsubscribe and preference links; it takes effect immediately.'], ['✓', 'Preferences respected', 'Campaigns only reach people who allow that type of email.'], ['✓', 'Consent is logged', 'Date, time, source and IP are kept for every signup.'], ['✓', 'No sharing or selling', 'The list is never shared or sold.'], ['!', 'Authenticate your domain', 'SPF, DKIM and DMARC keep your emails out of spam.']];
 
 export default function Setup() {
-  const [d, setD] = useState(null);
+  const { data: d, error, reload: load } = useApiData(() => api.get('/setup'));
   const [saved, setSaved] = useState('');
   const [checking, setChecking] = useState(false);
-  const load = () => api.get('/setup').then(setD).catch(() => {});
-  useEffect(() => { load(); }, []);
-  if (!d) return <span className="spin" />;
+  if (!d) return error ? <div className="a-msg err">{error}</div> : <span className="spin" />;
   const pick = n => act(() => api.put('/setup', { provider: n }), load);
   const save = async e => {
     e.preventDefault();
     const form = e.currentTarget, f = Object.fromEntries(new FormData(form).entries());
     try { await api.put('/setup', f); setSaved('✓ Saved'); form.apiKey.value = ''; load(); } catch (er) { setSaved(er.message); }
   };
-  const check = async () => { setChecking(true); try { await api.post('/setup/check-dns'); await load(); } finally { setChecking(false); } };
+  const check = async () => { setChecking(true); await act(() => api.post('/setup/check-dns')); await load(); setChecking(false); };
   return (
     <>
       <div className="em-setup-layout">

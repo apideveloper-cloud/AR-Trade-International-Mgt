@@ -2,7 +2,7 @@
 import { Router } from 'express';
 import { pool } from '../db.js';
 import { guard } from '../admin.js';
-import { D, fail, int, iso, nextSeq, text, today, tx, wrap } from '../util.js';
+import { D, fail, int, iso, text, today, tx, wrap, seedSeq, takeSeq } from '../util.js';
 import { addRange, addSearch, whereOf } from '../listing.js';
 import { VIEW, MANAGE } from './constants.js';
 import { noteCatalogChange } from '../growth/changeHooks.js';
@@ -30,13 +30,14 @@ router.post('/damages', guard(MANAGE), wrap(async (req, res) => {
   if (!productId || qty <= 0) throw fail(400, 'Choose the product and how many were damaged');
   const reason = text(b.reason, 300);
   if (!reason) throw fail(400, 'Write what happened (broken in transit, expired, water damage…)');
+  await seedSeq('stock_dmg', 'stock_damages', 'DMG-', 1000);
   const id = await tx(async conn => {
     const [[p]] = await conn.query('SELECT id, name FROM products WHERE id = ?', [productId]);
     if (!p) throw fail(404, 'Product not found');
     const [[last]] = await conn.query("SELECT unit_cost FROM stock_moves WHERE product_id = ? AND kind = 'Purchase' ORDER BY id DESC LIMIT 1", [productId]);
     const cost = b.unitCost != null && b.unitCost !== '' ? int(b.unitCost) : (last?.unit_cost || 0);
     const vendor = b.vendorId ? (await vendorOf(conn, b.vendorId)).id : null;
-    const id = await nextSeq('stock_dmg', 'stock_damages', 'DMG-', 1000);
+    const id = await takeSeq(conn, 'stock_dmg', 'DMG-');
     await move(conn, { productId, delta: -qty, kind: 'Damage', ref: id, cost, note: reason, by });
     await conn.query('INSERT INTO stock_damages (id, product_id, name, qty, unit_cost, reason, vendor_id, damaged_on, staff_name) VALUES (?,?,?,?,?,?,?,?,?)', [id, productId, p.name, qty, cost, reason, vendor, iso(b.date, today()), by]);
     return id;

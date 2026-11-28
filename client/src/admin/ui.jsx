@@ -4,6 +4,7 @@ import { useDebouncedCallback } from './hooks/useDebouncedCallback.js';
 import { useDialog } from './hooks/useDialog.js';
 import { pressKeys } from './hooks/pressKeys.js';
 import { useT } from './i18n/lang.jsx';
+import { TypedInput } from './TypedInput.jsx';
 import './i18n/dict/common.js';
 import './i18n/dict/shell.js';
 
@@ -23,7 +24,7 @@ export function Toolbar({ t, search = true, filters = [], sizes = [10, 25, 50, 1
   const to = Math.min(params.page * params.size, data.total);
   return (
     <div className={'a-bar' + (search ? '' : ' slim')}>
-      {search && <label className="q"><span style={{ color: '#8a8f9b' }}>⌕</span><input defaultValue={params.q} key={params.q === '' ? 'empty' : 'q'} onChange={e => typed(e.target.value)} placeholder={tr('Search…')} aria-label={tr('Search…')} /></label>}
+      {search && <label className="q"><span style={{ color: '#8a8f9b' }}>⌕</span><TypedInput value={params.q} onType={typed} placeholder={tr('Search…')} aria-label={tr('Search…')} /></label>}
       {filters.map(f => (
         <select key={f.key} title={tr(f.label)} value={params[f.key] || ''} onChange={e => set({ [f.key]: e.target.value })}>
           <option value="">{tr(f.label)}</option>{f.options.map(o => <option key={o.v ?? o} value={o.v ?? o}>{tr(o.t ?? o)}</option>)}
@@ -83,10 +84,13 @@ export function Modal({ kicker, title, onClose, onSubmit, children, footer, side
   const tr = useT();
   const box = useDialog(onClose);
   const titleId = useId();
+  // React bubbles "submit" to outer components, so a dialog opened from inside another form (New product from a purchase) must not submit that one too.
+  // A dialog without onSubmit never lets Enter reload the page.
+  const submit = e => { if (e.target !== e.currentTarget) return; if (onSubmit) onSubmit(e); else e.preventDefault(); };
   return (
     <>
       <div className={'a-scrim' + (cls ? ' ' + cls : '')} style={{ background: 'rgba(11,22,49,.55)' }} onClick={onClose} />
-      <form className={'a-modal' + (side ? ' slide' : '') + (narrow ? ' narrow' : '') + (cls ? ' ' + cls : '')} onSubmit={onSubmit} ref={box} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
+      <form className={'a-modal' + (side ? ' slide' : '') + (narrow ? ' narrow' : '') + (cls ? ' ' + cls : '')} onSubmit={submit} ref={box} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
         <div className="hd"><div><small>{kicker}</small><b id={titleId}>{title}</b></div><button type="button" className="a-x" aria-label={tr('Close')} onClick={onClose}>✕</button></div>
         <div className="bd">{children}</div>
         {footer && <div className="ft">{footer}</div>}

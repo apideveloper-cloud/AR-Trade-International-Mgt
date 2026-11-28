@@ -34,8 +34,8 @@ const out = r => ({
   decidedBy: r.decided_by_name || '', decidedAt: r.decided_at, createdAt: r.created_at
 });
 
-async function balances(staffId) {
-  const year = todayBD().slice(0, 4);
+/** Entitlement, used and left per type for one calendar year (this year unless told otherwise). */
+async function balances(staffId, year = todayBD().slice(0, 4)) {
   const [rows] = await pool.query(
     "SELECT type, SUM(days) used FROM field_leave_requests WHERE staff_id = ? AND status = 'Approved' AND from_date >= ? AND from_date < ? GROUP BY type", [staffId, `${year}-01-01`, `${Number(year) + 1}-01-01`]);
   const used = Object.fromEntries(rows.map(r => [r.type, Number(r.used)]));
@@ -54,6 +54,7 @@ router.post('/', guard(), wrap(async (req, res) => {
   if (!type) throw fail(400, 'Choose a leave type');
   if (!from || !to) throw fail(400, 'Choose the from and to dates');
   if (to < from) throw fail(400, 'The end date is before the start date');
+  if ((Date.parse(to) - Date.parse(from)) / DAY > 365) throw fail(400, 'One request can cover at most one year'); // days is a SMALLINT, and countDays walks every day
   if (reason.length < 3) throw fail(400, 'Write a short reason for the leave');
   const days = countDays(from, to);
   if (days < 1) throw fail(400, 'Those dates are only the weekly holiday (Friday)');
@@ -61,8 +62,10 @@ router.post('/', guard(), wrap(async (req, res) => {
     "SELECT COUNT(*) n FROM field_leave_requests WHERE staff_id = ? AND status IN ('Open','Approved') AND from_date <= ? AND to_date >= ?", [req.staff.id, to, from]);
   if (clash.n) throw fail(409, 'You already have a leave request on those dates');
   if (type !== 'Unpaid') {
-    const left = (await balances(req.staff.id)).find(b => b.type === type).left;
-    if (days > left) throw fail(400, `Only ${left} ${type.toLowerCase()} leave day(s) left this year`);
+    // the year the leave is in, not the year it is asked for: January leave requested in December uses next year's days
+    const year = from.slice(0, 4);
+    const left = (await balances(req.staff.id, year)).find(b => b.type === type).left;
+    if (days > left) throw fail(400, `Only ${left} ${type.toLowerCase()} leave day(s) left ${year === todayBD().slice(0, 4) ? 'this year' : 'in ' + year}`);
   }
   const [r] = await pool.query('INSERT INTO field_leave_requests (staff_id,type,from_date,to_date,days,reason) VALUES (?,?,?,?,?,?)', [req.staff.id, type, from, to, days, reason]);
   staffIdsByRole('manager', 'admin').then(ids => notify(ids.filter(i => i !== req.staff.id), {

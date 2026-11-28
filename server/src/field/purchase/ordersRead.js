@@ -1,7 +1,8 @@
 // Purchase order reads: the list (with the optional web-console search / paging / summary) and one full order.
 import { Router } from 'express';
 import { pool, fail, wrap, guardRole } from '../common.js';
-import { addRange, addSearch, pageOf, whereOf, wantsPage } from '../../listing.js';
+import { addSearch, pageOf, whereOf, wantsPage } from '../../listing.js';
+import { addBdRange } from '../sales_util.js';
 import { STATUS_KEY, STATUS_FILTER } from './calc.js';
 import { PO_SELECT, poOut, loadPo, seesAll } from './poOut.js';
 import { buyerRoles } from './requests.js';
@@ -14,7 +15,7 @@ router.get('/orders', guardRole(...buyerRoles), wrap(async (req, res) => {
   // optional (web console): ?q= (PO no., vendor, buyer, note), ?from= &to= (created day), ?page= &size= -> also rows (= the page), total (= matches) and
   // summary { count, by: { status: { n, grand } } } over everything matching q / dates (but not the status filter). No page: the same latest 60 as always.
   addSearch(where, args, ['p.id', 'v.name', 's.name', 'p.note'], req.query.q);
-  addRange(where, args, 'p.created_at', req);
+  addBdRange(where, args, 'CONVERT_TZ(p.created_at, @@session.time_zone, "+00:00")', req);
   const base = [...where], baseArgs = [...args];
   const st = STATUS_FILTER[req.query.status];
   if (st) { where.push('p.status = ?'); args.push(st); }

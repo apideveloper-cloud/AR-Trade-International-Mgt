@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { adm, dateF, dateTimeF, mktApi, slNo, useTable } from '../../adminApi.js';
-import { Pager, Pill, Summary, Toolbar, hueOf } from '../../ui.jsx';
+import { Pager, Pill, Summary, Toolbar, confirmBox, hueOf } from '../../ui.jsx';
 import { ListFilter } from '../../ListFilter.jsx';
 import { useApiData } from '../../hooks/useApiData.js';
 import { useBusy } from '../../hooks/useBusy.js';
-import { saveTextFile } from '../../hooks/download.js';
+import { downloadCsv } from '../../fieldKit.jsx';
 import { withAlert } from '../../hooks/withAlert.js';
 import { useT } from '../../i18n/lang.jsx';
 import '../../i18n/dict/shell.js';
@@ -23,9 +23,23 @@ export function Marketing() {
     const form = e.target;
     await runAdd(async () => { try { await adm.post('/subscribers', { email: form.email.value }); form.reset(); setErr(''); subs.reload(); } catch (er) { setErr(er.message); } });
   };
-  const remove = withAlert(async email => { await adm.del('/subscribers/' + encodeURIComponent(email)); subs.reload(); consents.reload(); });
+  const remove = withAlert(async email => {
+    if (!(await confirmBox(tr('Remove {email} from the subscriber list?', { email }), { danger: true, confirmLabel: tr('Remove') }))) return;
+    await adm.del('/subscribers/' + encodeURIComponent(email)); subs.reload(); consents.reload();
+  });
   const confirm = withAlert(async id => { await adm.put(`/consents/${id}/confirm`); consents.reload(); subs.reload(); });
-  const exportCsv = rows => saveTextFile('subscribers.csv', ['email,subscribed_at', ...rows.map(r => `${r.email},${r.created_at}`)].join('\n'));
+  const [exporting, runExport] = useBusy();
+  // every subscriber that matches the search and period, not only the page on screen (the server sends at most 100 at a time)
+  const exportCsv = () => runExport(withAlert(async () => {
+    const rows = [];
+    for (let page = 1; page <= 500; page++) {
+      const qs = new URLSearchParams(Object.entries({ ...subs.params, page, size: 100 }).filter(([, v]) => v !== '' && v != null));
+      const d = await adm.get('/subscribers?' + qs);
+      rows.push(...d.rows);
+      if (rows.length >= d.total || !d.rows.length) break;
+    }
+    downloadCsv('subscribers.csv', ['email', 'subscribed_at'], rows.map(r => [r.email, r.created_at]));
+  }));
   const sent = camps.filter(c => c.status === 'Sent').length;
 
   return (
@@ -60,7 +74,7 @@ export function Marketing() {
           <ListFilter t={subs} noun="subscriber" title="Search subscribers" search={{ placeholder: 'Email address' }} range={{ label: 'Joined' }} />
           <Toolbar t={subs} sizes={[10, 25]} search={false} />
           <div className="a-card mk-card eg-flush">
-            <div className="mk-hd eg-hd-md"><b>{tr('Subscriber list')}</b><span className="chip">{subs.data.total}</span><span className="eg-grow" /><button className="a-btn sm ghost" onClick={() => exportCsv(subs.data.rows)}>{tr('⤓ Export CSV')}</button></div>
+            <div className="mk-hd eg-hd-md"><b>{tr('Subscriber list')}</b><span className="chip">{subs.data.total}</span><span className="eg-grow" /><button type="button" className="a-btn sm ghost" disabled={exporting || !subs.data.total} onClick={exportCsv}>{tr('⤓ Export CSV')}</button></div>
             <form onSubmit={add} className="mk-add"><input className="a-input" name="email" type="email" required aria-label={tr('Add an email address')} placeholder={tr('Add an email address')} /><button className="a-btn sm grad" disabled={adding}>{tr('＋ Add')}</button></form>
             {subs.data.rows.map((x, i) => (
               <div key={x.email} className="mk-sub">
@@ -89,7 +103,7 @@ export function Marketing() {
                 <td><Pill s={c.status === 'Confirmed' ? 'Hired' : c.status === 'Pending' ? 'New' : 'Cancelled'} label={c.status} /></td>
                 <td>{c.source}</td><td>{dateTimeF(c.at)}</td><td>{dateTimeF(c.confirmedAt)}</td>
                 <td><span className="mono eg-ip">{c.ip}</span></td>
-                <td>{c.status !== 'Confirmed' ? <button type="button" className="a-btn sm ghost" onClick={() => confirm(c.id)}>{tr('Confirm')}</button> : null}</td>
+                <td>{c.status === 'Pending' ? <button type="button" className="a-btn sm ghost" onClick={() => confirm(c.id)}>{tr('Confirm')}</button> : null}</td>
               </tr>
             ))}</tbody>
           </table>

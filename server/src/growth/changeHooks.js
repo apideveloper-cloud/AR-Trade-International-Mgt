@@ -3,6 +3,7 @@
 // and (only for big or add/remove changes) queues a delayed sitemap re-submit. Fire-and-forget: it never throws and nothing awaits it.
 // Calls within DEBOUNCE_MS collapse into one run and their product ids accumulate.
 import { IndexNowQueue, hostOf, pingIndexNow, urlOf } from '../seoAutomation.js';
+import { bustSeo } from '../seoBust.js';
 
 export const DEBOUNCE_MS = 5000;
 export const BIG_CHANGE = 20;
@@ -11,7 +12,7 @@ const SITEMAP_REASONS = new Set(['product_added', 'product_removed']);
 
 // ---------- default dependencies (lazy, so importing this file never touches the database) ----------
 const defaults = {
-  async bust() { const m = await import('../seo.js'); if (typeof m.bustSeo === 'function') await m.bustSeo(); },
+  bust: bustSeo,
   async query(sql, params) { const { pool } = await import('../db.js'); const [rows] = await pool.query(sql, params); return rows; },
   async getSettings() {
     const { mergeSeoSettings } = await import('../seoSettings.js');

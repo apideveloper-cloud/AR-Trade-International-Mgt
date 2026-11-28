@@ -21,14 +21,14 @@ export async function claudeReply({ text, history = [] }, data, base) {
     `Categories: ${data.cats.map(c => c.t).join(', ')}. Brands: ${brandNames(content).join(', ')}.`,
     `Servicing: ${(site.svcPrices || []).map(s => `${s.t} ${taka(s.offer)}`).join('; ')}.`,
     `Returns: ${policyText(content, 'returns') || ''}`,
-    `FAQ: ${(content?.faqs || []).map(f => `${f.q} ${String(f.a).replace('{phone}', site.phone)}`).join(' | ')}`,
+    `FAQ: ${(content?.faqs || []).map(f => `${f.q} ${f.a}`).join(' | ')}`,
     `PRODUCTS MATCHING THE CUSTOMER'S LATEST MESSAGE (the customer also sees these as cards, so do not repeat every detail):`,
     catalog
   ].join('\n');
   const msgs = [...history.filter(m => m && typeof m === 'object').slice(-8).map(m => ({ role: m.from === 'me' ? 'user' : 'assistant', content: String(m.text).slice(0, 600) })), { role: 'user', content: text }];
   // the API wants the conversation to start with the customer and alternate
   while (msgs.length && msgs[0].role !== 'user') msgs.shift();
-  const clean = msgs.filter((m, i) => i === 0 || m.role !== msgs[i - 1].role);
+  const clean = msgs.filter((m, i) => m.role !== msgs[i + 1]?.role); // of several in a row the last is kept, so the newest message is always sent
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 12000);
   try {

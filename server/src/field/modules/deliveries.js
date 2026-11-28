@@ -14,10 +14,10 @@ import crypto from 'node:crypto';
 import { Router } from 'express';
 import { pool, fail, wrap, guardRole, nextSeq, notify, staffIdsByRole, UTC, digits, coord, parseJson } from '../common.js';
 import { secret } from '../../util.js';
-import { PROOFS, mailCustomer, removeFile, saveImage, seesAll } from '../sales_util.js';
+import { PROOFS, addBdRange, mailCustomer, removeFile, saveImage, seesAll } from '../sales_util.js';
 import { buildDeliveryNotePdf } from '../../salesorder.js';
 import { noteCatalogChange } from '../../growth/changeHooks.js';
-import { pageOf, addRange, addSearch, wantsPage } from '../../listing.js';
+import { pageOf, addSearch, wantsPage } from '../../listing.js';
 
 const router = Router();
 const guardSales = guardRole('rm', 'manager', 'accountant');
@@ -49,6 +49,15 @@ async function find(req) {
   return d;
 }
 
+const BASE = "FROM field_deliveries d JOIN field_sales_orders o ON o.id = d.order_id JOIN field_customers c ON c.id = o.customer_id WHERE o.status <> 'Cancelled'";
+
+/** counts / pendingAmount / percent over ALL of the caller's deliveries: counted in the database, never from the cut list. */
+async function totalsOf(clause, args) {
+  const [[t]] = await pool.query(`SELECT COUNT(*) n, COALESCE(SUM(d.status <> 'Delivered'), 0) pend, COALESCE(SUM(IF(d.status <> 'Delivered', o.total, 0)), 0) amt ${BASE} ${clause}`, args);
+  const n = Number(t.n), pend = Number(t.pend);
+  return { counts: { pending: pend, delivered: n - pend, all: n }, pendingAmount: Number(t.amt), percent: n ? Math.round((n - pend) / n * 100) : 0 };
+}
+
 router.get('/', guardSales, wrap(async (req, res) => {
   const [clause, args] = mine(req.staff);
   if (wantsPage(req)) { // paged: filtered and cut in the database
@@ -56,32 +65,22 @@ router.get('/', guardSales, wrap(async (req, res) => {
     const tab = req.query.status === 'delivered' ? 'delivered' : req.query.status === 'all' ? 'all' : 'pending';
     const cond = [], ca = [];
     if (tab === 'pending') cond.push("d.status <> 'Delivered'"); else if (tab === 'delivered') cond.push("d.status = 'Delivered'");
-    addRange(cond, ca, 'd.created_at', req);
+    addBdRange(cond, ca, 'd.created_at', req);
     addSearch(cond, ca, ['d.id', 'd.order_id', 'c.name', 'd.address'], req.query.q);
     const extra = cond.length ? 'AND ' + cond.join(' AND ') : '';
-    const base = "FROM field_deliveries d JOIN field_sales_orders o ON o.id = d.order_id JOIN field_customers c ON c.id = o.customer_id WHERE o.status <> 'Cancelled'";
-    const [[t]] = await pool.query(`SELECT COUNT(*) n, COALESCE(SUM(d.status <> 'Delivered'), 0) pend, COALESCE(SUM(IF(d.status <> 'Delivered', o.total, 0)), 0) amt ${base} ${clause}`, args);
-    const [[m]] = await pool.query(`SELECT COUNT(*) n ${base} ${clause} ${extra}`, [...args, ...ca]);
+    const totals = await totalsOf(clause, args);
+    const [[m]] = await pool.query(`SELECT COUNT(*) n ${BASE} ${clause} ${extra}`, [...args, ...ca]);
     const [list] = await pool.query(`${SELECT} ${clause} ${extra} ORDER BY (d.status = 'Delivered'), d.created_at DESC, d.id DESC LIMIT ? OFFSET ?`, [...args, ...ca, size, offset]);
-    const n = Number(t.n), pend = Number(t.pend), items = list.map(out);
-    return res.json({
-      counts: { pending: pend, delivered: n - pend, all: n }, pendingAmount: Number(t.amt), percent: n ? Math.round((n - pend) / n * 100) : 0,
-      items, rows: items, total: Number(m.n), page, size
-    });
+    const items = list.map(out);
+    return res.json({ ...totals, items, rows: items, total: Number(m.n), page, size });
   }
   const [rows] = await pool.query(`${SELECT} ${clause} ORDER BY (d.status = 'Delivered'), d.created_at DESC, d.id DESC LIMIT 200`, args);
   const all = rows.map(out);
-  const pending = all.filter(d => d.status !== 'Delivered');
   const q = String(req.query.q || '').trim().toLowerCase();
   const tab = req.query.status === 'delivered' ? 'delivered' : req.query.status === 'all' ? 'all' : 'pending';
   const items = all.filter(d => (tab === 'all' || (tab === 'pending' ? d.status !== 'Delivered' : d.status === 'Delivered'))
     && (!q || [d.id, d.orderId, d.customer, d.address].join(' ').toLowerCase().includes(q)));
-  res.json({
-    counts: { pending: pending.length, delivered: all.length - pending.length, all: all.length },
-    pendingAmount: pending.reduce((t, d) => t + d.amount, 0),
-    percent: all.length ? Math.round((all.length - pending.length) / all.length * 100) : 0,
-    items
-  });
+  res.json({ ...(await totalsOf(clause, args)), items });
 }));
 
 router.get('/:id', guardSales, wrap(async (req, res) => {

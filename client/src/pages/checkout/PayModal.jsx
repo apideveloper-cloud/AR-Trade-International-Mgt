@@ -11,7 +11,7 @@ export default function PayModal({ pay, gw, total, busy, onPay, onCancel }) {
           <div className="ct-pay-row"><span className="ct-pay-co">AR Trade International</span><b className="ct-pay-amt">{fmt(total)}</b></div>
           <span className="ct-pay-demo">{pay === 'Card' ? `You would enter card details on the ${gw} secure page.` : `You would enter your ${pay} number, OTP and PIN on the ${pay} payment page.`} Demo only — no money is charged.</span>
           <button className="btn btn-dark btn-pill ct-pad14" onClick={onPay} disabled={busy}>Pay {fmt(total)}</button>
-          <button onClick={onCancel} className="ct-cancel">Cancel and go back</button>
+          <button onClick={onCancel} className="ct-cancel" disabled={busy}>Cancel and go back</button>
         </div>
       </div>
     </div>

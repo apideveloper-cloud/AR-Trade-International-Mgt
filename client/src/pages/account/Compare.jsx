@@ -4,7 +4,8 @@ import { H2, Thumb } from './shared.jsx';
 
 export default function Compare() {
   const { compare, setCompare, products, find, cats } = useStore();
-  const slots = [0, 1, 2].map(i => compare[i] || '');
+  const listed = compare.filter(find); // ids of products that have left the catalogue are dropped, they would block a slot
+  const slots = [0, 1, 2].map(i => listed[i] || '');
   const pick = (i, v) => { const n = [...slots]; n[i] = v ? Number(v) : ''; setCompare(n.filter(Boolean).filter((x, k, a) => a.indexOf(x) === k)); };
   const items = compare.map(find).filter(Boolean);
   const specOf = p => Object.fromEntries([['Brand', p.brand], ['Part no.', p.part], ['Technology', p.tech], ['Colour', p.color], ['Yield', p.yield], ['Compatible', p.compat], ...(p.extra || [])].filter(r => r[1] && r[1] !== '—'));

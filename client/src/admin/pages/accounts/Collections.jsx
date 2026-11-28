@@ -1,4 +1,4 @@
-import { fld, slNo, useTable } from '../../adminApi.js';
+import { fldAllTime, slNo, useTable } from '../../adminApi.js';
 import { HBars } from '../../charts.jsx';
 import { ListFilter, periodOf } from '../../ListFilter.jsx';
 import { Empty, Pager, Summary, Toolbar } from '../../ui.jsx';
@@ -9,12 +9,13 @@ import { useT } from '../../i18n/lang.jsx';
 
 export function AccCollections() {
   const tr = useT();
-  const t = useTable('/reports/collection', { size: 25, method: '', status: '', ...periodOf('month') }, [], fld);
+  const t = useTable('/reports/collection', { size: 25, method: '', status: '', ...periodOf('month') }, [], fldAllTime);
   const data = t.data;
+  const allTime = !t.params.from && !t.params.to;
   return (
     <>
       <Summary items={[
-        [tr('Collected'), taka(data.collected), data.label ? tr(data.label) : '', 'green', 'money'],
+        [tr('Collected'), taka(data.collected), allTime ? tr('All time') : data.label ? tr(data.label) : '', 'green', 'money'],
         [tr('Receipts'), data.count ?? '…', tr('money receipts'), 'blue', 'check'],
         [tr('Still owed'), taka(data.dues?.total), tr('all unpaid invoices'), 'red', 'clock']
       ]} />

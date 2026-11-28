@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { adm, invApi } from '../../adminApi.js';
 import { Modal } from '../../ui.jsx';
-import { BLANK_PRODUCT, parseSpecs, specsToText } from './productDefaults.js';
+import { BLANK_PRODUCT, changedFields, parseSpecs, specsToText } from './productDefaults.js';
+import { putProduct } from './putProduct.js';
 import { useProductGallery } from './useProductGallery.js';
 import { ProductMedia } from './ProductMedia.jsx';
 import SeoItemEditor from '../../seoItem/SeoItemEditor.jsx';
@@ -29,6 +30,7 @@ export function Editor({ product, cats, onClose, onSaved, purchase = false, init
   const [warn, setWarn] = useState('');
   const on = k => e => setF(s => ({ ...s, [k]: e.target.value }));
   const isNew = !product;
+  const created = useRef(null); // a new product that is already in the database: a retry after a later step failed must update it, not add it again
   const off = Number(f.old) > Number(f.price) && Number(f.price) ? Math.round((1 - Number(f.price) / Number(f.old)) * 100) : 0; // inputs hold strings: compare as numbers
   const gallery = useProductGallery(f, setF, setErr, setBusy);
 
@@ -40,10 +42,20 @@ export function Editor({ product, cats, onClose, onSaved, purchase = false, init
       if (purchase) {
         onSaved(await invApi.post('/products', { ...f, specs: parseSpecs(specText) })); return;
       }
-      const saved = isNew ? await adm.post('/products', f) : await adm.put('/products/' + product.id, f);
+      const target = product || created.current; // the stored product the changes are compared with
+      let saved = target;
+      if (!target) saved = created.current = await adm.post('/products', f);
+      else {
+        const change = changedFields(f, target);
+        if (Object.keys(change).length) {
+          saved = await putProduct(target.id, change, tr);
+          if (!saved) { setBusy(false); return; }
+          if (isNew) created.current = saved;
+        }
+      }
       if (isNew && (f.metaTitle || f.metaDesc || f.metaKeywords)) await adm.put('/products/' + saved.id, { metaTitle: f.metaTitle, metaDesc: f.metaDesc, metaKeywords: f.metaKeywords });
       const specs = parseSpecs(specText);
-      if (specsKnown && (specs.length || !isNew)) await adm.put(`/products/${isNew ? saved.id : product.id}/specs`, { specs });
+      if (specsKnown && (specs.length || !isNew)) await adm.put(`/products/${saved.id}/specs`, { specs });
       if (saved.gtinWarning) { onSaved(); setWarn(saved.gtinWarning); return; } // stays open so the warning is read; the button stays off so a new product is not added twice
       onSaved(); onClose();
     } catch (er) { setErr(er.message); setBusy(false); }

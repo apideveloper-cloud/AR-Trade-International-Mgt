@@ -1,7 +1,7 @@
 import './shop/shop-base.css'; // must stay the first import: these rules come before every other stylesheet of this page
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { matchProducts } from '../search.js';
-import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import ProductCard from '../components/ProductCard.jsx';
 import { useStore } from '../store.jsx';
 import { PG, SORTS, SORT_FN, FILTERS0 } from './shop/constants.js';
@@ -32,7 +32,12 @@ export default function Shop() {
   const [boot, setBoot] = useState(true);
   const [filtersOpen, setFiltersOpen] = useState(false); // phones only: the filter column is folded behind a button
   const filtersBtn = useRef(null);
-  const set = patch => setF(s => ({ ...s, ...patch }));
+  const nav = useNavigate();
+  // a new filter or order makes a new list: it starts at its first page, not in the middle
+  const toFirstPage = () => { if (page > 1) nav(pageHref(1), { replace: true }); };
+  const setFilters = next => { setF(next); toFirstPage(); };
+  const set = patch => setFilters(s => ({ ...s, ...patch }));
+  const pickSort = k => { setSort(k); toFirstPage(); };
 
   // the design resets filters and shows a short skeleton whenever the category or search changes
   // (the page number is not part of this: moving to page 2 of a filtered list must keep the filters)
@@ -112,11 +117,11 @@ export default function Shop() {
           <button type="button" ref={filtersBtn} className={'shpx-filt-btn' + (filtersOpen ? ' on' : '')} aria-expanded={filtersOpen} aria-controls="shpx-filters" onClick={() => setFiltersOpen(o => !o)}><span aria-hidden="true">☰</span>Filters{nAct > 0 && <b>{nAct}</b>}</button>
           <button className="toggle" onClick={() => set({ inStock: !f.inStock })}><span className={'sw' + (f.inStock ? ' on' : '')} />In stock only</button>
           <div className="seg">{VIEWS.map(([k, i, t]) => <button key={k} className={'dark' + (view === k ? ' on' : '')} title={t} aria-label={t + ' view'} aria-pressed={view === k} onClick={() => setV(k)}><span className="shpx-vi">{i}</span><span className="shpx-vt">{t}</span></button>)}</div>
-          <div className="seg shpx-sort"><span className="lab">Sort</span>{SORTS.map(([k, i, t]) => <button key={k} className={sort === k ? 'on' : ''} onClick={() => setSort(k)}><span className="shpx-si">{i}</span>{t}</button>)}</div>
+          <div className="seg shpx-sort"><span className="lab">Sort</span>{SORTS.map(([k, i, t]) => <button key={k} className={sort === k ? 'on' : ''} onClick={() => pickSort(k)}><span className="shpx-si">{i}</span>{t}</button>)}</div>
         </div>
       </div>
       <div className="shop-body">
-        <FilterSidebar {...{ cats, cat, products, f, set, setF, nAct, pLo, pHi, bands, nStock, nSale, nNew, brandsHere }} open={filtersOpen} onClose={closeFilters} count={items.length} />
+        <FilterSidebar {...{ cats, cat, products, f, set, setF: setFilters, nAct, pLo, pHi, bands, nStock, nSale, nNew, brandsHere }} open={filtersOpen} onClose={closeFilters} count={items.length} />
         <div className="shop-main">
           {!items.length && !boot && (
             <div className="empty shpx-empty">

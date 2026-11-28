@@ -1,8 +1,9 @@
 // Manager / accountant / admin dashboard of the field app.
 //   GET /api/field/overview
 import { Router } from 'express';
-import { pool, guardRole, wrap, UTC_TS, roleKey } from '../common.js';
-import { period, tsBetween, tkText, bdDateStr } from '../report_util.js';
+import { pool, guardRole, wrap, UTC_TS, roleKey, mysqlDate } from '../common.js';
+import { bdDayStartUtc } from '../core/rules.js';
+import { period, utcBetween, tkText, bdDateStr } from '../report_util.js';
 
 const router = Router();
 const CLOCKERS = ['Field Officer', 'RM', 'Purchase Officer'];
@@ -10,11 +11,11 @@ const tryQuery = async (sql, args, fallback) => { try { return (await pool.query
 
 router.get('/', guardRole('manager', 'accountant'), wrap(async (req, res) => {
   const day = period('day');
-  const t = tsBetween('created_at', day.start, day.end);
+  const t = utcBetween('created_at', day.start, day.end);
 
   const [[staff]] = await pool.query(
-    `SELECT COUNT(*) total, COALESCE(SUM((SELECT a.type FROM field_attendance a WHERE a.staff_id = s.id ORDER BY a.at DESC, a.id DESC LIMIT 1) = 'Clocked In'), 0) on_duty
-     FROM staff s WHERE s.status = 'Active' AND s.role IN (?)`, [CLOCKERS]);
+    `SELECT COUNT(*) total, COALESCE(SUM((SELECT a.type FROM field_attendance a WHERE a.staff_id = s.id AND a.at >= ? ORDER BY a.at DESC, a.id DESC LIMIT 1) = 'Clocked In'), 0) on_duty
+     FROM staff s WHERE s.status = 'Active' AND s.role IN (?)`, [mysqlDate(bdDayStartUtc()), CLOCKERS]);
   // same rules as the Approvals screen (approvals.js): only what this person can decide, never their own requests
   const role = roleKey(req.staff.role);
   const decidesLeave = role === 'manager' || role === 'admin';

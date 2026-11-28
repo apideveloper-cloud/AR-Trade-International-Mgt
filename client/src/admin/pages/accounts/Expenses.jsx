@@ -1,4 +1,4 @@
-import { fld, slNo, useTable } from '../../adminApi.js';
+import { fldAllTime, slNo, useTable } from '../../adminApi.js';
 import { HBars } from '../../charts.jsx';
 import { ListFilter, periodOf } from '../../ListFilter.jsx';
 import { Empty, Pager, Summary, Toolbar } from '../../ui.jsx';
@@ -10,13 +10,13 @@ import { useT } from '../../i18n/lang.jsx';
 
 export function AccExpenses() {
   const tr = useT();
-  const t = useTable('/reports/expense', { size: 25, category: '', status: '', ...periodOf('month') }, [], fld);
+  const t = useTable('/reports/expense', { size: 25, category: '', status: '', ...periodOf('month') }, [], fldAllTime);
   const data = t.data;
   const split = Object.fromEntries((data.split || []).map(s => [s.label, s]));
   return (
     <>
       <Summary items={[
-        [tr('Total claimed'), taka(data.claimed), `${tr('{n} claims', { n: data.count ?? 0 })} · ${data.month || ''}`, 'amber', 'money'],
+        [tr('Total claimed'), taka(data.claimed), `${tr('{n} claims', { n: data.count ?? 0 })} · ${!t.params.from && !t.params.to ? tr('All time') : data.month || ''}`, 'amber', 'money'],
         [tr('Approved'), taka(split.Approved?.amount), tr('{n} claims', { n: split.Approved?.count || 0 }), 'green', 'check'],
         [tr('Waiting'), taka(split.Pending?.amount), tr('{n} claims', { n: split.Pending?.count || 0 }), 'blue', 'clock'],
         [tr('Rejected'), taka(split.Rejected?.amount), tr('{n} claims', { n: split.Rejected?.count || 0 }), 'red', 'alert']

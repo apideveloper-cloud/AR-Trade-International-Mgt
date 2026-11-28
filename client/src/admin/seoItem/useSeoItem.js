@@ -31,7 +31,11 @@ export function useSeoItem(type, id, onChanged) {
   const save = async () => {
     if (busy) return;
     setBusy(true); setMsg(null);
-    const r = await putJson(base, { manual, images });
+    // only what was changed here: the server writes just the fields it is sent, so an older copy of the rest (the title typed in the article form
+    // since this box was loaded, for example) is never written back
+    const [was, wasImages] = JSON.parse(snap);
+    const edited = Object.fromEntries(Object.entries(manual).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(was[k])));
+    const r = await putJson(base, { manual: edited, ...(JSON.stringify(images) !== JSON.stringify(wasImages) ? { images } : {}) });
     setBusy(false);
     if (!r.ok) { setMsg({ ok: false, lines: r.errors }); return; }
     setSnap(JSON.stringify([manual, images]));

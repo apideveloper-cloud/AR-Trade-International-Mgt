@@ -2,6 +2,7 @@ import { useState } from 'react';
 import './careers.css';
 import { useJobs } from './jobs.js';
 import Loading from './Loading.jsx';
+import { LoadFailed } from '../info/LoadFailed.jsx';
 import CareersHero from './CareersHero.jsx';
 import CareersFilter from './CareersFilter.jsx';
 import JobCard from './JobCard.jsx';
@@ -13,7 +14,8 @@ export function Careers() {
   const [dept, setDept] = useState('All');
   const [type, setType] = useState('All');
   const [q, setQ] = useState('');
-  if (!all) return <Loading />;
+  if (all === null) return <Loading />;
+  if (!all) return <LoadFailed what="the open roles" />;
   const open = all.filter(j => j.open);
   const depts = ['All', ...new Set(open.map(j => j.dept))];
   const types = ['All', ...new Set(open.map(j => j.type))];

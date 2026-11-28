@@ -2,14 +2,13 @@ import { useState } from 'react';
 import { adm, dateTimeF, slNo, useTable } from '../adminApi.js';
 import { Pill, Summary, Toolbar, Pager, confirmBox } from '../ui.jsx';
 import { ListFilter } from '../ListFilter.jsx';
-import { saveTextFile } from '../hooks/download.js';
+import { downloadCsv } from '../fieldKit.jsx';
 import './engage/engage.css';
 import { useT } from '../i18n/lang.jsx';
 import '../i18n/dict/entries.js';
 
 const STATUSES = ['New', 'Contacted', 'Customer', 'Not interested'];
 const wa = p => 'https://wa.me/88' + p;
-const csvCell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
 
 /** People who filled in the chat's start form (name, mobile, location): the upcoming-customer list for sellers and marketing. */
 export function ChatLeads() {
@@ -26,8 +25,7 @@ export function ChatLeads() {
     try {
       const { rows } = await adm.get('/chat-leads/export');
       const head = ['Name', 'Mobile', 'Usage', 'Location', 'Latitude', 'Longitude', 'Accuracy (m)', 'Device', 'System', 'Browser', 'IP address', 'IP place', 'Language', 'Time zone', 'Screen', 'Came from', 'Campaign', 'First page', 'Interested in', 'Last message', 'Offers OK', 'Status', 'Note', 'First chat', 'Last seen'];
-      const csv = '\ufeff' + [head.join(','), ...rows.map(r => [r.name, r.phone, r.usage, r.location, r.lat, r.lng, r.accuracy, r.device, r.os, r.browser, r.ip, r.ipPlace, r.tech?.lang, r.tech?.tz, r.tech?.screen, r.tech?.ref, [r.tech?.utm_source, r.tech?.utm_medium, r.tech?.utm_campaign].filter(Boolean).join(' / '), r.tech?.landing, r.interest, r.lastMessage, r.marketing ? 'Yes' : 'No', r.status, r.note, r.created, r.seen].map(csvCell).join(','))].join('\r\n');
-      saveTextFile('chat-leads.csv', csv, 'text/csv;charset=utf-8');
+      downloadCsv('chat-leads.csv', head, rows.map(r => [r.name, r.phone, r.usage, r.location, r.lat, r.lng, r.accuracy, r.device, r.os, r.browser, r.ip, r.ipPlace, r.tech?.lang, r.tech?.tz, r.tech?.screen, r.tech?.ref, [r.tech?.utm_source, r.tech?.utm_medium, r.tech?.utm_campaign].filter(Boolean).join(' / '), r.tech?.landing, r.interest, r.lastMessage, r.marketing ? 'Yes' : 'No', r.status, r.note, r.created, r.seen]));
     } catch (e) { setErr(tr(e.message)); }
   };
   return (

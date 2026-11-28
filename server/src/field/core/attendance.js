@@ -1,6 +1,6 @@
 // Clock in / out, my entries, and the office view of a day's attendance.
 import { Router } from 'express';
-import { pool, guard, wrap, fail, roleKey, todayBD, mysqlDate, UTC, range, coord } from '../common.js';
+import { pool, guard, wrap, fail, serialize, roleKey, todayBD, mysqlDate, UTC, range, coord } from '../common.js';
 import { iso } from '../../util.js';
 import { serverTime, bdDayStartUtc, bdDayWindow, summariseDay } from './rules.js';
 
@@ -10,12 +10,14 @@ const num = v => (v == null ? null : Number(v));
 router.post('/attendance', guard(), wrap(async (req, res) => {
   const type = req.body.type;
   if (!['Clocked In', 'Clocked Out'].includes(type)) throw fail(400, 'Invalid attendance type');
-  // only today's (Bangladesh time) rows count: a forgotten clock-out from an earlier day must not block today's clock-in
-  const [[last]] = await pool.query('SELECT type FROM field_attendance WHERE staff_id = ? AND at >= ? ORDER BY at DESC, id DESC LIMIT 1', [req.staff.id, mysqlDate(bdDayStartUtc())]);
-  if ((last?.type || 'Clocked Out') === type) throw fail(409, type === 'Clocked In' ? 'You are already clocked in.' : 'You are not clocked in.');
   const lat = req.body.lat == null ? null : coord(req.body.lat, 90);
   const lng = req.body.lng == null ? null : coord(req.body.lng, 180);
-  await pool.query('INSERT INTO field_attendance (staff_id,type,at,lat,lng) VALUES (?,?,?,?,?)', [req.staff.id, type, mysqlDate(serverTime(req.body.time)), lat, lng]);
+  await serialize(`attendance:${req.staff.id}`, async () => { // two requests at once must not both pass the check below
+    // only today's (Bangladesh time) rows count: a forgotten clock-out from an earlier day must not block today's clock-in
+    const [[last]] = await pool.query('SELECT type FROM field_attendance WHERE staff_id = ? AND at >= ? ORDER BY at DESC, id DESC LIMIT 1', [req.staff.id, mysqlDate(bdDayStartUtc())]);
+    if ((last?.type || 'Clocked Out') === type) throw fail(409, type === 'Clocked In' ? 'You are already clocked in.' : 'You are not clocked in.');
+    await pool.query('INSERT INTO field_attendance (staff_id,type,at,lat,lng) VALUES (?,?,?,?,?)', [req.staff.id, type, mysqlDate(serverTime(req.body.time)), lat, lng]);
+  });
   res.json({ ok: true });
 }));
 

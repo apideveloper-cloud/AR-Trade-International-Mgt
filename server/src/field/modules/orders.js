@@ -10,11 +10,11 @@
 // a delivery (DN-nnnn, status Ready) is created and managers are notified. Stock is NOT touched here: it is reduced when the
 // delivery is confirmed (deliveries.js).
 import { Router } from 'express';
-import { pool, fail, wrap, guard, guardRole, nextSeq, notify, staffIdsByRole, UTC, parseJson, clientRefOf } from '../common.js';
+import { pool, fail, wrap, wrapOnce, guard, guardRole, nextSeq, notify, staffIdsByRole, UTC, parseJson, clientRefOf } from '../common.js';
 import { buildSalesOrderPdf } from '../../salesorder.js';
-import { bdDayStartUtc, creditOf, customerById, customerOut, mailCustomer, seesAll } from '../sales_util.js';
+import { addBdRange, bdDayStartUtc, creditOf, customerById, customerOut, mailCustomer, seesAll } from '../sales_util.js';
 import { skuOf } from './products.js';
-import { pageOf, addRange, addSearch, whereOf, wantsPage } from '../../listing.js';
+import { pageOf, addSearch, whereOf, wantsPage } from '../../listing.js';
 
 const router = Router();
 const DISCOUNT_PCT = 5;
@@ -43,7 +43,7 @@ async function orderOut(o) {
 const ORDER_SELECT = `SELECT o.*, c.name customer_name, s.name staff_name, ${UTC('o.created_at')} created_utc
   FROM field_sales_orders o JOIN field_customers c ON c.id = o.customer_id JOIN staff s ON s.id = o.staff_id`;
 
-router.post('/', guardRole('rm', 'manager'), wrap(async (req, res) => {
+router.post('/', guardRole('rm', 'manager'), wrapOnce('order', async (req, res) => {
   const ref = clientRefOf(req.body);
   if (ref) { // a retry of an order this person already placed: return it again (same shape), do not create a second one
     const [[dup]] = await pool.query(`${ORDER_SELECT} WHERE o.staff_id = ? AND o.client_ref = ? LIMIT 1`, [req.staff.id, ref]);
@@ -118,7 +118,7 @@ router.get('/', guardRole('rm', 'manager', 'accountant'), wrap(async (req, res) 
     const { size, page, offset } = pageOf(req);
     const st = ['Placed', 'Delivered', 'Cancelled'].find(x => x.toLowerCase() === String(req.query.status || '').toLowerCase());
     if (st) { conds.push('o.status = ?'); args.push(st); }
-    addRange(conds, args, 'o.created_at', req);
+    addBdRange(conds, args, 'o.created_at', req);
     addSearch(conds, args, ['o.id', 'c.name', 's.name'], req.query.q);
     const w = whereOf(conds), from = 'FROM field_sales_orders o JOIN field_customers c ON c.id = o.customer_id JOIN staff s ON s.id = o.staff_id';
     const [[m]] = await pool.query(`SELECT COUNT(*) n, COALESCE(SUM(o.total), 0) amount, COALESCE(SUM(o.approval_status = 'Pending'), 0) pending ${from} ${w}`, args);

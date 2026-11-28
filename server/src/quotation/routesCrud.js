@@ -1,7 +1,7 @@
 // Create, read, update, change status and delete one quotation.
 import { pool } from '../db.js';
 import { guard } from '../admin.js';
-import { fail, nextSeq, tx, wrap } from '../util.js';
+import { fail, tx, wrap, seedSeq, takeSeq } from '../util.js';
 import { MANAGE, STATUSES, VIEW } from './constants.js';
 import { parseQuoteBody } from './body.js';
 import { load, saveLines } from './store.js';
@@ -12,9 +12,10 @@ export function crudRoutes(router) {
 
   router.post('/', guard(MANAGE), wrap(async (req, res) => {
     const b = parseQuoteBody(req.body);
+    const yy = b.date.slice(2, 4);
+    await seedSeq('quote_' + yy, 'quotations', 'A001PQT' + yy, 0);
     const out = await tx(async conn => {
-      const yy = b.date.slice(2, 4);
-      const seq = await nextSeq('quote_' + yy, 'quotations', 'A001PQT' + yy, 0);
+      const seq = await takeSeq(conn, 'quote_' + yy, 'A001PQT' + yy);
       const id = 'A001PQT' + yy + seq.slice(('A001PQT' + yy).length).padStart(6, '0');
       await conn.query(`INSERT INTO quotations (id, quote_date, cust_type, customer_id, to_name, address, attend, desig, mobile, email, subject, intro, notes, valid_days, status, install_charge, transport_charge, discount, vat, total, net, signer_name, signer_desig, signer_dept, signer_cell, staff_name)
         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,'Draft',?,?,?,?,?,?,?,?,?,?,?)`,

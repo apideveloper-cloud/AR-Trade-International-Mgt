@@ -8,6 +8,13 @@ import { fail, parseJson, wrap } from '../util.js';
 import { addAttempt, deliveryNote, isCod } from './helpers.js';
 import { getOrderFor } from './store.js';
 
+/** A rider or courier can only be (re)assigned while the order is open: on a closed one it would move or drop the rider's undeposited cash. */
+async function mustBeOpen(id) {
+  const [[o]] = await pool.query('SELECT flow FROM orders WHERE id = ?', [id]);
+  if (!o) throw fail(404, 'Order not found');
+  if (DONE.includes(o.flow)) throw fail(400, 'This order is already closed');
+}
+
 /** Adds the order-changing routes to the hub router. */
 export function registerOrderRoutes(hub) {
   hub.put('/orders/:id/flow', guard(['hub.dispatch', 'hub.deliver']), wrap(async (req, res) => {
@@ -36,6 +43,7 @@ export function registerOrderRoutes(hub) {
       const [[r]] = await pool.query('SELECT id FROM staff WHERE id = ? AND role = "Delivery rider" AND status = "Active"', [riderId]);
       if (!r) throw fail(400, 'Unknown rider');
     }
+    await mustBeOpen(req.params.id);
     await pool.query('UPDATE orders SET rider_id = ?, courier = IF(? IS NULL, courier, NULL), courier_tn = IF(? IS NULL, courier_tn, NULL) WHERE id = ?', [riderId, riderId, riderId, req.params.id]);
     res.json({ ok: true });
   }));
@@ -43,6 +51,7 @@ export function registerOrderRoutes(hub) {
   hub.put('/orders/:id/courier', guard('hub.dispatch'), wrap(async (req, res) => {
     const c = COURIERS.find(x => x.id === req.body.courier);
     if (!c && req.body.courier) throw fail(400, 'Unknown courier');
+    await mustBeOpen(req.params.id);
     const tn = c ? c.id.slice(0, 2).toUpperCase() + (100000 + crypto.randomInt(900000)) : null;
     await pool.query('UPDATE orders SET courier = ?, courier_tn = ?, rider_id = IF(? IS NULL, rider_id, NULL) WHERE id = ?', [c ? c.id : null, tn, c ? c.id : null, req.params.id]);
     res.json({ ok: true });

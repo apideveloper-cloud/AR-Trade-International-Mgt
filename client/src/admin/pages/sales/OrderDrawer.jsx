@@ -47,7 +47,7 @@ function OrderDrawerBody({ id, onClose, onChanged, canDelete, riderOnly, canEdit
         <>
           <OrderHero o={o} />
           <OrderProgress o={o} riderOnly={riderOnly} canEdit={editable} onPick={setStatus} />
-          {!riderOnly && <InvoiceBar id={id} o={o} docNo={docNo} docOrder={docOrder} onPdf={() => setShowPdf(true)} onEmail={() => setMail(true)} onError={setErr} />}
+          {!riderOnly && <InvoiceBar id={id} o={o} docNo={docNo} docOrder={docOrder} onPdf={() => setShowPdf(true)} onEmail={editable ? () => setMail(true) : null} onError={setErr} />}
           {!riderOnly && editable && <InvoiceVatCard id={id} o={o} setO={setO} onChanged={onChanged} />}
           {o.hold && <div className="od-hold">⏸ {o.holdNote}</div>}
           <ContactCard o={o} />

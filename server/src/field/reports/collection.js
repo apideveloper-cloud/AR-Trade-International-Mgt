@@ -2,8 +2,8 @@
 // ?period=day|week|month as before, or ?from= &to= (custom days). The web console may add ?q= (receipt, customer, invoice, reference, staff), ?method=, ?status=
 // and ?page= &size=; the answer then also has rows (= the page), total (= receipts matching the filters) and collected (= the money the old `total` carried).
 import { Router } from 'express';
-import { pool, guard, wrap, UTC_TS } from '../common.js';
-import { period, tsBetween, seesAll } from '../report_util.js';
+import { pool, guard, wrap, UTC } from '../common.js';
+import { period, utcBetween, seesAll } from '../report_util.js';
 import { addSearch, pageOf, wantsPage, whereOf } from '../../listing.js';
 import { kind, sum, scopeOf, customWindow } from './shared.js';
 
@@ -18,7 +18,7 @@ export function agingBuckets(inv) {
 router.get('/collection', guard(), wrap(async (req, res) => {
   const win = customWindow(req) || period(kind(req.query.period || 'month'));
   const [sf, sa] = scopeOf(req, 'p.staff_id');
-  const r = tsBetween('p.created_at', win.start, win.end);
+  const r = utcBetween('p.created_at', win.start, win.end);
   const [byMethod] = await pool.query(`SELECT p.method, p.status = 'Bounced' AS bounced, COUNT(*) n, COALESCE(SUM(p.amount), 0) amount FROM field_payments p WHERE ${r.sql}${sf} GROUP BY p.method, bounced`, [...r.args, ...sa]);
   const valid = byMethod.filter(g => !g.bounced);
   const total = sum(valid, g => g.amount), count = sum(byMethod, g => g.n);
@@ -32,7 +32,7 @@ router.get('/collection', guard(), wrap(async (req, res) => {
   const pg = paged ? pageOf(req, { def: 25, max: 200 }) : null;
   const from = `FROM field_payments p LEFT JOIN field_customers c ON c.id = p.customer_id LEFT JOIN staff s ON s.id = p.staff_id ${whereOf(cond)}`;
   const [rows] = await pool.query(
-    `SELECT p.id, p.invoice_refs, p.method, p.amount, p.status, ${UTC_TS('p.created_at')} AS at_utc, c.name AS customer, s.name AS who ${from} ORDER BY p.created_at DESC, p.id DESC${paged ? ' LIMIT ? OFFSET ?' : ''}`,
+    `SELECT p.id, p.invoice_refs, p.method, p.amount, p.status, ${UTC('p.created_at')} AS at_utc, c.name AS customer, s.name AS who ${from} ORDER BY p.created_at DESC, p.id DESC${paged ? ' LIMIT ? OFFSET ?' : ''}`,
     paged ? [...args, pg.size, pg.offset] : args);
 
   // outstanding dues by invoice age

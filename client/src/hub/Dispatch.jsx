@@ -4,11 +4,13 @@ import { hubApi as hub } from '../admin/adminApi.js';
 import { FLOW, FLOW_COLOR } from '../components/LiveTrack.jsx';
 import { fmt } from '../api.js';
 import { DONE, ago } from './hubUtils.js';
+import { useBusy } from '../admin/hooks/useBusy.js';
 import './hubInline.css';
 
 export default function Dispatch({ board, reload }) {
   const [err, setErr] = useState('');
-  const run = async fn => { setErr(''); try { await fn(); reload(); } catch (e) { setErr(e.message); } };
+  const [, once] = useBusy(); // a double click must not send the same step twice
+  const run = fn => once(async () => { setErr(''); try { await fn(); await reload(); } catch (e) { setErr(e.message); } });
   const orders = board.orders;
   const active = orders.filter(o => !DONE.includes(o.flow));
   const branchName = id => board.branches.find(b => b.id === id)?.name || id;
