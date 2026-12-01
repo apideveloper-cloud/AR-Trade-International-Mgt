@@ -8,7 +8,7 @@ export function useAdminSession() {
   const [cats, setCats] = useState([]);
   const [mods, setMods] = useState(null); // field-app modules this role may use: the menu hides pages whose module is off for them
 
-  const logout = useCallback(() => { setAdminToken(null); setStaff(null); }, []);
+  const logout = useCallback(() => { setAdminToken(null); setStaff(null); setCats([]); }, []); // the next person to sign in must not see the previous one's category list
   useEffect(() => { setUnauthorizedHandler(logout); }, [logout]);
   useEffect(() => {
     if (!getAdminToken()) { setReady(true); return; }

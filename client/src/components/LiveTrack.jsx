@@ -22,14 +22,17 @@ function headlineOf(d) {
 export default function LiveTrack({ d, phone, onChanged }) {
   const [reason, setReason] = useState(d.returnReasons?.[0] || '');
   const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false); // one return request per tap, not two
   const atOf = t => { const h = [...d.history].reverse().find(x => x.s === t); return h ? fmtTime(h.at) : ''; };
   const canReturn = d.flow === 'Delivered' && !d.ret;
   const eligible = reason !== 'Changed my mind';
   const why = eligible ? 'Eligible — full refund or replacement after inspection.' : 'Opened toner, ink and consumables are non-returnable unless damaged, wrong, defective or expired.';
 
   const ask = async () => {
-    setMsg('');
+    if (busy) return;
+    setMsg(''); setBusy(true);
     try { await api.post('/live/return', { id: d.id, phone, reason }); onChanged?.(); } catch (e) { setMsg(e.message); }
+    setBusy(false);
   };
 
   return (
@@ -42,7 +45,7 @@ export default function LiveTrack({ d, phone, onChanged }) {
         {d.rider && (d.flow === 'Out for delivery' || d.flow === 'Packed') && <RiderCard rider={d.rider} />}
         {d.otp && <OtpCard otp={d.otp} />}
         <OrderCard d={d} />
-        {canReturn && phone && <ReturnForm reasons={d.returnReasons} reason={reason} setReason={setReason} eligible={eligible} why={why} msg={msg} onAsk={ask} />}
+        {canReturn && phone && <ReturnForm reasons={d.returnReasons} reason={reason} setReason={setReason} eligible={eligible} why={why} msg={msg} busy={busy} onAsk={ask} />}
         {d.ret && <ReturnStatus ret={d.ret} />}
       </div>
     </div>

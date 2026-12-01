@@ -22,9 +22,18 @@ async function priceOrder(items, { area, coupon, userId, express, partial, phone
   const byId = new Map(rows.map(r => [r.id, r]));
   const mode = PARTIAL.includes(partial) ? partial : 'split';
 
-  const lines = items.map(it => {
+  // the same product sent twice is one line: each copy would otherwise be checked against the whole stock, and the second would fail at the stock update
+  const merged = [], seenIds = new Map();
+  for (const it of items) {
+    const id = parseInt(it?.id, 10), qty = Math.max(1, Math.min(999, parseInt(it?.qty, 10) || 1));
+    if (Number.isInteger(id) && seenIds.has(id)) { const m = seenIds.get(id); m.qty = Math.min(999, m.qty + qty); continue; }
+    const m = { id: Number.isInteger(id) ? id : it?.id, qty };
+    if (Number.isInteger(id)) seenIds.set(id, m);
+    merged.push(m);
+  }
+  const lines = merged.map(it => {
     const p = byId.get(parseInt(it?.id, 10));
-    const qty = Math.max(1, Math.min(999, parseInt(it?.qty, 10) || 1));
+    const qty = it.qty;
     if (!p) throw fail(400, 'A product in your cart is no longer available');
     if (!p.price) throw fail(400, `${p.name} needs a quotation — please contact us`);
     const avail = Math.max(0, Math.min(qty, p.stock));
@@ -126,7 +135,7 @@ async function placeOrder(body, { userId = null, source = 'Customer', placedBy =
     await conn.query('INSERT INTO order_history (order_id,status) VALUES (?,?)', [id, 'Pending']);
     await conn.commit();
   } catch (e) {
-    await conn.rollback();
+    try { await conn.rollback(); } catch { /* connection already gone: the original error is the one to report */ }
     throw e;
   } finally { conn.release(); }
   noteCatalogChange({ productIds: live.filter(l => l.avail).map(l => l.p.id), reason: 'order' });

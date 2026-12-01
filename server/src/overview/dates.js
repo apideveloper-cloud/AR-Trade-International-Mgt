@@ -16,7 +16,7 @@ export const addDays = (s, n) => ymd(new Date(parse(s).getTime() + n * DAY));
 export const pct = (a, b) => (b ? Math.round((a - b) / b * 100) : null);
 export const sum = (a, f = x => x) => a.reduce((t, x) => t + f(x), 0);
 export const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
-/** True for a plain 'YYYY-MM-DD' string. */
-export const isDay = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ''));
+/** True for a real calendar day written 'YYYY-MM-DD' ("2026-13-45" and "2026-02-31" are not days: they used to pass and turned every date in the dashboard into "NaN-NaN-NaN"). */
+export const isDay = s => { const v = String(s || ''); const d = new Date(v + 'T00:00:00Z'); return /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(d) && ymd(d) === v; };
 /** The chosen period length in days, falling back to 30. */
 export const periodDays = rangeDays => (RANGES[rangeDays] ? Number(rangeDays) : 30);

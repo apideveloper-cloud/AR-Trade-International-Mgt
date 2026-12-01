@@ -16,7 +16,7 @@
 .ac-page .ac-link-strong { font-weight: 600; text-decoration: underline; }
 .ac-page .ac-info-col { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ac-page .ac-row-id { font-size: 14px; }
-.ac-page .ac-dim { color: #8a8f9b; font-weight: 500; }
+.ac-page .ac-dim { color: #6b7080; font-weight: 500; }
 .ac-page .ac-row-sum { font-size: 13px; color: #5d6270; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ac-page .ac-row-end { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 .ac-page .ac-s18 { display: grid; gap: 20px; }
@@ -58,11 +58,11 @@
 .ac-page .ac-s54 { font-size: 16px; margin-bottom: 16px; }
 .ac-page .ac-s55 { display: grid; grid-template-columns: 22px minmax(0,1fr) auto; gap: 12px; align-items: start; }
 .ac-page .ac-s56 { display: flex; flex-direction: column; align-items: center; height: 100%; }
-.ac-page .ac-s57 { font-size: 12px; color: #8a8f9b; }
+.ac-page .ac-s57 { font-size: 12px; color: #6b7080; }
 .ac-page .ac-s58 { padding: 22px 24px; }
 .ac-page .ac-s59 { font-size: 16px; }
 .ac-page .ac-s60 { display: grid; grid-template-columns: 48px minmax(0,1fr) auto; gap: 12px; align-items: center; font-size: 14px; }
-.ac-page .ac-s61 { color: #8a8f9b; }
+.ac-page .ac-s61 { color: #6b7080; }
 .ac-page .ac-s62 { color: oklch(0.5 0.15 60); }
 .ac-page .ac-s63 { border-top: 1px solid #efede8; padding-top: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 .ac-page .ac-s64 { font-weight: 700; font-size: 16px; padding-top: 6px; border-top: 1px solid #efede8; }
@@ -75,7 +75,7 @@
 .ac-page .ac-cmp-hint { color: #5d6270; margin-top: -6px; }
 .ac-page .ac-cmp-slots { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 12px; }
 .ac-page .ac-cmp-slot { padding: 14px; gap: 10px; }
-.ac-page .ac-cmp-label { font-size: 11px; letter-spacing: .1em; color: #7a8090; }
+.ac-page .ac-cmp-label { font-size: 11px; letter-spacing: .1em; color: #6b7080; }
 .ac-page .ac-row-10 { display: flex; gap: 10px; align-items: center; }
 .ac-page .ac-cmp-name { font-size: 13px; line-height: 1.3; }
 .ac-page .ac-disp { font-family: var(--disp); }
@@ -96,7 +96,7 @@
 .ac-page .ac-pill-default { font-size: 11px; font-weight: 800; background: oklch(0.94 0.04 245); color: oklch(0.45 0.14 250); border-radius: 999px; padding: 3px 9px; }
 .ac-page .ac-addr-line { font-size: 13px; color: #3a3f4b; line-height: 1.45; }
 .ac-page .ac-hint { font-size: 12px; color: #5d6270; }
-.ac-page .ac-coords { font-size: 11px; color: #8a8f9b; }
+.ac-page .ac-coords { font-size: 11px; color: #6b7080; }
 .ac-page .ac-addr-actions { display: flex; gap: 8px; padding: 0 16px 14px; }
 .ac-page .ac-empty-card { padding: 24px; text-align: center; color: #5d6270; }
 .ac-page .ac-addr-form { padding: 22px; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,320px),1fr)); gap: 20px; align-items: start; }
@@ -156,5 +156,5 @@
 .ac-page .ac-rem-row { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-bottom: 1px solid #f3f4f7; flex-wrap: wrap; }
 .ac-page .ac-rem-row.off { opacity: .55; }
 .ac-page .ac-rem-chip { font-size: 12px; font-weight: 800; padding: 5px 10px; border-radius: 999px; }
-.ac-page .ac-live-step-label { font-size: 12px; font-weight: 600; color: #9aa1b2; }
+.ac-page .ac-live-step-label { font-size: 12px; font-weight: 600; color: #6b7080; }
 .ac-page .ac-live-step-label.on { color: #0b1631; }

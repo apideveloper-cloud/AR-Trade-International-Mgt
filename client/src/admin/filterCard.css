@@ -41,8 +41,6 @@
 .os-clr { height: 42px; border: 1.5px solid #f0c4bf; background: #fff; color: #b3261e; border-radius: 13px; font: 800 12.5px inherit; font-family: inherit; cursor: pointer; padding: 0 12px; box-shadow: 0 2px 6px -3px rgba(179, 38, 30, .3); transition: background .15s, transform .15s; }
 .os-clr:hover { background: #fdecea; transform: translateY(-1px); }
 .os-hint { height: 42px; display: flex; align-items: center; justify-content: center; color: #8a93a8; font-size: 12px; font-weight: 600; text-transform: none; letter-spacing: 0; border: 1.5px dashed #d3dbec; border-radius: 13px; background: rgba(255, 255, 255, .6); }
-.os-quick { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 12px; border-top: 1px dashed #dbe2f0; }
-.os-quick small { font-size: 10.5px; font-weight: 800; color: #5b6784; text-transform: uppercase; letter-spacing: .07em; }
 .os-seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 99px; background: #e9eef8; box-shadow: inset 0 1px 3px rgba(11, 22, 49, .12); }
 .os-seg button { border: 0; background: transparent; color: #3b4968; border-radius: 99px; padding: 6px 15px; font: 700 12.5px inherit; font-family: inherit; cursor: pointer; transition: background .18s, color .18s, box-shadow .18s; }
 .os-seg button:hover { background: rgba(255, 255, 255, .7); }
@@ -83,7 +81,7 @@
 .os-grid .c2 { flex: 1 1 100px; }
 .os-grid .os-end { flex: 0 0 76px; }
 .os-grid .os-amt { flex: 1.6 1 172px; max-width: 420px; }
-.os-grid .os-end .os-reset, .os-grid .os-end button { white-space: nowrap; }
+.os-grid .os-end button { white-space: nowrap; }
 
 /* first row: the search box and the first filter; second row: the other filters (the .os-br item forces the break) */
 .os-grid .cfull { flex: 3 1 340px; }

@@ -49,19 +49,6 @@ export async function downloadFile(url, fallbackName = 'download') {
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
 
-/** Opens a private PDF in a new tab (fetched with the staff token). */
-export async function viewFile(url) {
-  const w = window.open('', '_blank'); // opened first so the browser does not treat it as a blocked pop-up
-  try {
-    const t = getAdminToken();
-    const res = await fetch('/api/admin' + url, { headers: t ? { Authorization: 'Bearer ' + t } : {} });
-    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Could not open the file');
-    const href = URL.createObjectURL(await res.blob());
-    if (w) w.location.href = href; else window.location.href = href;
-    setTimeout(() => URL.revokeObjectURL(href), 60000);
-  } catch (e) { if (w) w.close(); throw e; }
-}
-
 /** The field-app API (attendance, tracking, approvals): the web console signs in with the same staff token. */
 export const fld = {
   get: url => call('GET', url, undefined, '/api/field'),
@@ -139,10 +126,17 @@ export function useTable(path, initial = {}, deps = [], api = adm) {
     const id = ++seq.current;
     setLoading(true);
     const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== '' && v != null)).toString();
+    let jumped = false;
     api.get(`${path}?${qs}`)
-      .then(d => { if (id === seq.current) { setData(d); setError(''); } })
+      .then(d => {
+        if (id !== seq.current) return;
+        // the last row of the last page was deleted or moved away: step back to the last page that still has rows, instead of showing an empty grid
+        const lastPage = Math.max(1, Math.ceil((Number(d?.total) || 0) / (Number(params.size) || 10)));
+        if (d && !d.rows?.length && d.total > 0 && params.page > lastPage) { jumped = true; setParams(p => (p.page > lastPage ? { ...p, page: lastPage } : p)); return; }
+        setData(d); setError('');
+      })
       .catch(e => { if (id === seq.current) setError(e.message); })
-      .finally(() => { if (id === seq.current) setLoading(false); });
+      .finally(() => { if (id === seq.current && !jumped) setLoading(false); });
   }, [path, params, api]);
 
   useEffect(() => { load(); }, [load, ...deps]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -154,8 +148,8 @@ export function useTable(path, initial = {}, deps = [], api = adm) {
 /** Serial number (SL) of row `i` on the current page of a server-paged grid: continues across pages. */
 export const slNo = (t, i) => (t.params.page - 1) * t.params.size + i + 1;
 export const fmtMoney = n => '৳ ' + Math.round(Number(n) || 0).toLocaleString('en-US');
-export const dateF = t => (t ? new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
-export const dateTimeF = t => (t ? new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—');
+export const dateF = t => (t ? new Date(t).toLocaleDateString('en-GB', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', year: 'numeric' }) : '—');
+export const dateTimeF = t => (t ? new Date(t).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—');
 export const STATUS_COLORS = {
   Pending: ['oklch(0.95 0.05 85)', 'oklch(0.45 0.12 70)'], Confirmed: ['oklch(0.95 0.03 240)', 'oklch(0.42 0.15 250)'], Packed: ['oklch(0.95 0.03 300)', 'oklch(0.42 0.14 300)'],
   Shipped: ['oklch(0.95 0.04 200)', 'oklch(0.42 0.12 210)'], Delivered: ['oklch(0.95 0.05 150)', 'oklch(0.4 0.12 150)'], Cancelled: ['oklch(0.96 0.03 25)', 'oklch(0.48 0.17 25)'],

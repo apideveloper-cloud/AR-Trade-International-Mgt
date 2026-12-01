@@ -39,6 +39,7 @@ export function registerOrderRoutes(hub) {
 
   hub.put('/orders/:id/rider', guard('hub.dispatch'), wrap(async (req, res) => {
     const riderId = req.body.riderId ? Number(req.body.riderId) : null;
+    if (riderId !== null && !Number.isInteger(riderId)) throw fail(400, 'Unknown rider'); // text such as "abc" must not quietly take the rider off the order
     if (riderId) {
       const [[r]] = await pool.query('SELECT id FROM staff WHERE id = ? AND role = "Delivery rider" AND status = "Active"', [riderId]);
       if (!r) throw fail(400, 'Unknown rider');
@@ -68,7 +69,7 @@ export function registerOrderRoutes(hub) {
   hub.post('/orders/:id/fail', guard(['hub.dispatch', 'hub.deliver']), wrap(async (req, res) => {
     const o = await getOrderFor(req, req.params.id);
     if (o.flow !== 'Out for delivery') throw fail(400, 'Only orders that are out for delivery can fail');
-    const reason = String(req.body.reason || '').trim();
+    const reason = String(req.body.reason || '').trim().slice(0, 255); // the same length the history line keeps; the attempts list is stored as one text column
     if (!reason) throw fail(400, 'Give a reason for the failed attempt');
     const { attempts, flagged } = addAttempt(parseJson(o.attempts), reason);
     await pool.query('UPDATE orders SET attempts = ? WHERE id = ?', [JSON.stringify(attempts), o.id]);

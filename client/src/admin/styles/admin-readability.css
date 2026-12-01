@@ -93,15 +93,7 @@ table.dt th { font-size: 10.5px; }
 @media (max-width: 900px) { .nav-search { display: none; } }
 
 /* order drawer: invoice card; dialogs opened from inside the drawer stay on top of it */
-.inv-card { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 14px; color: #fff; background: radial-gradient(220px 120px at 100% 0%, oklch(0.7 0.14 235 / .5), transparent 70%), linear-gradient(120deg, #0b1631, #13306b); }
-.inv-t { display: flex; align-items: center; gap: 10px; }
-.inv-t > div { display: flex; flex-direction: column; line-height: 1.3; }
-.inv-t b { font-family: var(--disp); font-size: 15px; }
-.inv-t small { color: #bcd0f2; font-size: 12px; }
 .inv-ic { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-size: 17px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); }
-.inv-act { display: flex; gap: 8px; flex-wrap: wrap; }
-.inv-act .a-btn { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); color: #fff; }
-.inv-act .a-btn.grad { background: linear-gradient(135deg, oklch(0.82 0.13 85), oklch(0.74 0.16 70)); color: #16181d; border-color: transparent; }
 .a-drawer .a-scrim { z-index: 59; }
 .a-drawer .a-modal { z-index: 60; }
 

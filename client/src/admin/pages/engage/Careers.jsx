@@ -36,7 +36,7 @@ function JobForm({ job, onClose, onSaved }) {
           <label className="a-lbl">{tr('Experience')}<input className="a-input" name="exp" defaultValue={job?.exp} /></label>
           <label className="a-lbl">{tr('Salary')}<input className="a-input" name="salary" defaultValue={job?.salary} /></label>
           <label className="a-lbl">{tr('Vacancies')}<input className="a-input" type="number" min="1" name="vacancies" defaultValue={job?.vacancies || 1} /></label>
-          <label className="a-lbl">{tr('Deadline')}<input className="a-input" type="date" name="deadline" defaultValue={job?.deadline ? ymd(new Date(job.deadline)) : ''} /></label>
+          <label className="a-lbl">{tr('Deadline')}<input className="a-input" type="date" name="deadline" defaultValue={job?.deadline ? (/^\d{4}-\d{2}-\d{2}/.test(job.deadline) ? String(job.deadline).slice(0, 10) : ymd(new Date(job.deadline))) : ''} /></label>
           <label className="a-lbl eg-job-open"><input type="checkbox" name="open" defaultChecked={job ? job.open : true} />{tr('Accepting applications')}</label>
         </div>
         <label className="a-lbl">{tr('About the role')}<textarea className="a-input" name="about" rows={2} defaultValue={job?.about} /></label>

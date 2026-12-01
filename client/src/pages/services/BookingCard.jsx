@@ -24,7 +24,7 @@ export default function BookingCard({ user }) {
             <label className="lbl">Name<input className="field" name="name" required defaultValue={user?.name} /></label>
             <label className="lbl">Mobile<input className="field" name="phone" required defaultValue={user?.phone} /></label>
             <label className="lbl">Device model<input className="field" name="model" required placeholder="e.g. HP LaserJet M12w" /></label>
-            <label className="lbl">Preferred date<input className="field" name="date" type="date" required /></label>
+            <label className="lbl">Preferred date<input className="field" name="date" type="date" required min={new Date(Date.now() + 6 * 36e5).toISOString().slice(0, 10)} /></label>
           </div>
           <label className="lbl">What's the problem?<textarea className="field sv-issue" name="issue" rows={3} required /></label>
           <div className="sv-mkt">

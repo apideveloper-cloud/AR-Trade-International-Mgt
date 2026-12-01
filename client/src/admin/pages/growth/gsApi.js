@@ -4,8 +4,8 @@ export { mcMsg as gsMsg } from './mcApi.js';
 export const nf = n => (Number(n) || 0).toLocaleString('en-US');
 export const pct = n => (Number(n) * 100 || 0).toFixed(1) + ' %';
 export const pos = n => (Number(n) || 0).toFixed(1);
-export const dt = (v, tr = s => s) => (v ? new Date(v).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : tr('never'));
-export const day = (v, tr = s => s) => (v ? new Date(v).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : tr('never'));
+export const dt = (v, tr = s => s) => (v ? new Date(v).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : tr('never'));
+export const day = (v, tr = s => s) => (v ? new Date(v).toLocaleDateString('en-GB', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', year: 'numeric' }) : tr('never'));
 
 /** Change text with an arrow and a word, never colour alone. lowerBetter is for position. */
 export function change(delta, { lowerBetter = false, ratio = false, tr = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] !== undefined ? v[k] : m)) } = {}) {

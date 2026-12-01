@@ -78,5 +78,5 @@
 .cr .cr-note { border: 1px solid #d9dfea; border-radius: 12px; padding: 10px 14px; font-size: 14px; line-height: 1.5; resize: vertical; }
 .cr .cr-err { font-size: 13px; font-weight: 700; color: oklch(0.5 0.2 25); }
 .cr .cr-submit.btn { height: 50px; border-radius: 14px; font-size: 15px; }
-.cr .cr-fine { font-size: 11.5px; color: #8a8f9b; text-align: center; }
+.cr .cr-fine { font-size: 11.5px; color: #6b7080; text-align: center; }
 .cr .cr-more-h { font-family: var(--disp); font-size: 22px; color: #0b1631; margin-top: 10px; }

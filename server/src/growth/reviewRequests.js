@@ -44,6 +44,15 @@ export function noteOrderDelivered(orderId) {
   try { return createRequestForOrder(orderId).catch(e => { console.error('review request:', e.message); }); } catch (e) { console.error('review request:', e.message); return Promise.resolve(); }
 }
 
+/** True when the e-mail or phone of a request is on the opt-out list. A request made for an older order can still be waiting when the contact opts out
+ *  through another one (the opt-out matches phones only as typed), so every send, reminder and re-send asks the list itself. */
+export async function isOptedOut(row) {
+  const keys = [emailKey(row.email), phoneKey(row.phone)].filter(Boolean);
+  if (!keys.length) return false;
+  const [x] = await pool.query('SELECT id FROM review_optouts WHERE contact_key IN (?) LIMIT 1', [keys]);
+  return x.length > 0;
+}
+
 const done = (row, patch) => pool.query('UPDATE review_requests SET ' + Object.keys(patch).map(k => k + ' = ?').join(', ') + ' WHERE id = ?', [...Object.values(patch), row.id]);
 
 /** The 10-minute job: expire, send due e-mails, send one reminder. A failing row records last_error and the loop goes on. */
@@ -57,6 +66,7 @@ export async function runReviewJob({ now = Date.now() } = {}) {
   }
   for (const r of dueToSend(await pick("status = 'Queued' AND channel = 'email' AND send_at <= ? AND expires_at > ?", [at, at]), now)) {
     try {
+      if (await isOptedOut(r)) { await done(r, { status: 'OptedOut' }); continue; }
       const [c] = await pool.query("UPDATE review_requests SET status = 'Sent', sent_at = ? WHERE id = ? AND status = 'Queued'", [at, r.id]);
       if (!c.affectedRows) continue; // another run took it
       const m = await sendRequestMail(r, s);
@@ -66,6 +76,7 @@ export async function runReviewJob({ now = Date.now() } = {}) {
   }
   for (const r of dueReminders(await pick("status IN ('Sent','Opened') AND channel = 'email' AND reminder_at IS NULL AND sent_at <= ? AND expires_at > ?", [new Date(now - s.reminderDays * 864e5), at]), s, now)) {
     try {
+      if (await isOptedOut(r)) { await done(r, { status: 'OptedOut' }); continue; }
       const [c] = await pool.query('UPDATE review_requests SET reminder_at = ? WHERE id = ? AND reminder_at IS NULL', [at, r.id]);
       if (!c.affectedRows) continue;
       const m = await sendRequestMail(r, s, { reminder: true });
@@ -97,6 +108,7 @@ export async function resendNow(id, now = Date.now()) {
   const r = await load(id);
   if (r.channel !== 'email') throw fail(400, 'WhatsApp requests are sent by hand');
   if (['Reviewed', 'OptedOut', 'Cancelled'].includes(r.status)) throw fail(409, 'This request is already ' + r.status.toLowerCase());
+  if (await isOptedOut(r)) throw fail(409, 'This customer opted out of review requests');
   const s = await readSettings();
   if (new Date(r.expires_at).getTime() <= now + 864e5) r.expires_at = new Date(now + s.expireDays * 864e5);
   const m = await sendRequestMail(r, s);

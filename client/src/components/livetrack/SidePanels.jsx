@@ -38,14 +38,14 @@ export function OrderCard({ d }) {
 }
 
 /** Return request form with eligibility hint. */
-export function ReturnForm({ reasons, reason, setReason, eligible, why, msg, onAsk }) {
+export function ReturnForm({ reasons = [], reason, setReason, eligible, why, msg, busy = false, onAsk }) {
   return (
     <div className="lt-box lt-pad16">
       <b className="lt-title">Return or replace</b>
       <select className="lt-select" value={reason} onChange={e => setReason(e.target.value)}>{reasons.map(r => <option key={r}>{r}</option>)}</select>
       <span className={'lt-why' + (eligible ? ' ok' : '')}>{why}</span>
       {msg && <span className="lt-err">{msg}</span>}
-      <button className={'btn btn-pill lt-ask' + (eligible ? ' ok' : '')} disabled={!eligible} onClick={onAsk}>Request return</button>
+      <button className={'btn btn-pill lt-ask' + (eligible ? ' ok' : '')} disabled={!eligible || busy} onClick={onAsk}>Request return</button>
     </div>
   );
 }

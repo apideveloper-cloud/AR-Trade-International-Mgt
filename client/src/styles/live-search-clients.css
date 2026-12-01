@@ -66,7 +66,6 @@
 @media (max-width: 900px) { .clients-wow { border-radius: 22px; padding: 28px 0 30px; gap: 22px; } .clients-wow .clients-hd { padding: 0 20px; } .clients-wow .clients-hd h2 { font-size: 26px; } .cw-logo { width: 128px; height: 74px; padding: 10px 12px; border-radius: 16px; } .cw-track { gap: 12px; } @keyframes cwSlide { to { transform: translateX(calc(-50% - 6px)); } } }
 @media (prefers-reduced-motion: reduce) { .cw-track, .cw-glow { animation: none; } .cw-row { overflow-x: auto; } }
 /* the lifted, glowing logo must not be cut off by its row: the rows get room above and below */
-.cw-row { padding: 14px 0; margin: -14px 0; }
 .cw-rows { gap: 16px; }
 .cw-logo:hover { transform: translateY(-4px) scale(1.05); }
 /* the lift and glow of a hovered logo reach above the first row: the masked box around the rows has room for it, and the rows only clip sideways */

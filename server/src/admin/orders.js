@@ -33,8 +33,7 @@ const loadOrder = async id => (await loadOrders('WHERE id = ?', [id]))[0];
 const money = v => (v !== undefined && v !== '' && Number.isFinite(Number(v)) ? Math.max(0, Math.round(Number(v))) : null);
 const word = v => String(v || '').trim().slice(0, 80);
 
-/** The WHERE conditions for the orders list: plain filters plus the advanced search (customer, product, date, amount). */
-/** WHERE parts for the orders list. `skipStatus` leaves the status out, which is what the per-status tab counts need. */
+/** WHERE parts for the orders list: plain filters plus the advanced search (customer, product, date, amount). `skipStatus` leaves the status out, which is what the per-status tab counts need. */
 function orderFilters(req, { skipStatus = false } = {}) {
   const q = req.query;
   const cond = [], params = [];

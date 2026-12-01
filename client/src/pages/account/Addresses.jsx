@@ -10,6 +10,7 @@ export default function Addresses() {
   const [pin, setPin] = useState({ lat: 23.7394, lng: 90.4119 });
   const [saved, setSaved] = useState(false);
   const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false); // a second tap on "Save address" while the first is on its way would save the address twice
   const { refresh } = useStore();
   const load = () => acc.get('/addresses').then(setRows).catch(() => setRows(r => r || []));
   const changed = () => { load(); refresh(); }; // the default address is also the account's address, which pre-fills the checkout
@@ -18,9 +19,13 @@ export default function Addresses() {
   const nudge = (dy, dx) => setPin(p => ({ lat: +(p.lat + dy).toFixed(6), lng: +(p.lng + dx).toFixed(6) }));
   const locate = () => navigator.geolocation?.getCurrentPosition(p => setPin({ lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6) }), () => setErr('Location permission was denied'));
   const add = async e => {
-    e.preventDefault(); setErr('');
-    const d = Object.fromEntries(new FormData(e.target).entries());
-    try { await acc.post('/addresses', { ...d, isDefault: !!d.def, lat: pin.lat, lng: pin.lng }); e.target.reset(); setSaved(true); setTimeout(() => setSaved(false), 2500); changed(); } catch (er) { setErr(er.message); }
+    e.preventDefault();
+    if (busy) return;
+    setErr(''); setBusy(true);
+    const form = e.target; // the event's target is not safe to read after an await
+    const d = Object.fromEntries(new FormData(form).entries());
+    try { await acc.post('/addresses', { ...d, isDefault: !!d.def, lat: pin.lat, lng: pin.lng }); form.reset(); setSaved(true); setTimeout(() => setSaved(false), 2500); changed(); } catch (er) { setErr(er.message); }
+    setBusy(false);
   };
   return (
     <>
@@ -56,7 +61,7 @@ export default function Addresses() {
           <label className="ac-lbl">House, road, floor<textarea className="ac-input" name="line" rows={2} required placeholder="House 12, Road 4, 3rd floor" /></label>
           <label className="ac-check-row"><input type="checkbox" name="def" />Make this my default address</label>
           {err && <span className="ac-err-msg">{err}</span>}
-          <div className="ac-row-10"><button className="ac-btn dark">Save address</button>{saved && <span className="ac-ok-msg">Address saved</span>}</div>
+          <div className="ac-row-10"><button className="ac-btn dark" disabled={busy}>Save address</button>{saved && <span className="ac-ok-msg">Address saved</span>}</div>
         </div>
         <div className="ac-col-8">
           <div className="ac-pin-head"><b className="ac-pin-title">Map pin</b><button type="button" className="ac-btn ghost sm" onClick={locate}>◎ Use my location</button></div>

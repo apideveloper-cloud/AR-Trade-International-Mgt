@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { adm, dateTimeF, useTable } from '../adminApi.js';
 import { Drawer, Empty, Pager, Summary, alertBox, hueOf } from '../ui.jsx';
 import { Chip, Fact, Notice, Skeleton, downloadCsv, initials } from '../fieldKit.jsx';
-import { daysAgo, ymd } from '../ListFilter.jsx';
+import { daysAgo, periods, ymd } from '../ListFilter.jsx';
 import { TypedInput } from '../TypedInput.jsx';
 import { useApiData } from '../hooks/useApiData.js';
 import { useDebouncedCallback } from '../hooks/useDebouncedCallback.js';
@@ -46,7 +46,7 @@ export function Audit() {
   const typeSearch = useDebouncedCallback(v => t.set({ q: v }), 350);
   const p = t.params, dt = t.data;
   const s = dt.summary || {};
-  const ranges = [['today', 'Today', ymd(new Date()), ymd(new Date())], ['d7', 'Last 7 days', daysAgo(6), ymd(new Date())], ['d30', 'Last 30 days', daysAgo(29), ymd(new Date())], ['all', 'All time', '', '']];
+  const ranges = periods().filter(r => r[0] !== 'month');
   const current = (ranges.find(r => r[2] === (p.from || '') && r[3] === (p.to || '')) || [])[0];
   const active = ['q', 'staff', 'module', 'result'].filter(k => p[k]).length;
   const reset = () => t.set({ q: '', staff: '', module: '', result: '', from: daysAgo(6), to: ymd(new Date()) });

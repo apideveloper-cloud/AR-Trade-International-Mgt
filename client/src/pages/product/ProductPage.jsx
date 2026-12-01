@@ -56,6 +56,7 @@ export default function Product() {
   const warranty = hasWarranty(full && 'warranty' in full ? full : p); // admin: Product Entry > Warranty (Yes | No)
   const genuine = genuineClaim(p.name);
   const views = galleryViews(full);
+  const vi = Math.min(view, views.length - 1); // the full record can arrive with fewer photos than the 4 placeholder views the shopper already clicked on
   const cat = cats.find(c => c.id === p.cat);
   const buyable = !!p.price && p.stock > 0;
   const rows = specRows(p, full);
@@ -73,7 +74,7 @@ export default function Product() {
 
       <div className="pdp2-grid">
         <div className="pdp2-gal">
-          <Gallery p={p} views={views} view={view} setView={setView} stock={stock} off={offPct(p)} onExpand={() => setBox(true)} />
+          <Gallery p={p} views={views} view={vi} setView={setView} stock={stock} off={offPct(p)} onExpand={() => setBox(true)} />
           <TrustCards warranty={warranty} genuine={genuine} />
         </div>
 
@@ -97,7 +98,7 @@ export default function Product() {
         <HowToOrder ref={howRef} shown={howIn} />
       </div>
 
-      {box && p.img && createPortal(<Lightbox img={currentImage(p, views, view)} name={p.name} views={views} start={view} onClose={() => setBox(false)} onView={setView} />, document.body)}
+      {box && p.img && createPortal(<Lightbox img={currentImage(p, views, vi)} name={p.name} views={views} start={vi} onClose={() => setBox(false)} onView={setView} />, document.body)}
       {buyable && <StickyBuyBar p={p} on={barOn} stockText={stock.text} qty={qty} onAdd={addToCart} />}
     </section>
   );

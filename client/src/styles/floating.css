@@ -26,7 +26,7 @@
 .dline .q button:last-child { background: var(--navy); color: #fff; }
 .dline .q span { min-width: 22px; text-align: center; font-size: 12px; font-weight: 800; color: var(--navy); }
 .dline .row2 b { font-family: var(--disp); font-weight: 800; font-size: 14px; color: var(--navy); white-space: nowrap; }
-.dline .rm { position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; border-radius: 50%; border: 0; background: #f4f6fa; color: #8a92a6; font-size: 12px; line-height: 1; }
+.dline .rm { position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; border-radius: 50%; border: 0; background: #f4f6fa; color: #636c80; font-size: 12px; line-height: 1; }
 .dline .rm:hover { background: oklch(0.95 0.04 20); color: oklch(0.55 0.2 25); }
 .drawer .ft { margin: 0 10px 10px; padding: 12px; border-radius: 16px; background: #fff; box-shadow: 0 -10px 30px -20px rgba(11,22,49,.35); display: flex; flex-direction: column; gap: 9px; }
 .drawer .ft .sub { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
@@ -37,9 +37,8 @@
 .drawer .ft .acts a:first-child { background: #f0f4fa; color: var(--navy); }
 .drawer .ft .acts a:last-child { background: var(--grad); color: #fff; box-shadow: 0 10px 22px -10px oklch(0.5 0.15 252 / .8); }
 .drawer .ft .sec2 { display: flex; justify-content: center; gap: 12px; font-size: 10.5px; color: #7a8090; font-weight: 600; }
-.toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 100; background: var(--ink); color: #fff; border-radius: 999px; padding: 12px 14px 12px 20px; font-size: 14px; font-weight: 600; display: flex; gap: 14px; align-items: center; max-width: calc(100% - 40px); animation: rise .25s ease both; }
+.toast { font-size: 14px; font-weight: 600; }
 .toast span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.toast a { background: oklch(0.82 0.13 85); color: var(--ink); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .cmp-bar { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 58; display: flex; align-items: center; gap: 12px; background: var(--navy); color: #fff; border-radius: 18px; padding: 8px 8px 8px 14px; box-shadow: 0 20px 40px -16px rgba(5,10,30,.7); animation: rise .25s ease both; }
 .cmp-bar .th { position: relative; width: 40px; height: 40px; border-radius: 10px; background: #fff; overflow: hidden; }
 .cmp-bar .th img { position: absolute; inset: 2%; width: 96%; height: 96%; object-fit: contain; }

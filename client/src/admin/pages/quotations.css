@@ -26,10 +26,8 @@
 @media (max-width: 960px) { .qt-form { grid-template-columns: 1fr; } .qt-side { position: static; } .qt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 700px) { .qt-lh { display: none; } .qt-lr { grid-template-columns: 1fr 1fr; } .qt-lr > :first-child { grid-column: 1 / -1; } }
 
-.qt-grid .qt-w4 { grid-column: 1 / -1; }
 .qt-seg { width: fit-content; }
 .qt-seg button { padding: 6px 14px; }
-.qt-req { position: absolute; opacity: 0; height: 1px; width: 1px; pointer-events: none; }
 .qt-grid .a-lbl { position: relative; }
 
 /* Customer block: type tabs in the header, big search on top, contact fields in one tidy row */
@@ -68,8 +66,6 @@
 @media (max-width: 960px) { .qt-row1 { grid-template-columns: 1fr; } .qt-contact { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* email dialog: CC and BCC under the recipient */
-.qt-cc { display: grid; gap: 10px; }
-.pu-opt-s { margin-left: 6px; font-weight: 500; color: #8a8f9b; font-size: 11px; }
 
 /* email dialog, compact: "+ CC" / "+ BCC" beside the recipient, hints on the label line */
 .a-modal.narrow.mailq { width: min(560px, calc(100vw - 32px)); }

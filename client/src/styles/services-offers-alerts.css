@@ -115,6 +115,7 @@
 .alert .tg::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: oklch(0.6 0.16 150); box-shadow: 0 0 8px oklch(0.6 0.16 150); }
 .alert h3 { font-weight: 800; font-size: clamp(20px, 2vw, 27px); letter-spacing: -.02em; margin: 6px 0; line-height: 1.15; }
 .sub-form { display: flex; gap: 6px; background: #fff; border: 1.5px solid #cfdcef; border-radius: 999px; padding: 6px; box-shadow: 0 10px 24px -16px rgba(11,22,49,.5); }
+.sub-form:focus-within { border-color: oklch(0.55 0.16 254); box-shadow: 0 0 0 3px oklch(0.6 0.14 250 / .2); }
 .sub-form input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--navy); padding: 10px 16px; outline: 0; font-size: 14px; }
 .sub-form button { border: 0; background: linear-gradient(135deg, oklch(0.64 0.13 238), oklch(0.48 0.16 254)); color: #fff; border-radius: 999px; padding: 11px 24px; font-size: 13.5px; font-weight: 800; white-space: nowrap; box-shadow: 0 10px 20px -10px oklch(0.48 0.16 254 / .9); }
 .alert .fine { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; padding-left: 8px; font-size: 12px; color: #56607a; }

@@ -26,7 +26,9 @@ export function CategoryForm({ cat, onClose, onSaved }) {
   const choose = e => { const x = e.target.files[0]; e.target.value = ''; if (!x) return; setFile(x); setPreview(URL.createObjectURL(x)); };
   const dropPicture = () => { setFile(null); setPreview(''); };
   const submit = async e => {
-    e.preventDefault(); setBusy(true); setErr('');
+    e.preventDefault();
+    if (busy) return; // a second Enter while saving must not add the category twice
+    setBusy(true); setErr('');
     try {
       if (cat) await adm.put('/categories/' + cat.id, { title: f.title, description: f.description });
       else {

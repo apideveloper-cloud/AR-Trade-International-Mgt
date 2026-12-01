@@ -77,3 +77,4 @@ a.ac-card:hover { border-color: #d6dce7; color: #16181d; }
 .ac-ntop span:not(:first-child) { text-align: center; }
 .ac-nrow { border-top: 1px solid #f3f4f7; }
 @media (max-width: 900px) { .ac-side { max-width: none; position: static; margin-top: 18px; } .ac-wrap, .ac-hero .in { padding-left: 14px; padding-right: 14px; } }
+@media (prefers-reduced-motion: reduce) { .ac-live i, .ac-bar.on, .ac-member .sheen { animation: none; } }

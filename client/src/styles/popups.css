@@ -58,7 +58,6 @@
 .ltabs button.on { background: #fff; color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
 .llbl { display: flex; flex-direction: column; gap: 4px; font-size: 10.5px; letter-spacing: .04em; font-weight: 700; color: var(--muted); min-width: 0; }
 .llbl input { border: 1.5px solid var(--line3); border-radius: 10px; padding: 9px 12px; font-size: 13px; outline: 0; background: var(--bg); width: 100%; min-width: 0; }
-.llbl input:focus { border-color: var(--ink); background: #fff; }
 
 .account { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; align-items: start; }
 .status { display: inline-block; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: oklch(0.95 0.03 240); color: oklch(0.42 0.15 250); }

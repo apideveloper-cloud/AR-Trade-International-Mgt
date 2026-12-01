@@ -31,6 +31,7 @@ export function NumCell({ p, k, canWrite, patch, Plain = 'span', plainClass = 'r
     const box = e.target, back = () => { box.value = p[k]; };
     if (k === 'price' && box.value.trim() === '') { back(); return; } // an emptied price box is not "set the price to 0"
     if (+box.value === p[k]) return;
+    if (!(+box.value >= 0)) { back(); return; } // a negative or unreadable number is never a price
     if (!(await patch(p, { [k]: +box.value }))) back();
   };
   return <input key={p[k]} className="a-mini" aria-label={`${tr(NUM_LABELS[k] || k)} · ${p.name}`} type="number" min="0" defaultValue={p[k]} onBlur={save} />;

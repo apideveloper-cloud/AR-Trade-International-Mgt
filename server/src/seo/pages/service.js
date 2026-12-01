@@ -12,7 +12,7 @@ export async function servicePage({ base, p, site, cats, tpl, faqOf }, slug) {
   const meta = await seoMeta('page', slug), fq = faqOf(meta);
   let m = {
     path: p, title: x.meta_title || tpl('page', 'title', x, 60) || `${x.title} | ${NAME}`,
-    desc: x.meta_desc || tpl('page', 'description', x, 155) || x.excerpt || clip(plain(x.body), 155),
+    desc: x.meta_desc || tpl('page', 'description', x, 155) || plain(x.excerpt) || clip(plain(x.body), 155),
     keywords: x.meta_keywords, noindex: !!x.noindex, image: x.cover
   };
   m.fallback = pageFallback({ title: x.title, intro: clip(plain(x.excerpt), 300), blocks: [textBlock('', clip(plain(x.body), 4000)), linkBlock('Our servicing', [link('/services', 'Printer & photocopier servicing')]), fq.html], cats, site });

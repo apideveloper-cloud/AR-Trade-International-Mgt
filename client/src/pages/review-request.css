@@ -28,7 +28,7 @@
 .rrq .rrq-in[aria-invalid="true"] { border-color: #b3261e; }
 .rrq .rrq-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; }
 .rrq .rrq-err { color: #b3261e; font-weight: 600; }
-.rrq .rrq-count { color: #7a8090; margin-left: auto; white-space: nowrap; }
+.rrq .rrq-count { color: #6b7080; margin-left: auto; white-space: nowrap; }
 .rrq .rrq-alert { background: #fdeceb; color: #b3261e; padding: 12px; border-radius: 10px; font-weight: 600; font-size: 14px; }
 .rrq .rrq-btn { display: inline-block; text-align: center; border: 0; background: #0b1631; color: #fff; border-radius: 999px; padding: 13px 22px; font-size: 15px; font-weight: 800; cursor: pointer; text-decoration: none; }
 .rrq .rrq-btn:focus-visible, .rrq .rrq-link:focus-visible, .rrq .rrq-lang button:focus-visible { outline: 3px solid oklch(0.75 0.1 250); outline-offset: 2px; }
@@ -38,5 +38,5 @@
 .rrq .rrq-msg h1 { margin: 0; font-size: 24px; color: #0b1631; }
 .rrq .rrq-msg p { margin: 0; color: #56607a; line-height: 1.55; }
 .rrq .rrq-load { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 30px; color: #56607a; }
-.rrq .rrq-note { padding: 12px 16px; background: #f7f8fb; font-size: 11.5px; color: #7a8090; }
+.rrq .rrq-note { padding: 12px 16px; background: #f7f8fb; font-size: 11.5px; color: #6b7080; }
 @media (min-width: 600px) { .rrq.rrq { padding: 40px 18px; } .rrq .rrq-body { padding: 24px 26px; } }

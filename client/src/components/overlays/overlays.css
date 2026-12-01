@@ -43,6 +43,7 @@
 .ov-nl-note.ov-nl-note.ov-nl-note { font-size: 12px; color: #8fa0c2; position: relative; }
 .ov-nl-text.ov-nl-text.ov-nl-text { font-size: 14px; line-height: 1.55; color: #56607a; }
 .ov-nl-input.ov-nl-input.ov-nl-input { border: 1.5px solid #cfdcef; border-radius: 14px; padding: 14px 16px; font-size: 15px; outline: 0; color: #0b1631; }
+.ov-nl-input.ov-nl-input.ov-nl-input:focus { border-color: oklch(0.55 0.16 254); box-shadow: 0 0 0 3px oklch(0.6 0.14 250 / .2); }
 .ov-nl-input.ov-nl-input.ov-nl-input.is-err { border-color: #e0584b; }
 .ov-nl-agree.ov-nl-agree.ov-nl-agree { display: flex; gap: 10px; align-items: flex-start; font-size: 12.5px; line-height: 1.45; color: #3a3f4b; cursor: pointer; }
 .ov-nl-check.ov-nl-check.ov-nl-check { margin-top: 3px; width: 16px; height: 16px; flex-shrink: 0; }

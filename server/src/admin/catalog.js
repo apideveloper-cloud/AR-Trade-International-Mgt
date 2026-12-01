@@ -2,7 +2,7 @@
 import sanitizeHtml from 'sanitize-html';
 import { pool } from '../db.js';
 import { assignSlug } from '../productSlugs.js';
-import { fail, parseJson, wrap, isLocalImg, localImg } from '../util.js';
+import { fail, parseJson, tx, wrap, isLocalImg, localImg } from '../util.js';
 import { buildProductReport } from '../overview.js';
 import { whereOf } from '../listing.js';
 import { SAN } from '../adminContent.js';
@@ -145,9 +145,12 @@ export function mountCatalogRoutes(router, guard) {
     const [[ex]] = await pool.query('SELECT id FROM products WHERE id = ?', [req.params.id]);
     if (!ex) throw fail(404, 'Product not found');
     const rows = (Array.isArray(req.body.specs) ? req.body.specs : []).map(s => [String(s.name || '').trim().slice(0, 80), String(s.value || '').trim().slice(0, 500)]).filter(s => s[0] && s[1]).slice(0, 40);
-    await pool.query('DELETE FROM product_specs WHERE product_id = ?', [req.params.id]);
-    for (const [i, [n, v]] of rows.entries()) await pool.query('INSERT INTO product_specs (product_id, position, name, value) VALUES (?,?,?,?)', [req.params.id, i, n, v]);
-    await pool.query('UPDATE products SET edited = 1 WHERE id = ?', [req.params.id]);
+    // one transaction: a failure half way (or two saves at once) must not leave a product with some of its specs missing or doubled
+    await tx(async conn => {
+      await conn.query('DELETE FROM product_specs WHERE product_id = ?', [ex.id]);
+      for (const [i, [n, v]] of rows.entries()) await conn.query('INSERT INTO product_specs (product_id, position, name, value) VALUES (?,?,?,?)', [ex.id, i, n, v]);
+      await conn.query('UPDATE products SET edited = 1 WHERE id = ?', [ex.id]);
+    });
     res.json({ ok: true, count: rows.length });
   }));
   router.post('/products', guard('products.manage'), wrap(async (req, res) => {

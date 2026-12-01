@@ -77,12 +77,11 @@
 .mk-sub { padding: 4px 14px; gap: 8px; font-size: 13px; } .mk-av { width: 24px; height: 24px; font-size: 11px; } .mk-sub .sl { color: #98a1b4; font-size: 11.5px; min-width: 28px; }
 .mk-rm { font-size: 11.5px; padding: 2px 8px; }
 /* search / paging bars of the Marketing lists */
-.mk-right > .a-tb, .mk-right > div:first-child:not(.a-card):not(.mk-card) { padding: 6px 10px; border-radius: 12px; }
-.mk-right input[type="search"], .mk-card input[type="search"], .a-tb input { height: 32px; font-size: 13px; }
+.mk-right > div:first-child:not(.a-card):not(.mk-card) { padding: 6px 10px; border-radius: 12px; }
+.mk-right input[type="search"], .mk-card input[type="search"] { height: 32px; font-size: 13px; }
 .a-card.mk-card table.dt td { padding: 5px 12px; font-size: 13px; }
 .a-card.mk-card .a-pager { padding-top: 4px; } .a-card.mk-card .a-pager button { min-width: 28px; height: 28px; }
 
-.adm-pagewait { display: grid; place-items: center; padding: 60px 0; }
 
 /* PDF button with no label: a small square holding just the file icon */
 .a-mini.fd-pdfbtn.icon { min-width: 0; width: 32px; height: 32px; padding: 0; gap: 0; border-radius: 9px; }

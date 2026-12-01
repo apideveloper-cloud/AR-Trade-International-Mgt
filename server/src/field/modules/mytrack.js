@@ -10,11 +10,14 @@ const router = Router();
 // ---- reverse geocoding: "Kakrail Rd, Ramna, Dhaka" for a GPS point. Cached by ~100 m cell, at most one lookup per 1.1 s (Nominatim policy). ----
 const placeCache = new Map(); // key -> { v: string|null, at: ms }
 const key = (lat, lng) => Number(lat).toFixed(3) + ',' + Number(lng).toFixed(3);
-let geoChain = Promise.resolve(), lastGeo = 0;
+let geoChain = Promise.resolve(), lastGeo = 0, geoWaiting = 0;
+const MAX_GEO_WAITING = 15; // lookups are one per 1.1 s: a longer line only makes every answer late (the app falls back to coordinates)
 export function lookupPlace(lat, lng) {
   const k = key(lat, lng);
   const hit = placeCache.get(k);
   if (hit && Date.now() - hit.at < (hit.v ? 12 * 36e5 : 5 * 6e4)) return Promise.resolve(hit.v);
+  if (geoWaiting >= MAX_GEO_WAITING) return Promise.resolve(null);
+  geoWaiting++;
   const job = geoChain.then(async () => {
     const wait = lastGeo + 1100 - Date.now();
     if (wait > 0) await new Promise(r => setTimeout(r, wait));
@@ -34,7 +37,7 @@ export function lookupPlace(lat, lng) {
     placeCache.set(k, { v, at: Date.now() });
     return v;
   });
-  geoChain = job.catch(() => null);
+  geoChain = job.catch(() => null).finally(() => { geoWaiting--; });
   return job;
 }
 /** Cached name now; starts a background lookup when it is not known yet (so list endpoints never wait for the network). */

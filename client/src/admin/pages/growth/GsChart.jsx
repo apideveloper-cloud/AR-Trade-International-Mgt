@@ -4,7 +4,7 @@ import { Section } from './parts.jsx';
 import { nf } from './gsApi.js';
 
 const W = 640, H = 220, L = 52, R = 12, T = 14, B = 30;
-const short = s => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+const short = s => new Date(s).toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' });
 
 /** B. Daily clicks or impressions as an SVG area chart, with a table view. */
 export default function GsChart({ daily }) {

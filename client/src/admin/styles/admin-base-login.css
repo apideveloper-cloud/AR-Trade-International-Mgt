@@ -16,8 +16,6 @@
 .adm-nav a.on { font-weight: 700; color: #fff; background: linear-gradient(135deg, oklch(0.6 0.14 240), oklch(0.48 0.16 255)); box-shadow: 0 10px 22px -10px oklch(0.55 0.16 245 / .9), inset 0 1px 0 rgba(255,255,255,.18); transform: none; }
 .adm-nav a.on::before { content: ""; position: absolute; left: -14px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: oklch(0.82 0.12 225); box-shadow: 0 0 12px oklch(0.75 0.14 230); }
 .adm-nav a.on .ic { background: rgba(255,255,255,.16); border-color: transparent; color: #fff; }
-.adm-badge { font-size: 11px; font-weight: 800; background: oklch(0.62 0.2 350 / .18); color: oklch(0.8 0.13 350); border: 1px solid oklch(0.62 0.2 350 / .35); border-radius: 999px; padding: 1px 7px; min-width: 22px; text-align: center; }
-.adm-nav a.on .adm-badge { background: #fff; color: oklch(0.45 0.16 252); border-color: transparent; }
 .adm-user { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); }
 .adm-user .av { position: relative; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; font-weight: 800; color: #fff; background: linear-gradient(135deg, oklch(0.64 0.13 238), oklch(0.48 0.16 255)); }
 .adm-user .av::after { content: ""; position: absolute; right: -1px; bottom: -1px; width: 10px; height: 10px; border-radius: 50%; background: oklch(0.72 0.15 150); border: 2px solid #0b1631; }
@@ -25,9 +23,6 @@
 .adm-user small { font-size: 11px; color: #8f9bb8; }
 .adm-user button { width: 32px; height: 32px; border-radius: 9px; border: 1px solid rgba(255,255,255,.1); background: transparent; color: #c9d2e6; }
 .adm-user button:hover { background: oklch(0.55 0.18 25 / .25); color: #fff; }
-.adm-links { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.adm-links a { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px; border-radius: 10px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.07); color: #c9d2e6; font-size: 12px; font-weight: 700; }
-.adm-links a:hover { background: rgba(255,255,255,.1); color: #fff; }
 .adm-main { flex: 999 1 640px; min-width: 0; padding: 28px 32px 60px; display: flex; flex-direction: column; gap: 22px; }
 .adm-main h1 { font-family: var(--disp); font-weight: 800; font-size: 34px; letter-spacing: -.025em; margin: 0; }
 .adm-main .today { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #5d6270; }
@@ -38,7 +33,6 @@
 .kpi small { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #5d6270; }
 .kpi b { font-family: var(--disp); font-weight: 800; font-size: 28px; }
 .kpi span { font-size: 12px; color: #5d6270; }
-.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; align-items: start; }
 .bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; align-items: end; height: 200px; }
 .bars > div { display: flex; flex-direction: column; gap: 6px; justify-content: flex-end; height: 100%; }
 .bars span { font-size: 10px; text-align: center; color: #5d6270; font-family: var(--mono); }
@@ -95,9 +89,6 @@
 .a-modal .ft { display: flex; gap: 10px; justify-content: flex-end; padding: 14px 24px; background: #fff; border-top: 1px solid #e3e7ef; }
 .a-x { width: 34px; height: 34px; border-radius: 999px; border: 1px solid #cfccc4; background: #fff; }
 .a-modal .a-x { border-color: rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: #fff; }
-.a-stage { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
-.a-stage > div { border-radius: 14px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.a-stage b:last-child { font-family: var(--disp); font-size: 20px; }
 .a-save { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; position: sticky; bottom: 12px; background: #16181d; border-radius: 999px; padding: 8px 8px 8px 20px; color: #fff; justify-content: space-between; }
 .a-msg { padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; }
 .a-msg.err { background: #fdeceb; color: #b3261e; }

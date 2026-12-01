@@ -6,11 +6,11 @@ import '../../i18n/dict/sales.js';
 import '../../filterCard.css';
 import { svg24 as svg } from '../../svg24.jsx';
 import { TypedInput } from '../../TypedInput.jsx';
+import { periodOf, periods } from '../../ListFilter.jsx';
 
 const SEARCH_KEYS = ['customer', 'product', 'pay', 'from', 'to', 'min', 'max', 'source'];
 /** First and last day of the current month (Dhaka time): the Orders list opens on this month. */
-export const monthRange = () => { const n = new Date(Date.now() + 6 * 3600e3); const y = n.getUTCFullYear(), m = n.getUTCMonth(), p = x => String(x).padStart(2, '0'); return { from: `${y}-${p(m + 1)}-01`, to: `${y}-${p(m + 1)}-${p(new Date(Date.UTC(y, m + 1, 0)).getUTCDate())}` }; };
-const ymd = d => new Date(d.getTime() + 6 * 3600e3).toISOString().slice(0, 10);
+export const monthRange = () => periodOf('month');
 
 /** Search by customer, product, date, status and order amount. Text boxes wait for a pause in typing; everything else applies at once. */
 export function OrderSearch({ t }) {
@@ -23,8 +23,7 @@ export function OrderSearch({ t }) {
   const isDefault = p.from === mr.from && p.to === mr.to;
   const active = SEARCH_KEYS.filter(k => p[k] && !(isDefault && (k === 'from' || k === 'to'))).length + (p.status ? 1 : 0);
   const clear = () => { Object.values(timer.current).forEach(clearTimeout); t.set({ ...Object.fromEntries(SEARCH_KEYS.map(k => [k, ''])), status: '', ...mr }); };
-  const now = new Date();
-  const ranges = [['today', 'Today', ymd(now), ymd(now)], ['d7', 'Last 7 days', ymd(new Date(now.getTime() - 6 * 864e5)), ymd(now)], ['month', 'This month', mr.from, mr.to], ['d30', 'Last 30 days', ymd(new Date(now.getTime() - 29 * 864e5)), ymd(now)], ['all', 'All time', '', '']];
+  const ranges = periods();
   const current = (ranges.find(r => r[2] === (p.from || '') && r[3] === (p.to || '')) || [])[0];
   const found = t.loading ? tr('Searching…') : t.data.total === 1 ? tr('{n} order found', { n: 1 }) : tr('{n} orders found', { n: t.data.total });
   const text_ = (k, label, icon, props = {}) => (

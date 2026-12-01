@@ -66,7 +66,6 @@
 .howto-steps > li:nth-child(even) { margin-top: -54px; }
 .howto-steps > li:nth-child(n+3) { margin-top: -54px; }
 .howto-steps > li:nth-child(odd):nth-child(n+3) { margin-top: -54px; }
-.howto-steps > li:nth-child(1) { margin-top: 0; }
 .howto-steps .pic { flex: 0 0 38%; aspect-ratio: 600 / 300; border-radius: 16px 0 0 16px; }
 .howto-steps .tx { padding: 8px 12px; font-size: 12.5px; line-height: 1.5; }
 .howto-steps > li::before { width: 34px; height: 2px; }

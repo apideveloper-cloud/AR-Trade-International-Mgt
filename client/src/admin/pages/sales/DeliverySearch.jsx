@@ -5,10 +5,9 @@ import '../../i18n/dict/sales.js';
 import '../../filterCard.css';
 import { svg24 as svg } from '../../svg24.jsx';
 import { TypedInput } from '../../TypedInput.jsx';
+import { periods } from '../../ListFilter.jsx';
 
 const KEYS = ['q', 'product', 'area', 'pay', 'from', 'to', 'min', 'max'];
-const ymd = d => new Date(d.getTime() + 6 * 3600e3).toISOString().slice(0, 10);
-const daysAgo = n => ymd(new Date(Date.now() - n * 864e5));
 const ICON = {
   search: svg(<><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4-4" /></>),
   box: svg(<><path d="M12 3 3 7.5v9L12 21l9-4.5v-9z" /><path d="M3 7.5 12 12l9-4.5M12 12v9" /></>),
@@ -28,7 +27,7 @@ export function DeliverySearch({ lists }) {
   const text = (k, v) => { clearTimeout(timer.current[k]); timer.current[k] = setTimeout(() => apply({ [k]: v }), 350); };
   const active = KEYS.filter(k => p[k]).length;
   const found = lists.some(l => l.loading) ? tr('Searching…') : tr('{n} in this view', { n: lists.reduce((s, l) => s + l.data.total, 0) });
-  const ranges = [['today', 'Today', ymd(new Date()), ymd(new Date())], ['d7', 'Last 7 days', daysAgo(6), ymd(new Date())], ['d30', 'Last 30 days', daysAgo(29), ymd(new Date())], ['all', 'All time', '', '']];
+  const ranges = periods().filter(r => r[0] !== 'month');
   const current = (ranges.find(r => r[2] === (p.from || '') && r[3] === (p.to || '')) || [])[0];
   const box = (k, label, icon, props = {}) => (
     <label className="os-f os-s">{tr(label)}

@@ -107,8 +107,6 @@ a.rl2:hover { transform: translateY(-3px); border-color: oklch(0.72 0.12 var(--h
 .tm-form { display: flex; flex-direction: column; gap: 14px; }
 .tm-form .cx-h { margin-top: 8px; }
 .tm-form .cx-h:first-child { margin-top: 0; }
-.tm-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
-@media (max-width: 560px) { .tm-two { grid-template-columns: minmax(0, 1fr); } }
 .tm-same { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12.5px; font-weight: 600; color: #46506a; cursor: pointer; }
 .tm-form textarea:disabled { background: #eef1f6; color: #6b7388; }
 .pw { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 6px 0 12px; border: 1.5px solid #cfd8e8; border-radius: 12px; background: #fff; transition: border-color .15s, box-shadow .15s; }

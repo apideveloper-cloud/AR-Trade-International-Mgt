@@ -20,7 +20,6 @@
 .lg-perks span { display: flex; flex-direction: column; gap: 1px; }
 .lg-perks b { font-size: 13.5px; color: #fff; }
 .lg-perks small { font-size: 11.5px; color: #aebbdc; }
-.login .r { padding: 34px 36px 28px; gap: 14px; }
 .login .r .x { top: 16px; right: 16px; width: 34px; height: 34px; border-color: #e1e7f1; color: #5d6679; transition: .2s; cursor: pointer; }
 .login .r .x:hover { background: #0b1631; color: #fff; border-color: #0b1631; }
 .ltabs { background: #eef2f9; padding: 5px; width: 100%; max-width: 270px; }

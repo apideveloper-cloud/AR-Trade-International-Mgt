@@ -55,7 +55,7 @@
 .co-h { display: flex; align-items: center; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid #eef1f6; }
 .co-h i { width: 36px; height: 36px; border-radius: 12px; background: linear-gradient(135deg, oklch(0.6 0.15 250), oklch(0.42 0.16 262)); color: #fff; display: grid; place-items: center; font-style: normal; font-weight: 800; font-family: var(--disp); flex-shrink: 0; }
 .co-h b { display: block; font-family: var(--disp); font-size: 19px; color: #0b1631; line-height: 1.2; }
-.co-h small { color: #7a8296; font-size: 12.5px; }
+.co-h small { color: #6b7080; font-size: 12.5px; }
 .co .lbl { font-size: 12.5px; font-weight: 700; color: #3a4258; display: flex; flex-direction: column; gap: 6px; }
 .co .field, .co .field2 { border: 1.5px solid #dfe4ee; background: #fafbfd; border-radius: 12px; padding: 12px 14px; font-size: 14.5px; outline: 0; transition: border-color .15s, box-shadow .15s, background .15s; width: 100%; box-sizing: border-box; }
 .co .field:focus, .co .field2:focus { border-color: oklch(0.55 0.16 254); background: #fff; box-shadow: 0 0 0 4px oklch(0.6 0.15 250 / .12); }
@@ -65,7 +65,7 @@
 .co .opt small { color: #6b7080; font-size: 12px; }
 .co .summary { background: linear-gradient(180deg, #fff, #f8faff); border: 1px solid #dfe6f3; border-radius: 22px; padding: 26px; gap: 14px; }
 .co .sum-t { display: flex; align-items: baseline; justify-content: space-between; font-family: var(--disp); font-weight: 800; font-size: 21px; color: #0b1631; padding-bottom: 12px; border-bottom: 1px solid #e6ebf5; }
-.co .sum-t em { font-style: normal; font-family: inherit; font-size: 12px; font-weight: 700; color: #6b7792; background: #eef2fa; padding: 4px 10px; border-radius: 999px; }
+.co .sum-t em { font-style: normal; font-family: inherit; font-size: 12px; font-weight: 700; color: #636e87; background: #eef2fa; padding: 4px 10px; border-radius: 999px; }
 .co .summary .tot { border-top: 1.5px dashed #d5dcea; }
 .co .summary .tot b:last-child { color: oklch(0.42 0.16 258); }
 .co .summary .btn-blue { padding: 15px; border-radius: 14px; font-size: 15px; font-weight: 800; box-shadow: 0 14px 28px -14px oklch(0.45 0.16 258); }

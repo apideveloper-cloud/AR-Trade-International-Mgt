@@ -23,4 +23,4 @@ export function change(d, { good = 'up', unit = '', tr = x => x } = {}) {
 
 export const pathOf = u => { try { const x = new URL(u, 'https://x.invalid'); return x.pathname + x.search; } catch { return String(u || ''); } };
 export const richUrl = u => 'https://search.google.com/test/rich-results?url=' + encodeURIComponent(u);
-export const when = (t, tr) => (t ? new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : tr ? tr('Never') : 'Never');
+export const when = (t, tr) => (t ? new Date(t).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : tr ? tr('Never') : 'Never');

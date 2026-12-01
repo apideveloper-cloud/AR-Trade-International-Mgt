@@ -14,7 +14,7 @@ const getUser = async id => (await pool.query('SELECT * FROM users WHERE id = ?'
 
 // Needs credentials in server/.env: GOOGLE_CLIENT_ID, FACEBOOK_APP_ID, FACEBOOK_APP_SECRET. Without them the buttons report "not set up".
 const SOCIAL = () => ({ google: process.env.GOOGLE_CLIENT_ID || null, facebook: process.env.FACEBOOK_APP_ID && process.env.FACEBOOK_APP_SECRET ? process.env.FACEBOOK_APP_ID : null });
-const getJ = async url => { const r = await fetch(url); const j = await r.json().catch(() => ({})); if (!r.ok) throw fail(401, 'Could not verify your sign-in. Please try again.'); return j; };
+const getJ = async url => { const r = await fetch(url, { signal: AbortSignal.timeout(8000) }).catch(() => { throw fail(502, 'Could not reach the sign-in service. Please try again.'); }); const j = await r.json().catch(() => ({})); if (!r.ok) throw fail(401, 'Could not verify your sign-in. Please try again.'); return j; };
 
 /** Checks the provider's token and returns the verified { email, name }. */
 async function verifySocialToken(provider, token, cfg) {
@@ -104,8 +104,9 @@ export function mountAuthRoutes(app) {
     const [ex] = await pool.query('SELECT id FROM users WHERE email = ? OR phone = ?', [email, normPhone(phone)]);
     if (ex.length) throw fail(409, 'An account with this email or mobile already exists');
     const hash = await bcrypt.hash(password, 10);
+    // two sign-ups with the same email or mobile at once both pass the check above; the unique key stops the second one, which must get the same answer as a late one
     const [r] = await pool.query('INSERT INTO users (name,email,phone,password_hash,address,area) VALUES (?,?,?,?,?,?)',
-      [name, email, normPhone(phone), hash, address, AREAS.includes(area) ? area : 'inside']);
+      [name, email, normPhone(phone), hash, address, AREAS.includes(area) ? area : 'inside']).catch(e => { throw e?.code === 'ER_DUP_ENTRY' ? fail(409, 'An account with this email or mobile already exists') : e; });
     await assignMemberCode(pool, r.insertId);
     sendAuth(req, res, await getUser(r.insertId));
   }));
@@ -130,10 +131,13 @@ export function mountAuthRoutes(app) {
   app.post('/api/auth/reset', limit('reset', 10, 30 * MINUTE), wrap(async (req, res) => {
     const pw = String(req.body.password || '');
     checkPassword(pw);
-    const [[r]] = await pool.query('SELECT id, user_id FROM password_resets WHERE token = ? AND used_at IS NULL AND expires_at > NOW() AND requested = 0', [String(req.body.token || '')]);
+    const [[r]] = await pool.query('SELECT id, user_id FROM password_resets WHERE token = ? AND used_at IS NULL AND expires_at > NOW() AND requested = 0', [str(req.body.token)]);
     if (!r) throw fail(400, 'This reset link is invalid or has expired');
+    // the link is claimed first, in one statement: of two requests sent at once with the same link only the first one gets through
+    const [claim] = await pool.query('UPDATE password_resets SET used_at = NOW() WHERE id = ? AND used_at IS NULL', [r.id]);
+    if (!claim.affectedRows) throw fail(400, 'This reset link is invalid or has expired');
     await pool.query('UPDATE users SET password_hash = ? WHERE id = ?', [await bcrypt.hash(pw, 10), r.user_id]);
-    await pool.query('UPDATE password_resets SET used_at = NOW() WHERE user_id = ?', [r.user_id]);
+    await pool.query('UPDATE password_resets SET used_at = NOW() WHERE user_id = ? AND used_at IS NULL', [r.user_id]);
     sendAuth(req, res, await getUser(r.user_id));
   }));
 
@@ -182,7 +186,7 @@ export function mountAuthRoutes(app) {
       if (dup.length) throw fail(409, 'That mobile number is already used by another account');
     }
     await pool.query('UPDATE users SET name = COALESCE(?,name), phone = COALESCE(?,phone), address = COALESCE(?,address), area = COALESCE(?,area) WHERE id = ?',
-      [typeof name === 'string' ? name.slice(0, 120) : null, digits(phone) ? normPhone(phone) : null, typeof address === 'string' ? address.slice(0, 500) : null, AREAS.includes(area) ? area : null, req.user.id]);
+      [typeof name === 'string' && name.trim() ? name.trim().slice(0, 120) : null, digits(phone) ? normPhone(phone) : null, typeof address === 'string' ? address.slice(0, 500) : null, AREAS.includes(area) ? area : null, req.user.id]);
     res.json({ user: userOut(await getUser(req.user.id)) });
   }));
 }

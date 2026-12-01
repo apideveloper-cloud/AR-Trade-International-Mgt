@@ -29,7 +29,6 @@
 .foot-bot { display: flex; gap: 14px 18px; flex-wrap: wrap; align-items: center; border-top: 1px solid rgba(255,255,255,.08); padding: 18px 0 104px 0; font-size: 13px; color: #8f9bb8; }
 .foot-bot a { color: #8f9bb8; }
 .foot-bot a:hover { color: #fff; }
-.foot-bot .dev-by { margin-left: auto; white-space: nowrap; }
 
 
 /* footer call-to-action */

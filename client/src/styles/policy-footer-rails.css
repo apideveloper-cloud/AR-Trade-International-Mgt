@@ -6,7 +6,7 @@
 .foot-bot .copy { order: 1; }
 .foot-bot .dev-by { order: 2; margin-left: auto; white-space: nowrap; }
 .foot-bot .legal { order: 3; flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; }
-@media (max-width: 700px) { .foot-bot .dev-by { margin-left: 0; } .foot-bot { padding-bottom: 76px; } }
+@media (max-width: 700px) { .foot-bot .dev-by { margin-left: 0; } }
 
 /* home: category product rails */
 .crails { display: flex; flex-direction: column; gap: 30px; }
@@ -19,7 +19,6 @@
 .crail-hd .act button:hover { background: var(--navy); color: #fff; border-color: var(--navy); }
 .crail-hd .act a { font-size: 13px; font-weight: 700; color: oklch(0.45 0.16 252); margin-left: 6px; }
 .crail-track { display: flex; gap: 14px; overflow-x: auto; padding: 8px 4px 16px; margin: -8px -4px 0; scrollbar-width: thin; scrollbar-color: #c6d0e2 transparent; }
-.crail-track::-webkit-scrollbar { height: 8px; }
 .crail-track::-webkit-scrollbar-thumb { background: #c6d0e2; border-radius: 8px; }
 .crail-item { flex: 0 0 236px; min-width: 0; }
 .crail-more { flex: 0 0 180px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; text-align: center; border-radius: 22px; border: 1.5px dashed #cfd8e8; color: var(--navy); background: #fafcff; transition: .2s; }

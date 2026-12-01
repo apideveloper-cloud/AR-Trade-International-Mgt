@@ -46,10 +46,9 @@
 .iv-lt-sum b { margin-left: -4px; }
 
 /* Purchase form: product card + payment card */
-.iv-lines, .iv-pay { border: 1px solid #dfe3ec; border-radius: 12px; background: #fff; overflow: visible; display: block; }
+.iv-lines { border: 1px solid #dfe3ec; border-radius: 12px; background: #fff; overflow: visible; display: block; }
 .iv-lhd { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 9px 12px; background: #f6f8fc; border-bottom: 1px solid #e6e9f0; border-radius: 12px 12px 0 0; }
 .iv-lhd b { font-size: 13px; color: #0b1631; } .iv-lhd span { font-size: 11.5px; color: #6b7388; }
-.iv-lpick { padding: 10px 12px 8px; }
 .iv-lines .iv-lt { border: 0; border-radius: 0; }
 .iv-lines .iv-lh, .iv-lines .iv-lr { grid-template-columns: minmax(120px, 1fr) 80px 110px 100px 30px; padding: 7px 12px; }
 .iv-lines .iv-lh { background: transparent; border-top: 1px solid #eef0f5; }
@@ -60,16 +59,8 @@
 .iv-lines .iv-lt-sum { justify-content: space-between; padding: 9px 12px; background: #fafbfd; border-radius: 0 0 12px 12px; }
 .iv-lines .iv-lt-sum span { font-size: 12.5px; font-weight: 600; color: #3d4560; }
 .iv-lempty { padding: 14px 12px 16px; text-align: center; font-size: 12.5px; color: #8a8f9b; }
-.iv-pay { padding-bottom: 10px; }
-.iv-pay .fd-sub { display: block; padding: 0 12px; }
-.iv-pay-in { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 10px 12px; padding: 10px 12px 4px; }
 .iv-paid { display: flex; gap: 6px; align-items: center; }
 .iv-paid .a-input { flex: 1; min-width: 0; text-align: right; }
-.iv-tot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 12px 8px; }
-.iv-tot > div { padding: 8px 10px; border-radius: 10px; background: #f6f8fc; }
-.iv-tot dt { font-size: 11px; color: #6b7388; font-weight: 600; } .iv-tot dd { margin: 2px 0 0; font-size: 15px; font-weight: 800; color: #0b1631; }
-.iv-tot .due { background: #fdf0ee; } .iv-tot .due dd { color: #b3261e; }
-@media (max-width: 520px) { .iv-pay-in, .iv-tot { grid-template-columns: 1fr; } }
 .iv-paid { display: flex; align-items: stretch; }
 .iv-paid .a-input { flex: 1 1 0; width: 0; min-width: 0; }
 .iv-paid .a-mini { flex: 0 0 auto; width: auto; padding: 0 12px; white-space: nowrap; }
@@ -80,13 +71,6 @@
 .iv-flow b { color: #fff; background: #1f5fb8; border-radius: 999px; padding: 3px 10px; font-weight: 700; }
 .iv-flow span { padding: 3px 10px; border-radius: 999px; background: #eceae4; }
 .iv-flow i { flex: 0 0 18px; height: 2px; background: #cfd5e2; } .iv-flow i.on { background: #1f5fb8; }
-.iv-steps { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.iv-steps li { padding: 8px 10px; border-radius: 10px; background: #f3f4f8; border: 1px solid #e6e9f0; color: #8a8f9b; }
-.iv-steps li b { display: block; font-size: 12.5px; } .iv-steps li small { font-size: 11px; }
-.iv-steps li.done { background: #e9f7ef; border-color: #bfe3cd; color: #17784a; }
-.iv-steps li.now { background: #fdf3dc; border-color: #f0d9a0; color: #8a5a00; }
-.iv-steps li.bad { background: #fde7e4; border-color: #f3c3bd; color: #b3261e; }
-.iv-tot.two { grid-template-columns: repeat(2, 1fr); margin: 0; }
 .iv-si { display: flex; flex-direction: column; gap: 10px; }
 .iv-si-row { border: 1px solid #dfe3ec; border-radius: 12px; background: #fff; padding: 10px 12px; }
 .iv-si-hd { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 8px; }

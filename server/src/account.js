@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { pool } from './db.js';
-import { digits, fail, parseJson, wrap, checkPassword, readCustomer, sessionCookie, str, verifyPassword } from './util.js';
+import { digits, fail, parseJson, wrap, checkPassword, readCustomer, sessionCookie, str, today, tx, verifyPassword } from './util.js';
 import { limit } from './middleware/security.js';
 import { cancelOrder } from './flow.js';
 import { isPlaceholderEmail, normPhone } from './routes/auth.js';
@@ -126,14 +126,14 @@ router.post('/reminders', wrap(async (req, res) => {
   const days = [15, 30, 45, 60, 90].includes(+every) ? +every : 30;
   const [[p]] = await pool.query('SELECT id FROM products WHERE id = ?', [productId]);
   if (!p) throw fail(404, 'Product not found');
-  await pool.query('INSERT INTO user_reminders (user_id,product_id,qty,every_days,next_at) VALUES (?,?,?,?,DATE_ADD(CURDATE(), INTERVAL ? DAY))', [req.user.id, p.id, Math.min(999, Math.max(1, Math.round(+qty) || 1)), days, days]);
+  await pool.query('INSERT INTO user_reminders (user_id,product_id,qty,every_days,next_at) VALUES (?,?,?,?,DATE_ADD(?, INTERVAL ? DAY))', [req.user.id, p.id, Math.min(999, Math.max(1, Math.round(+qty) || 1)), days, today(), days]); // today in Dhaka: CURDATE() is the database's day (UTC on LIVE), a day behind until 06:00
   res.json({ ok: true });
 }));
 router.put('/reminders/:id', wrap(async (req, res) => {
   const { every, active } = req.body;
   if (every != null) {
     if (![15, 30, 45, 60, 90].includes(+every)) throw fail(400, 'Pick 15, 30, 45, 60 or 90 days');
-    await pool.query('UPDATE user_reminders SET every_days = ?, next_at = DATE_ADD(CURDATE(), INTERVAL ? DAY) WHERE id = ? AND user_id = ?', [+every, +every, req.params.id, req.user.id]);
+    await pool.query('UPDATE user_reminders SET every_days = ?, next_at = DATE_ADD(?, INTERVAL ? DAY) WHERE id = ? AND user_id = ?', [+every, today(), +every, req.params.id, req.user.id]);
   }
   if (active != null) await pool.query('UPDATE user_reminders SET active = ? WHERE id = ? AND user_id = ?', [+!!active, req.params.id, req.user.id]);
   res.json({ ok: true });
@@ -169,11 +169,13 @@ router.get('/export', wrap(async (req, res) => {
 router.delete('/me', wrap(async (req, res) => {
   if (req.body.confirm !== 'DELETE') throw fail(400, 'Type DELETE to confirm');
   const id = req.user.id;
-  await pool.query('DELETE FROM user_addresses WHERE user_id = ?', [id]);
-  await pool.query('DELETE FROM user_family WHERE user_id = ?', [id]);
-  await pool.query('DELETE FROM user_reminders WHERE user_id = ?', [id]);
-  await pool.query('UPDATE orders SET user_id = NULL WHERE user_id = ?', [id]); // invoices are kept for legal reasons
-  await pool.query('DELETE FROM users WHERE id = ?', [id]);
+  await tx(async conn => { // all or nothing: a failure half-way must not leave an account with its addresses gone or its orders detached
+    await conn.query('DELETE FROM user_addresses WHERE user_id = ?', [id]);
+    await conn.query('DELETE FROM user_family WHERE user_id = ?', [id]);
+    await conn.query('DELETE FROM user_reminders WHERE user_id = ?', [id]);
+    await conn.query('UPDATE orders SET user_id = NULL WHERE user_id = ?', [id]); // invoices are kept for legal reasons
+    await conn.query('DELETE FROM users WHERE id = ?', [id]);
+  });
   res.json({ ok: true });
 }));
 

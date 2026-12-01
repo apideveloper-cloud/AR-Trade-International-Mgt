@@ -59,7 +59,7 @@ function listing(ctx, cat, brand, meta = {}, brandLinks = [], guide = null) {
 
   // search results and ?sort= ?view= ?order= variants are not pages to rank: noindex, but their links may be followed; canonical stays the clean URL
   const variant = (!!(query.q || query.new) && S.robots?.noindexSearch !== false) || (isVariantQuery(query) && S.robots?.noindexFilters !== false);
-  const noindex = variant || (!!brand && rows.length < MIN_BRAND_PRODUCTS) || (!!cat && !rows.length);
+  const noindex = variant || (!!brand && rows.length < MIN_BRAND_PRODUCTS) || (!!cat && (!rows.length || !!cat.hidden)); // a hidden category is not in the sitemap either
   const type = brand ? 'brand' : 'category';
   const heading = brand ? brand.name : cat ? cat.title : 'All products';
   const title = titleOf(ctx, { cat, brand, type, heading, page });

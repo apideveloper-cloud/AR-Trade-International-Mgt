@@ -25,7 +25,7 @@ async function findProduct(slug) {
     [[old]] = await pool.query('SELECT * FROM products WHERE id = ?', [productIdOf(slug)]);
     // only an address that really was this product's: the bare id, its old keyword form, or one starting with the same first word (the name was edited since)
     if (old && !(slug === String(old.id) || slug === legacySlug(old) || slug.split('-')[0] === productSlug(old.name).split('-')[0])) old = null;
-    if (old?.active) x = old;
+    if (old?.active && hasPicture(old.img)) x = old; // a product without a picture is a 404 at its own address too: no redirect to it
   }
   if (!x && !old) [[old]] = await pool.query('SELECT * FROM products WHERE slug = ? AND active = 0', [slug]); // a removed duplicate's own words-only address
   return { x, old };
@@ -34,8 +34,8 @@ async function findProduct(slug) {
 /** A product that was removed as a duplicate of another listing sends its old address to the one that stays
  *  (merged_into names the kept listing when the two had different names; otherwise the same name finds it). */
 async function keptTwin(old) {
-  const [[twin]] = await pool.query('SELECT k.id, k.name, k.slug FROM products k WHERE k.active = 1 AND (k.id = ? OR LOWER(TRIM(k.name)) = LOWER(TRIM(?))) ORDER BY k.id = ? DESC, k.price > 0 DESC, k.id LIMIT 1', [old.merged_into || 0, old.name, old.merged_into || 0]);
-  return twin;
+  const [[twin]] = await pool.query('SELECT k.id, k.name, k.slug, k.img FROM products k WHERE k.active = 1 AND (k.id = ? OR LOWER(TRIM(k.name)) = LOWER(TRIM(?))) ORDER BY k.id = ? DESC, k.price > 0 DESC, k.id LIMIT 1', [old.merged_into || 0, old.name, old.merged_into || 0]);
+  return twin && hasPicture(twin.img) && twin.id !== old.id ? twin : undefined; // never a redirect to a page that answers 404 (no picture) or to the address itself
 }
 
 /** The gallery, approved-review figures, category, visible brand page and admin SEO row of a product. */

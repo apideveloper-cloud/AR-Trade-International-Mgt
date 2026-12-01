@@ -59,7 +59,7 @@ export default function Fresh() {
   return (
     <section className="sec">
       <SectionHead kick={L.newKick} title={L.newTitle}>
-        <Link to={nk === 'all' ? '/shop/all?new=1' : '/shop/' + nk} className="hm-view-new">{L.viewNew}</Link>
+        <Link to={nk === 'all' ? '/shop/all?new=1' : '/shop/' + nk + '?new=1'} className="hm-view-new">{L.viewNew}</Link>
       </SectionHead>
       <div className="fresh-tabs">
         {tabs.map(c => (

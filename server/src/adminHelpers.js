@@ -6,5 +6,5 @@ export const page = req => {
   const p = Math.min(1000000, Math.max(1, parseInt(req.query.page, 10) || 1));
   return { size, p, offset: (p - 1) * size };
 };
-/** A LIKE pattern that matches anywhere in the text. */
-export const like = q => `%${String(q || '').trim()}%`;
+/** A LIKE pattern that matches anywhere in the text. A typed % _ or \ is searched for as itself (it used to act as a wildcard, so "50%" or "_" matched nearly everything). */
+export const like = q => `%${String(q || '').trim().replace(/[\\%_]/g, c => '\\' + c)}%`;

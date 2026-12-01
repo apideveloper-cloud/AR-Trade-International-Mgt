@@ -57,12 +57,6 @@
 
 /* module switches */
 .fd-saved { font-size: 12.5px; font-weight: 800; color: #17784a; background: #e2f6ea; border-radius: 999px; padding: 4px 12px; }
-.fd-mods { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
-.fd-mod { border: 1px solid #e3e9f3; border-radius: 14px; padding: 12px 14px; background: linear-gradient(135deg, #f8faff, #fff 70%); display: flex; flex-direction: column; gap: 10px; }
-.fd-mod.off { opacity: .62; }
-.fd-modh { display: flex; align-items: center; gap: 10px; }
-.fd-mi { flex: none; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-weight: 800; color: #fff; background: linear-gradient(135deg, oklch(0.62 0.16 250), oklch(0.48 0.18 262)); }
-.fd-roles { display: flex; flex-wrap: wrap; gap: 6px; }
 .fd-r { font: inherit; font-size: 12px; font-weight: 700; padding: 4px 11px; border-radius: 999px; border: 1px solid #dde5f1; background: #fff; color: #7a8399; cursor: pointer; }
 .fd-r.on { background: #e3effd; border-color: #b9d3f7; color: #1f5fb8; } .fd-r.fixed { background: #eef1f6; color: #5d6679; cursor: default; } .fd-r:disabled { cursor: not-allowed; }
 .fd-autos { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }

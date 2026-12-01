@@ -6,7 +6,7 @@
 .wsl-page .wsl-empty.wsl-empty { display: block; }
 .wsl-page .wsl-grid.wsl-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(230px,1fr)); gap: 14px; }
 .wsl-page .wsl-side.wsl-side { display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; }
-.wsl-page .wsl-count.wsl-count { font-size: 11px; letter-spacing: .1em; color: #7a8090; }
+.wsl-page .wsl-count.wsl-count { font-size: 11px; letter-spacing: .1em; color: #6b7080; }
 .wsl-page .wsl-clear.wsl-clear { align-self: flex-start; padding: 7px 12px; font-size: 12px; }
 .wsl-page .wsl-rm.wsl-rm { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; border-radius: 50%; border: 1px solid #e1e5ec; background: #fff; color: #5d6270; }
 .wsl-page .wsl-thumb.wsl-thumb { position: relative; height: 150px; border-radius: 14px; background: #f4f7fc; display: grid; place-items: center; }

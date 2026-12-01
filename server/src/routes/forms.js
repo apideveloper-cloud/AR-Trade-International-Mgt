@@ -13,8 +13,10 @@ const EMAIL_RE = /^\S+@\S+\.\S+$/;
 async function optIn(emailRaw, source, ip) {
   const email = String(emailRaw || '').trim().toLowerCase();
   if (!EMAIL_RE.test(email)) throw fail(400, 'Enter a valid email');
-  const [[ex]] = await pool.query('SELECT token, status FROM consents WHERE email = ? AND status <> "Unsubscribed" ORDER BY id DESC LIMIT 1', [email]);
+  const [[ex]] = await pool.query('SELECT token, status, created_at > NOW() - INTERVAL 1 HOUR AS recent FROM consents WHERE email = ? AND status <> "Unsubscribed" ORDER BY id DESC LIMIT 1', [email]);
   if (ex?.status === 'Confirmed') return { email, status: 'Confirmed' };
+  // one confirmation mail per address per hour: otherwise anyone could fill a stranger's inbox by typing it again and again (the per-IP limit alone allows 8 per 30 minutes per connection)
+  if (ex?.status === 'Pending' && Number(ex.recent)) return { email, status: 'Pending' };
   const token = 'OPT-' + crypto.randomBytes(10).toString('hex').toUpperCase();
   await pool.query('INSERT INTO consents (email,source,token,ip) VALUES (?,?,?,?)', [email, String(source || '').slice(0, 120), token, ip || '']);
   // the token only ever travels by email, so nobody can subscribe an address they do not control (staff can still confirm by hand in Admin > Consents)
