@@ -98,11 +98,11 @@ test('a product with no price, rating or review has no Product block and no sche
   assert.deepEqual(validateLd(head.ld, 'product'), []);
 });
 
-test('share picture: first product on a listing, the logo elsewhere, the SEO setting over both', async () => {
+test('share picture: first product on a listing, the share image elsewhere, the SEO setting over both', async () => {
   bustSeo();
   assert.equal((await previewMeta('/shop/toner')).og.image, PIC);
   assert.equal((await previewMeta('/brand/hp')).og.image, PIC);
-  assert.equal((await previewMeta('/contact')).og.image, '/api/uploads/site/artrade-logo.png');
+  assert.equal((await previewMeta('/contact')).og.image, '/share-image.jpg');
   seo = { general: { defaultOgImage: '/api/uploads/site/share.png' } };
   bustSeo();
   for (const u of ['/shop/toner', '/contact']) assert.equal((await previewMeta(u)).og.image, '/api/uploads/site/share.png', u);

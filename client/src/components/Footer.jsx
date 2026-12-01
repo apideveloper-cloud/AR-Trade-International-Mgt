@@ -35,22 +35,22 @@ export default function Footer() {
             <div className="socials">{Object.entries(content.social).map(([k, href]) => <SocialIcon key={k} name={k} href={href} />)}</div>
           </div>
           <div className="col">
-            <h5>SHOP</h5>
+            <h2>SHOP</h2>
             <L to="/shop/toner">Toner &amp; cartridge</L><L to="/shop/copier-toner">Copier toner</L><L to="/shop/ink">Ink &amp; bottles</L><L to="/shop/printer">Printers</L>
             <L to="/offers">Offers</L><L to="/compare">Compare products</L><L to="/wishlist">Wishlist</L>
           </div>
           <div className="col">
-            <h5>ABOUT US</h5>
+            <h2>ABOUT US</h2>
             {aboutLinks.map(l => (l.href
               ? <a key={l.t} href={l.href} target="_blank" rel="noreferrer" className="lk">{l.t} <span className="ftx-ext">↗</span></a>
               : <L key={l.t} to={l.to}>{l.t}</L>))}
           </div>
           <div className="col">
-            <h5>HELP &amp; ACCOUNT</h5>
+            <h2>HELP &amp; ACCOUNT</h2>
             <L to="/services">Servicing</L><L to="/contact">Contact</L><L to="/account">My account</L><L to="/track">Track order</L><L to="/faq">FAQ</L><L to="/blog">Blog</L>
           </div>
           <div className="col ftx-showroom">
-            <h5>SHOWROOM</h5>
+            <h2>SHOWROOM</h2>
             <span className="foot-info"><i>⌖</i>{site.address}</span>
             <span className="foot-info ftx-hours"><i>◷</i>{ft.hours}</span>
             <a href="tel:+8801977554401" className="foot-info ftx-phone"><i>☏</i>{site.phone}</a>

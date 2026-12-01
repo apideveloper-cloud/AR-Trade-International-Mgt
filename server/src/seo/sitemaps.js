@@ -52,8 +52,9 @@ async function brandEntries(base) {
 
 async function categoryEntries(base) {
   const listed = await listedBy('category');
+  const stocked = new Set((await catalog()).prods.map(p => p.category_id)); // an empty category is noindex (see pages/listing.js)
   return (await pool.query('SELECT id FROM categories WHERE hidden = 0'))[0]
-    .filter(c => listed('category', c.id, '/shop/' + c.id))
+    .filter(c => stocked.has(c.id) && listed('category', c.id, '/shop/' + c.id))
     .map(c => urlEntry(base + '/shop/' + c.id, '0.8'));
 }
 

@@ -28,6 +28,7 @@ export default function Home() {
   }, [rest]);
   return (
     <div className="hm-page">
+      <h1 className="home-h1">AR Trade International: toner, printers and copiers in Bangladesh</h1>{/* the one page heading, whatever the first slide is */}
       <section className="hero-row">
         <Hero />
         <HeroSide />

@@ -13,7 +13,7 @@
 .foot-cta .call:hover { color: #fff; filter: brightness(1.08); }
 .foot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px 28px; }
 .foot-grid .col { display: flex; flex-direction: column; gap: 11px; min-width: 0; }
-.foot-grid h5 { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .14em; color: oklch(0.78 0.1 230); margin: 0 0 6px; }
+.foot-grid h2 { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .14em; color: oklch(0.78 0.1 230); margin: 0 0 6px; }
 .foot-grid .col > a { display: flex; align-items: center; gap: 8px; color: #b8c2da; font-size: 14px; }
 .foot-grid .col > a:hover { color: #fff; }
 .foot-grid .col > a.lk::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: oklch(0.68 0.12 235); }

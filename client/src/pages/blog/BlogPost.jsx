@@ -10,6 +10,9 @@ import { readMins, withToc } from './blogUtils.js';
 import { Spinner } from '../../components/PageLoader.jsx';
 import './blog.css';
 
+/** The article's name with as much of the shop's name as 60 characters allow (the server's rule, seo/pages/blog.js). */
+const articleTitle = t => [`${t} | AR Trade International`, `${t} | AR Trade`].find(s => s.length <= 60) || String(t);
+
 /** One article with the cleaned-up body copied from the live blog, plus related reads. */
 export default function BlogPost() {
   const { slug } = useParams();
@@ -22,7 +25,7 @@ export default function BlogPost() {
   useEffect(() => {
     setD(null); setMissing(false); setFailed(false); window.scrollTo(0, 0);
     let live = true; // a slow answer for the previous article must not overwrite the one now open
-    api.get('/blog/' + slug).then(r => { if (!live) return; setD(r); document.title = r.post.metaTitle || r.post.title + ' | AR Trade International'; }).catch(e => { if (!live) return; if (e.status === 404) setMissing(true); else setFailed(true); });
+    api.get('/blog/' + slug).then(r => { if (!live) return; setD(r); document.title = r.post.metaTitle || articleTitle(r.post.title); }).catch(e => { if (!live) return; if (e.status === 404) setMissing(true); else setFailed(true); });
     return () => { live = false; document.title = 'AR Trade International'; };
   }, [slug]);
   const body = useMemo(() => (d ? withToc(d.post.body) : { html: '', toc: [] }), [d]);

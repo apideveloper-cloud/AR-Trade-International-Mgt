@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../../api.js';
 
 // what a page without a description of its own gets (the built-in home description of server/src/seo.js)
-const SITE_DESC = 'Buy printer toner, ink, copiers, printers and computer accessories online in Bangladesh. Printer servicing and fast delivery in Dhaka.';
+const SITE_DESC = 'Shop printer toner, ink, copiers, printers and computer accessories in Bangladesh. Printer servicing and fast delivery in Dhaka. Order online or call today.';
 const metaTag = n => document.head.querySelector(`meta[name="${n}"]`);
 function setMeta(n, v) {
   let m = metaTag(n);

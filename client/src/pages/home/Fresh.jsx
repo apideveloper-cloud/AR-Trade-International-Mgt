@@ -32,7 +32,7 @@ function MiniProduct({ q }) {
   return (
     <div className="mini-p">
       <div className="row">
-        <Link to={productPath(q)} className="th">{q.img && <img src={q.img} alt="" width="64" height="64" loading="lazy" decoding="async" />}{o > 0 && <em>−{o}%</em>}</Link>
+        <Link to={productPath(q)} className="th" aria-label={q.name}>{q.img && <img src={q.img} alt={q.name} width="64" height="64" loading="lazy" decoding="async" />}{o > 0 && <em>−{o}%</em>}</Link>
         <div className="hm-mini-info">
           <span className="brand-k">{q.brand}</span>
           <Link to={productPath(q)} className="nm clamp2">{q.name}</Link>

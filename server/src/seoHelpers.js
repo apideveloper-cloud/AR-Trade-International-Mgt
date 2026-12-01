@@ -13,6 +13,20 @@ const ENTITY = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&apos;'
 export const plain = h => String(h || '').replace(/<[a-z][^<>]*?&gt;/gi, ' ').replace(/<[^>]*>/g, ' ').replace(/\b(?:class|id|style)\s*=\s*[“”"'][^“”"'<>]*[“”"'](?:&gt;|>)/gi, ' ').replace(/&nbsp;/g, ' ').replace(/&(?:amp|lt|gt|quot|apos|#39|#x27);/gi, m => ENTITY[m.toLowerCase()]).replace(/\s+/g, ' ').trim();
 /** Cuts at a word boundary, never inside a word. */
 export const clip = (s, n) => (s.length <= n ? s : s.slice(0, n).replace(/\s+\S*$/, ''));
+const SENTENCE_END = /[.!?…।]["'”’)]?$/;
+/** The text with a full stop when it has none, so the next sentence of a description does not run into it. */
+export const endStop = s => { const t = String(s || '').trim(); return !t || SENTENCE_END.test(t) || /[:;,]$/.test(t) ? t : t + '.'; };
+/**
+ * A description that ends properly: the whole text, else the full sentences that fit, else whole words with "…".
+ * A long text with no final punctuation counts as cut off (a saved excerpt is simply the first 190 characters of the article).
+ */
+export function sentenceClip(text, max = 155) {
+  const s = String(text || '').replace(/\s+/g, ' ').trim();
+  if (s.length <= max && (SENTENCE_END.test(s) || s.length < 120)) return s;
+  const whole = (s.slice(0, max + 1).match(/^[\s\S]*[.!?…।]["'”’)]?(?=\s)/) || [''])[0];
+  if (whole.length >= 70) return whole;
+  return clip(s, max - 1).replace(/[\s,;:–—-]+$/, '') + '…';
+}
 export const taka = n => '৳' + Math.round(Number(n) || 0).toLocaleString('en-US');
 const oneLine = s => String(s || '').replace(/\s+/g, ' ').trim();
 

@@ -5,7 +5,7 @@ import { faqDl, notFoundFallback } from '../seoFallback.js';
 import { faqLd } from '../seoSchema.js';
 import { templateText } from '../seoTemplate.js';
 import { catalog, contentSettings, siteSettings } from './catalogue.js';
-import { LOGO, PRIVATE, STATIC } from './constants.js';
+import { PRIVATE, SHARE_IMAGE, STATIC } from './constants.js';
 import { headFields } from './head.js';
 import { blogPage } from './pages/blog.js';
 import { brandPage, categoryPage, shopPage } from './pages/listing.js';
@@ -63,7 +63,7 @@ export async function resolveMeta({ base, p, query, qs }) {
   if (status === 404 && !m.fallback) { m.fallback = notFoundFallback({ cats, site }); m.noindex = true; m.follow = false; } // keep 404 + noindex,nofollow, but give crawlers and people real links
 
   // a page with no picture of its own is shared with the picture set in the SEO settings, else a listing's first product, else the logo
-  if (status === 200 && !m.image && !m.ogImage) m.image = S?.general?.defaultOgImage || m.listImage || LOGO;
+  if (status === 200 && !m.image && !m.ogImage) m.image = S?.general?.defaultOgImage || m.listImage || SHARE_IMAGE;
   m.verification = S.verification;
   return { m, status };
 }

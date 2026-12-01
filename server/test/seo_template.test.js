@@ -106,7 +106,7 @@ test('varsFor: product', () => {
 });
 
 test('varsFor: other kinds and defaults without settings', () => {
-  assert.equal(varsFor('category', { title: 'Toner', description: '<p>Desc</p>' }, settings).description, 'Desc');
+  assert.equal(varsFor('category', { title: 'Toner', description: '<p>Desc</p>' }, settings).description, 'Desc.'); // a full stop, so the next sentence does not run into it
   assert.equal(varsFor('brand', { name: 'HP' }, settings).brand, 'HP');
   assert.equal(varsFor('blog', { title: 'T', excerpt: 'E' }, settings).short_description, 'E');
   assert.equal(varsFor('page', { title: 'P' }, undefined).site_name_full, 'AR Trade International');
@@ -121,7 +121,7 @@ test('default templates for category, brand, blog, page, home', () => {
   assert.equal(renderTemplate(t.category.description, varsFor('category', { title: 'Ink' }, settings), { max: 155 }), 'Buy ink online in Bangladesh. Best prices and fast delivery in Dhaka.');
   const b = varsFor('brand', { name: 'HP' }, settings);
   assert.equal(renderTemplate(t.brand.title, b, { max: 60 }), 'HP Price in Bangladesh | AR Trade International');
-  assert.equal(renderTemplate(t.brand.description, b), 'Buy HP printers, toner and accessories in Bangladesh from AR Trade International, Dhaka.');
+  assert.equal(renderTemplate(t.brand.description, b), 'Buy HP printers, toner and accessories in Bangladesh from AR Trade International, Dhaka. See the current range. Order online or call us today.');
   assert.equal(renderTemplate(t.blog.title, varsFor('blog', { title: 'Tips' }, settings)), 'Tips | AR Trade International');
   assert.equal(renderTemplate(t.page.title, varsFor('page', { title: 'About' }, settings)), 'About | AR Trade International');
   assert.equal(renderTemplate(t.home.title, varsFor('home', null, settings)), 'AR Trade International | Printers, Toner & Copiers in Dhaka');

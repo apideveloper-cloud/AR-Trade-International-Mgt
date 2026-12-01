@@ -3,7 +3,7 @@ import { pool } from '../../db.js';
 import { productPath } from '../../slug.js';
 import { seoMeta } from '../../seoStore.js';
 import { introOf } from '../../pageExtra.js';
-import { NAME, PER_PAGE, SHORT, applySeoMeta, brandProducts, brandSlug, breadcrumbLd, clip, collectionLd, listTitle, pageUrl, pagedTitle, pagesOf, parsePage } from '../../seoHelpers.js';
+import { NAME, PER_PAGE, SHORT, applySeoMeta, brandProducts, brandSlug, breadcrumbLd, clip, collectionLd, endStop, listTitle, pageUrl, pagedTitle, pagesOf, parsePage } from '../../seoHelpers.js';
 import { link, linkBlock, listFallback } from '../../seoFallback.js';
 import { isVariantQuery } from '../../seoSchema.js';
 import { MIN_BRAND_PRODUCTS, STATIC } from '../constants.js';
@@ -27,13 +27,18 @@ function titleOf({ tpl }, { cat, brand, type, heading, page }) {
   return listTitle(page, choices, heading === 'All products' ? 'All Products' : heading);
 }
 
+/** The built-in text plus the longest invitation to act that still fits a search result (160 characters). */
+const ACTIONS = ['Order online or call AR Trade International today.', 'Order online or call us today.'];
+const withAction = text => { const more = ACTIONS.find(a => text.length + 1 + a.length <= 160); return more ? `${text} ${more}` : text; };
+
 function descriptionOf({ tpl }, { cat, brand, type, about, page, pages }) {
   const ent = brand || cat;
   let intro = STATIC['/shop'][1];
-  if (brand) intro = `Buy ${brand.name} products online in Bangladesh. ${about} Best prices and fast delivery in Dhaka.`;
-  else if (cat) intro = `Buy ${cat.title.toLowerCase()} online in Bangladesh. ${about} Best prices and fast delivery in Dhaka.`;
+  const sentence = name => `Buy ${name} online in Bangladesh. ${endStop(about)} Best prices and fast delivery in Dhaka.`.replace(/\s+/g, ' ');
+  if (brand) intro = withAction(sentence(`${brand.name} products`));
+  else if (cat) intro = withAction(sentence(cat.title.toLowerCase()));
   const custom = ent ? tpl(type, 'description', ent, 155, !!brand) : '';
-  return clip((page > 1 ? `Page ${page} of ${pages}. ` : '') + (custom || intro).replace(/\s+/g, ' ').trim(), 155);
+  return clip((page > 1 ? `Page ${page} of ${pages}. ` : '') + (custom || intro).replace(/\s+/g, ' ').trim(), 160);
 }
 
 /** { m, status? } for the requested page of the list, or { redirect }. */
@@ -50,7 +55,7 @@ function listing(ctx, cat, brand, meta = {}, brandLinks = []) {
 
   // search results and ?sort= ?view= ?order= variants are not pages to rank: noindex, but their links may be followed; canonical stays the clean URL
   const variant = (!!(query.q || query.new) && S.robots?.noindexSearch !== false) || (isVariantQuery(query) && S.robots?.noindexFilters !== false);
-  const noindex = variant || (!!brand && rows.length < MIN_BRAND_PRODUCTS);
+  const noindex = variant || (!!brand && rows.length < MIN_BRAND_PRODUCTS) || (!!cat && !rows.length);
   const type = brand ? 'brand' : 'category';
   const heading = brand ? brand.name : cat ? cat.title : 'All products';
   const title = titleOf(ctx, { cat, brand, type, heading, page });

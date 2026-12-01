@@ -1,6 +1,6 @@
 // Pure SEO template engine. No database, no request.
 // Grammar: {var}  [optional group: dropped when any {var} directly inside is empty]  {if var}..{else}..{/if}  \[ \] \{ \} literals.
-import { clip, customText, genuineClaim, plain } from './seoHelpers.js';
+import { clip, customText, endStop, genuineClaim, plain } from './seoHelpers.js';
 import { cleanImported } from './importedText.js';
 
 export const TEMPLATE_VARS = [
@@ -52,7 +52,7 @@ export const DEFAULT_TEMPLATES = {
   },
   brand: {
     title: '{brand} Price in Bangladesh {sep} {site_name}',
-    description: 'Buy {brand} printers, toner and accessories in Bangladesh from {site_name_full}, Dhaka.',
+    description: 'Buy {brand} printers, toner and accessories in Bangladesh from {site_name_full}, Dhaka.[ See the current range.][ Order online or call us today.]',
     ogTitle: '{brand} Price in Bangladesh',
     ogDescription: 'Buy {brand} printers, toner and accessories in Bangladesh from {site_name_full}, Dhaka.'
   },
@@ -70,22 +70,23 @@ export const DEFAULT_TEMPLATES = {
   },
   home: {
     title: 'AR Trade International | Printers, Toner & Copiers in Dhaka',
-    description: 'Buy printer toner, ink, copiers, printers and computer accessories online in Bangladesh. Printer servicing and fast delivery in Dhaka.',
+    description: 'Shop printer toner, ink, copiers, printers and computer accessories in Bangladesh. Printer servicing and fast delivery in Dhaka. Order online or call today.',
     ogTitle: 'AR Trade International | Printers, Toner & Copiers in Dhaka',
     ogDescription: 'Buy printer toner, ink, copiers, printers and computer accessories online in Bangladesh. Printer servicing and fast delivery in Dhaka.'
   }
 };
 
 // Saving the SEO settings stores every template, so the older defaults (they claimed "genuine" for everything) can be in the database.
-// A stored text equal to one of them was never written by the owner: it counts as today's default.
+// A stored text equal to one of them was never written by the owner: it counts as today's default. The same holds for the shorter
+// brand and home defaults used until December 2026.
 const OLD_PRODUCT = '{if price}Buy {product_name} at ৳{price} in Bangladesh. Genuine product, fast delivery in Dhaka[ and cash on delivery].{else}{product_name} from {site_name_full}, Dhaka. Genuine product with fast delivery in Dhaka. Call or message us for the latest price.{/if}';
 const OLD = {
   product: OLD_PRODUCT,
   category: 'Buy genuine {name_lower} online in Bangladesh.[ {description}] Best prices and fast delivery in Dhaka.',
-  brand: 'Buy genuine {brand} printers, toner and accessories in Bangladesh from {site_name_full}, Dhaka.',
-  home: 'Buy genuine printer toner, ink, copiers, printers and computer accessories online in Bangladesh. Printer servicing and fast delivery in Dhaka.'
+  brand: ['Buy genuine {brand} printers, toner and accessories in Bangladesh from {site_name_full}, Dhaka.', 'Buy {brand} printers, toner and accessories in Bangladesh from {site_name_full}, Dhaka.'],
+  home: ['Buy genuine printer toner, ink, copiers, printers and computer accessories online in Bangladesh. Printer servicing and fast delivery in Dhaka.', 'Buy printer toner, ink, copiers, printers and computer accessories online in Bangladesh. Printer servicing and fast delivery in Dhaka.']
 };
-export const currentTemplate = (kind, field, text) => ((field === 'description' || field === 'ogDescription') && OLD[kind] === text ? DEFAULT_TEMPLATES[kind][field] : text);
+export const currentTemplate = (kind, field, text) => ((field === 'description' || field === 'ogDescription') && [].concat(OLD[kind] || []).includes(text) ? DEFAULT_TEMPLATES[kind][field] : text);
 
 /** (type, field, entity, max, always) -> the text of a template the owner changed in the SEO settings S ('' for an untouched default, so the built-in text is used). */
 export const templateText = S => (type, field, entity, max, always) => customText({ templates: S?.templates, defaults: DEFAULT_TEMPLATES, type, field, render: renderTemplate, vars: () => varsFor(type, entity, S), max, always });
@@ -228,7 +229,7 @@ export function varsFor(kind, entity, settings, now = new Date()) {
     v.genuine = genuineClaim(v.product_name) ? 'yes' : '';
   } else if (kind === 'category') {
     v.name = oneLine(e.title ?? e.name); v.category = v.name; v.name_lower = v.name.toLowerCase();
-    v.description = oneLine(plain(e.description)); v.short_description = v.description;
+    v.description = endStop(oneLine(plain(e.description))); v.short_description = v.description;
   } else if (kind === 'brand') {
     v.name = oneLine(e.name ?? e.title); v.brand = v.name; v.name_lower = v.name.toLowerCase();
   } else if (kind === 'blog' || kind === 'page') {

@@ -71,7 +71,6 @@ export default function Hero() {
 
   return (
     <div className="hero" onMouseEnter={() => { paused.current = true; }} onMouseLeave={() => { paused.current = false; }}>
-      <h1 className="seo-h1">AR Trade International: toner, printers and copiers in Bangladesh</h1>{/* the one page heading, whatever the first slide is (an image slide has none) */}
       <div key={tick} className={'sweep' + (tick ? ' go' : '')} />
       {slides.map((s, k) => (
         <div key={k} className={'slide' + (k === i ? ' on' : k === prev ? ' was' : '')} aria-hidden={k !== i}>
