@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { api } from '../../api.js';
+import { Link } from 'react-router-dom';
+import { api, fmt } from '../../api.js';
 import './pageExtra.css';
 
 /** The intro text and questions that search engines are given for a page, shown to visitors too. */
@@ -8,7 +9,8 @@ const cache = new Map(); // kept for the visit, so moving between pages of a lis
 
 const clean = r => ({
   intro: String(r?.intro || '').trim(),
-  faq: (Array.isArray(r?.faq) ? r.faq : []).filter(f => f && String(f.q || '').trim() && String(f.a || '').trim())
+  faq: (Array.isArray(r?.faq) ? r.faq : []).filter(f => f && String(f.q || '').trim() && String(f.a || '').trim()),
+  guide: r?.guide && Array.isArray(r.guide.rows) && Array.isArray(r.guide.links) ? r.guide : null
 });
 
 /** GET /page-extra for a category, brand or static page; empty while loading, when `type` or `id` is missing, or if the request fails. */
@@ -45,6 +47,32 @@ export function PageIntro({ text }) {
     <div className="pxtra-intro">
       <p ref={ref} className={open ? 'pxtra-open' : undefined}>{text}</p>
       {(long || open) && <button type="button" aria-expanded={open} onClick={() => setOpen(o => !o)}>{open ? 'Show less' : 'Read more'}</button>}
+    </div>
+  );
+}
+
+/** Under a category's products: the price list, how to choose, and related pages (the same data as the plain-HTML copy). */
+export function CategoryGuide({ guide }) {
+  if (!guide) return null;
+  return (
+    <div className="pxtra-guide">
+      {guide.rows.length > 0 && (
+        <section aria-labelledby="pxtra-prices">
+          <h2 id="pxtra-prices">{guide.title}</h2>
+          <table>
+            <thead><tr><th scope="col">Product</th><th scope="col">Price</th></tr></thead>
+            <tbody>{guide.rows.map(r => <tr key={r.href}><td><Link to={r.href}>{r.name}</Link></td><td>{fmt(r.price)}</td></tr>)}</tbody>
+          </table>
+          <p className="pxtra-note">{guide.note}</p>
+        </section>
+      )}
+      {guide.tip && <section><h2>{guide.tip.title}</h2><p>{guide.tip.text}</p></section>}
+      {guide.links.length > 0 && (
+        <section>
+          <h2>Related pages</h2>
+          <ul className="pxtra-links">{guide.links.map(l => <li key={l.href}><Link to={l.href}>{l.text}</Link></li>)}</ul>
+        </section>
+      )}
     </div>
   );
 }

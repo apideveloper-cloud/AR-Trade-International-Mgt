@@ -10,7 +10,7 @@ import Pager from './shop/Pager.jsx';
 import FilterSidebar from './shop/FilterSidebar.jsx';
 import { SkeletonCard, SkeletonRow } from './shop/Skeletons.jsx';
 import './shop/shop.css';
-import { PageFaq, PageIntro, usePageExtra } from './info/PageExtra.jsx';
+import { CategoryGuide, PageFaq, PageIntro, usePageExtra } from './info/PageExtra.jsx';
 
 const VIEWS = [['grid', '▦', 'Grid'], ['list', '☰', 'List']];
 const isOnSale = p => p.old && p.price && p.old > p.price;
@@ -145,6 +145,7 @@ export default function Shop() {
             </div>
           )}
           <Pager where="bottom" {...pagerProps} />
+          {showFaq && extraType === 'category' && <CategoryGuide guide={extra.guide} />}
           {showFaq && <PageFaq faq={extra.faq} />}
         </div>
       </div>

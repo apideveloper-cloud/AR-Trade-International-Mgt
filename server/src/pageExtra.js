@@ -3,6 +3,7 @@
 import { pool } from './db.js';
 import { parseFaq, plain } from './seoHelpers.js';
 import { seoMeta } from './seoStore.js';
+import { categoryGuide } from './categoryGuide.js';
 
 /** A category / brand description as the plain text both the app and the plain-HTML copy show. */
 export const introOf = row => plain(row?.description);
@@ -11,7 +12,10 @@ export const introOf = row => plain(row?.description);
 const STATIC_IDS = ['home', 'shop', 'services', 'about', 'contact', 'offers', 'blog', 'careers'];
 const none = () => ({ intro: '', faq: [] });
 
-/** { intro, faq: [{q,a}] }; anything unknown or hidden is empty. */
+/** The price list and links under a category (categoryGuide.js). A failure there must not take the intro and questions with it. */
+export const guideOf = cat => categoryGuide(cat).catch(e => { console.error('category guide failed:', e.message); return null; });
+
+/** { intro, faq: [{q,a}], guide? }; anything unknown or hidden is empty. */
 export async function pageExtra(type, id) {
   if (typeof id !== 'string' || !id || id.length > 80) return none();
   if (type === 'static') {
@@ -20,8 +24,10 @@ export async function pageExtra(type, id) {
   }
   if (type !== 'category' && type !== 'brand') return none();
   let row;
-  try { [[row]] = await pool.query(type === 'brand' ? 'SELECT slug AS id, description, hidden FROM brands WHERE slug = ?' : 'SELECT id, description, hidden FROM categories WHERE id = ?', [id]); }
+  try { [[row]] = await pool.query(type === 'brand' ? 'SELECT slug AS id, description, hidden FROM brands WHERE slug = ?' : 'SELECT id, title, description, hidden FROM categories WHERE id = ?', [id]); }
   catch (e) { if (e?.code !== 'ER_NO_SUCH_TABLE') throw e; }
   if (!row || row.hidden) return none();
-  return { intro: introOf(row), faq: parseFaq((await seoMeta(type, row.id)).faq) };
+  const extra = { intro: introOf(row), faq: parseFaq((await seoMeta(type, row.id)).faq) };
+  const guide = type === 'category' ? await guideOf(row) : null;
+  return guide ? { ...extra, guide } : extra;
 }

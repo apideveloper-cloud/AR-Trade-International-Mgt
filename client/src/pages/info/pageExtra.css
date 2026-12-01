@@ -13,3 +13,24 @@
   .pxtra-faq h2 { font-size: 20px; }
   .pxtra-faq .faq summary { padding: 10px 0; margin: -10px 0; }
 }
+
+/* the price list, the "how to choose" text and the related pages under a category */
+.pxtra-guide { width: 100%; max-width: 860px; display: flex; flex-direction: column; gap: 28px; margin: 32px auto 0; text-align: left; }
+.pxtra-guide h2 { margin: 0 0 10px; font-size: 22px; font-weight: 800; letter-spacing: -.02em; color: var(--navy); }
+.pxtra-guide table { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; border: 1px solid rgba(11,22,49,.1); border-radius: 14px; overflow: hidden; font-size: 14px; }
+.pxtra-guide th { text-align: left; background: #0f2050; color: #fff; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 11px 14px; }
+.pxtra-guide td { padding: 10px 14px; border-top: 1px solid rgba(11,22,49,.08); vertical-align: top; overflow-wrap: anywhere; }
+.pxtra-guide tbody tr:nth-child(even) { background: #f6f8fc; }
+.pxtra-guide th:last-child, .pxtra-guide td:last-child { text-align: right; white-space: nowrap; width: 1%; }
+.pxtra-guide td a { color: var(--navy); font-weight: 600; }
+.pxtra-guide td a:hover { color: oklch(0.45 0.16 252); text-decoration: underline; }
+.pxtra-guide p { margin: 0; color: #4d5466; font-size: 14px; line-height: 1.6; }
+.pxtra-guide .pxtra-note { margin-top: 8px; font-size: 12.5px; }
+.pxtra-links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.pxtra-links a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; background: #fff; border: 1px solid #d6dce7; color: var(--navy); font-size: 13.5px; font-weight: 700; }
+.pxtra-links a:hover { border-color: oklch(0.6 0.13 240); color: oklch(0.45 0.16 252); }
+@media (max-width: 760px) {
+  .pxtra-guide h2 { font-size: 19px; }
+  .pxtra-guide th, .pxtra-guide td { padding-left: 11px; padding-right: 11px; }
+  .pxtra-links a { min-height: 44px; }
+}

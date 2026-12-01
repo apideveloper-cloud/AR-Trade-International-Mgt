@@ -39,7 +39,7 @@ export function pageFallback({ title, intro, blocks = [], cats, site }) {
 }
 export const linkBlock = (heading, items) => (items.length ? `<section><h2>${esc(heading)}</h2>${list(items)}</section>` : '');
 export const textBlock = (heading, text) => (text ? `<section>${heading ? `<h2>${esc(heading)}</h2>` : ''}<p>${esc(text)}</p></section>` : '');
-export { a as link, pagesOf };
+export { a as link, list, pagesOf };
 
 /** Questions and answers as visible text (same text as the FAQPage JSON-LD). */
 export const faqBlock = faqs => {

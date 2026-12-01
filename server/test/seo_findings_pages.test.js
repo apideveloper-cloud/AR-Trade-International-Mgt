@@ -134,7 +134,10 @@ test('a mostly Bangla article is lang="bn"; a non-servicing page under /services
 
 test('page-extra gives the intro and questions the plain HTML shows', async () => {
   const get = (t, id) => json(`/api/page-extra?type=${t}&id=${id}`);
-  assert.deepEqual(await get('category', 'toner'), { intro: 'All toner.', faq });
+  const { guide, ...category } = await get('category', 'toner');
+  assert.deepEqual(category, { intro: 'All toner.', faq });
+  assert.ok(guide.links.every(l => !l.href.includes('undefined')));
+  for (const l of guide.links) assert.ok((await text('/shop/toner')).includes(`<a href="${l.href}">`), 'the plain HTML has the same link: ' + l.href);
   assert.deepEqual(await get('brand', 'hp'), { intro: 'HP things', faq });
   assert.deepEqual(await get('static', 'home'), { intro: '', faq });
   assert.deepEqual(await get('static', 'shop'), { intro: '', faq });

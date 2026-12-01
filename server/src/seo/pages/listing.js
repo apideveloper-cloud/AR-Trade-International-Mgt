@@ -2,7 +2,8 @@
 import { pool } from '../../db.js';
 import { productPath } from '../../slug.js';
 import { seoMeta } from '../../seoStore.js';
-import { introOf } from '../../pageExtra.js';
+import { guideOf, introOf } from '../../pageExtra.js';
+import { categoryGuideHtml } from '../../categoryGuide.js';
 import { NAME, PER_PAGE, SHORT, applySeoMeta, brandProducts, brandSlug, breadcrumbLd, collectionLd, endStop, listTitle, pageUrl, pagedTitle, pagesOf, parsePage, sentenceClip } from '../../seoHelpers.js';
 import { link, linkBlock, listFallback } from '../../seoFallback.js';
 import { isVariantQuery } from '../../seoSchema.js';
@@ -45,7 +46,7 @@ export function descriptionOf({ tpl }, { cat, brand, type, about, page, pages })
 }
 
 /** { m, status? } for the requested page of the list, or { redirect }. */
-function listing(ctx, cat, brand, meta = {}, brandLinks = []) {
+function listing(ctx, cat, brand, meta = {}, brandLinks = [], guide = null) {
   const { base, p, query, site, cats, prods, S, faqOf } = ctx;
   const path = cat || brand ? p : '/shop';
   const { page, bad } = parsePage(query.page);
@@ -67,6 +68,7 @@ function listing(ctx, cat, brand, meta = {}, brandLinks = []) {
   const url = base + pageUrl(path, page);
   const trail = brand ? [['Home', '/'], [brand.name]] : cat ? [['Home', '/'], ['Shop', '/shop'], [cat.title]] : [['Home', '/'], ['Shop']];
   const fq = page === 1 && !variant && !cat?.hidden ? faqOf(meta) : faqOf({});
+  const guideHtml = page === 1 && !variant ? categoryGuideHtml(guide) : ''; // under the first, unfiltered page only, as in the app
   const use = page > 1 ? { ...meta, meta_title: null, meta_description: null } : meta; // a hand-written title / description is for the first page only
 
   const ld = variant ? undefined : [
@@ -80,7 +82,7 @@ function listing(ctx, cat, brand, meta = {}, brandLinks = []) {
       preload: slice[0]?.img || undefined, image: brand?.logo || undefined,
       prev: page > 1 ? base + pageUrl(path, page - 1) : undefined, next: page < pages ? base + pageUrl(path, page + 1) : undefined,
       ld,
-      fallback: listFallback({ title: heading, intro: about, trail, rows: slice, page, pages, path, cats, site, extra: fq.html + linkBlock('Shop by brand', brandLinks) })
+      fallback: listFallback({ title: heading, intro: about, trail, rows: slice, page, pages, path, cats, site, extra: guideHtml + fq.html + linkBlock('Shop by brand', brandLinks) })
     }, use)
   };
 }
@@ -88,7 +90,8 @@ function listing(ctx, cat, brand, meta = {}, brandLinks = []) {
 /** /shop/<id>; null when there is no such category. */
 export async function categoryPage(ctx, id) {
   const [[x]] = await pool.query('SELECT id, title, description, hidden FROM categories WHERE id = ?', [id]);
-  return x ? listing(ctx, x, null, await seoMeta('category', x.id)) : null;
+  if (!x) return null;
+  return listing(ctx, x, null, await seoMeta('category', x.id), [], x.hidden ? null : await guideOf(x));
 }
 
 /** /brand/<slug>; null when there is no visible brand of that name. */
