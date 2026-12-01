@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { endStop, sentenceClip } from '../src/seoHelpers.js';
 import { DEFAULT_TEMPLATES, currentTemplate, renderTemplate, varsFor } from '../src/seoTemplate.js';
 import { STATIC } from '../src/seo/constants.js';
+import { descriptionOf } from '../src/seo/pages/listing.js';
 
 test('a description never stops in the middle of a sentence or word', () => {
   // a saved excerpt is the first 190 characters of the article, cut wherever that falls
@@ -40,3 +41,24 @@ test('brand and fixed-page descriptions fit a search result', () => {
   }
   for (const [path, [, desc]] of Object.entries(STATIC)) assert.ok(desc.length >= 140 && desc.length <= 160, `${path}: ${desc.length}`);
 });
+
+test('page 2 and later of a list ends on a whole sentence too', () => {
+  const lists = [
+    { cat: { title: 'Toner & Cartridge' }, about: 'Original laser toner' },
+    { cat: { title: 'Ink' }, about: '' },
+    { cat: { title: 'Security Camera' }, about: 'CCTV cameras, recorders, storage disks and every accessory an office installation can need' },
+    { brand: { name: 'ViewSonic', slug: 'viewsonic' }, about: '' },
+    {} // all products: the fixed text of /shop
+  ];
+  const ownTemplate = { tpl: (type, field) => (type === 'brand' && field === 'description' ? 'Buy ViewSonic printers, toner and accessories in Bangladesh from AR Trade International, Dhaka. See the current range. Order online or call us today.' : '') };
+  for (const ctx of [{ tpl: () => '' }, ownTemplate]) {
+    for (const list of lists) {
+      for (const page of [1, 2, 35]) {
+        const text = descriptionOf(ctx, { type: list.brand ? 'brand' : 'category', page, pages: 35, ...list });
+        assert.ok(text.length <= 160 && /[.!?…]$/.test(text), `page ${page}: ${text.length} ${text}`);
+        if (page > 1) assert.ok(text.startsWith(`Page ${page} of 35. `));
+      }
+    }
+  }
+});
+
