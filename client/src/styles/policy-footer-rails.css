@@ -13,7 +13,7 @@
 .crail { display: flex; flex-direction: column; gap: 12px; }
 .crail-hd { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .crail-hd h3 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.02em; color: var(--navy); }
-.crail-hd span { font-size: 12.5px; color: #7a8296; }
+.crail-hd span { font-size: 12.5px; color: var(--muted2, #646a78); }
 .crail-hd .act { display: flex; align-items: center; gap: 8px; }
 .crail-hd .act button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid #d6deec; background: #fff; font-size: 18px; line-height: 1; color: var(--navy); cursor: pointer; transition: .2s; }
 .crail-hd .act button:hover { background: var(--navy); color: #fff; border-color: var(--navy); }

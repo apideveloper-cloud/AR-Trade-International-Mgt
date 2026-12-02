@@ -96,7 +96,6 @@
 .fd-listcard { gap: 8px; }
 .fd-list { gap: 6px; max-height: 620px; }
 .fd-m { flex: none; position: relative; gap: 3px; padding: 7px 10px 7px 13px; border-radius: 12px; background: #fff; overflow: hidden; }
-.fd-m::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c, #9aa3b5); }
 .fd-m.idle { background: #fafbfd; } .fd-m.idle .fd-av { filter: grayscale(.55); opacity: .85; }
 .fd-m.sel { background: #f2f8ff; }
 .fd-mhead { gap: 9px; }

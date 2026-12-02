@@ -1,7 +1,7 @@
 /* footer */
 .footer { position: relative; overflow: hidden; background: linear-gradient(180deg, #0b1631 0%, #081026 100%); color: #b8c2da; margin-top: 32px; }
-.footer .g1 { position: absolute; right: -200px; top: -260px; width: 700px; height: 520px; border-radius: 50%; background: radial-gradient(closest-side, oklch(0.55 0.13 240 / .35), transparent); pointer-events: none; }
-.footer .g2 { position: absolute; left: -160px; bottom: -240px; width: 520px; height: 420px; border-radius: 50%; background: radial-gradient(closest-side, oklch(0.6 0.12 230 / .18), transparent); pointer-events: none; }
+.footer .g1 { display: none; position: absolute; right: -200px; top: -260px; width: 700px; height: 520px; border-radius: 50%; background: radial-gradient(closest-side, oklch(0.55 0.13 240 / .35), transparent); pointer-events: none; }
+.footer .g2 { display: none; position: absolute; left: -160px; bottom: -240px; width: 520px; height: 420px; border-radius: 50%; background: radial-gradient(closest-side, oklch(0.6 0.12 230 / .18), transparent); pointer-events: none; }
 .foot-in { position: relative; max-width: 1600px; margin: 0 auto; padding: 40px 28px 24px; display: flex; flex-direction: column; gap: 32px; }
 .foot-cta { display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; padding: 20px 22px; border-radius: 20px; background: linear-gradient(120deg, rgba(255,255,255,.07), rgba(255,255,255,.02)); border: 1px solid rgba(255,255,255,.1); }
 .foot-cta .l { display: flex; align-items: center; gap: 16px; }

@@ -21,7 +21,7 @@
 .slide-d .pic .card { position: relative; width: min(80%, 280px); aspect-ratio: 1.1; border-radius: 28px; background: #fff; box-shadow: 0 40px 70px -34px oklch(0.35 0.12 255 / .55), 0 0 0 1px rgba(11,22,49,.04); transform: rotate(-3deg); }
 .slide-d .pic .card div { position: absolute; inset: 12%; background-size: contain; background-repeat: no-repeat; background-position: center; transform: rotate(3deg); }
 .slide-d .badge { position: absolute; left: 4%; bottom: 12%; display: flex; flex-direction: column; line-height: 1.15; background: var(--navy); color: #fff; border-radius: 14px; padding: 10px 14px; box-shadow: 0 16px 30px -14px rgba(11,22,49,.7); }
-.slide-d .badge small { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #a9b4d0; }
+.slide-d .badge small { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #a9b4d0; }
 .slide-d .badge b { font-family: var(--disp); font-weight: 800; font-size: 18px; }
 .hero .dots { position: absolute; left: 50%; transform: translateX(-50%); bottom: 10px; z-index: 6; display: flex; gap: 6px; background: rgba(11,22,49,.55); border-radius: 999px; padding: 5px 9px; }
 .hero .dots button { border: 0; padding: 0; height: 7px; border-radius: 999px; transition: all .35s; }
@@ -40,7 +40,7 @@
 .deal .foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .deal .pr { display: flex; flex-direction: column; line-height: 1.15; }
 .deal .pr b { font-family: var(--disp); font-size: 24px; font-weight: 800; color: var(--navy); }
-.deal .pr s { color: #8a8f9b; font-size: 13px; }
+.deal .pr s { color: var(--muted2, #646a78); font-size: 13px; }
 .mini2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .mini { border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
 .mini .im { height: 64px; border-radius: 10px; overflow: hidden; background: #fff; display: grid; place-items: center; }

@@ -23,8 +23,8 @@
 
 /* cover card */
 .adm .blg-cover { aspect-ratio: 16 / 9; border-radius: 12px; background: #eef3fb center / cover; border: 1px solid #e4e2dc; }
-.adm .blg-cover.blg-cover-none { background: #f0f2f6; display: grid; place-items: center; color: #8a8f9b; font-size: 13px; border: 0; }
-.adm .blg-hint { font-size: 11.5px; color: #8a8f9b; }
+.adm .blg-cover.blg-cover-none { background: #f0f2f6; display: grid; place-items: center; color: var(--muted2, #646a78); font-size: 13px; border: 0; }
+.adm .blg-hint { font-size: 11.5px; color: var(--muted2, #646a78); }
 
 /* list rows */
 .adm .vw.blg-list { display: flex; flex-direction: column; gap: 10px; }

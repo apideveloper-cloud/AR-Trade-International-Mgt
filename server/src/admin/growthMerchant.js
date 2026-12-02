@@ -74,7 +74,9 @@ async function productRows(q) {
   const report = typeof m.loadFeedReport === 'function' ? await m.loadFeedReport(base || REPORT_BASE) : { rows: [] };
   const rep = new Map((report.rows || []).map(r => [Number(r.pid), r]));
   await ensureMerchantSync();
-  const [prods] = await pool.query('SELECT p.id, p.sku, p.name, p.img, (SELECT i.width FROM product_images i WHERE i.product_id = p.id ORDER BY i.position, i.id LIMIT 1) AS img_w, (SELECT i.height FROM product_images i WHERE i.product_id = p.id ORDER BY i.position, i.id LIMIT 1) AS img_h, p.merchant_exclude, p.item_group_id, p.google_category, c.title AS category FROM products p LEFT JOIN categories c ON c.id = p.category_id ORDER BY p.id');
+  const [prods] = await pool.query('SELECT p.id, p.sku, p.name, p.img, fi.width AS img_w, fi.height AS img_h, p.merchant_exclude, p.item_group_id, p.google_category, c.title AS category FROM products p LEFT JOIN categories c ON c.id = p.category_id '
+    // size of each product's first image: one pass over the images (window), not two lookups per product
+    + 'LEFT JOIN (SELECT product_id, width, height, ROW_NUMBER() OVER (PARTITION BY product_id ORDER BY position, id) rn FROM product_images) fi ON fi.product_id = p.id AND fi.rn = 1 ORDER BY p.id');
   const [st] = await pool.query('SELECT product_id, status, issues FROM merchant_sync_state');
   const sync = new Map(st.map(s => [Number(s.product_id), s]));
   const needle = String(q.q || '').trim().toLowerCase(), want = String(q.status || '');

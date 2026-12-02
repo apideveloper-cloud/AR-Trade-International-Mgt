@@ -56,7 +56,6 @@ export default function PromoPopup() {
     <PopupShell onClose={close} panelClass="promo-pop">
       <button className="x" onClick={close} title="Close" aria-label="Close">×</button>
       <div className="promo-card">
-        <span className="rays" /><span className="glow" />
         <div className="ov-promo-top">
           <span className="brandpill"><img src="/ar-icon-round.png" alt="" />AR Trade</span><span className="lt">LIMITED TIME</span>
         </div>

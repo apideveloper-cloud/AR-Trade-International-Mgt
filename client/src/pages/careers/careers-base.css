@@ -17,7 +17,7 @@
 .jcard { display: flex; flex-direction: column; gap: 12px; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; color: var(--navy); transition: all .25s; min-width: 0; }
 .jcard:hover { color: var(--navy); border-color: oklch(0.62 0.13 245 / .5); box-shadow: 0 18px 36px -22px oklch(0.4 0.15 255 / .55); transform: translateY(-3px); }
 .jcard .top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
-.jcard .dept { font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: oklch(0.48 0.15 250); background: oklch(0.96 0.025 245); padding: 4px 9px; border-radius: 999px; }
+.jcard .dept { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: oklch(0.48 0.15 250); background: oklch(0.96 0.025 245); padding: 4px 9px; border-radius: 999px; }
 .jcard .tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .jcard .tags span { font-size: 12px; color: #4b5263; background: #f4f6fa; border-radius: 8px; padding: 5px 9px; }
 .jcard .ft { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px dashed var(--line); padding-top: 12px; margin-top: auto; }

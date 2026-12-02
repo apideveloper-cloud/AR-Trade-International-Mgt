@@ -59,6 +59,8 @@ export const INDEXES = [
   ['stock_receipts', 'idx_date', 'received_on'],
   ['stock_receipts', 'idx_vendor_status', 'vendor_id, status, total'],
   ['stock_receipts', 'idx_invoice', 'invoice_no'],
+  // product images: gallery order, first-image size (Merchant) and the alt-text totals of the SEO screens, read from the index alone
+  ['product_images', 'idx_product_cover', 'product_id, position, width, height, alt'],
   ['stock_moves', 'idx_product_kind', 'product_id, kind, id'], // the "last buying price" lookup
   ['stock_damages', 'idx_product', 'product_id'],
   ['stock_damages', 'idx_vendor', 'vendor_id'],
@@ -77,7 +79,8 @@ export const REDUNDANT = [
   ['field_expenses', 'idx_staff', 'idx_client_ref'],
   ['field_payments', 'idx_staff', 'idx_client_ref'],
   ['field_sales_orders', 'idx_staff', 'idx_client_ref'],
-  ['quotations', 'idx_status', 'idx_status_date']
+  ['quotations', 'idx_status', 'idx_status_date'],
+  ['product_images', 'idx_product', 'idx_product_cover']
 ];
 
 /** Creates the missing indexes, drops the redundant ones (only when the covering index exists) and refreshes the statistics of the tables that changed (all of them with `analyzeAll`). */

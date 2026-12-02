@@ -103,7 +103,7 @@ table.dt th { font-size: 10.5px; }
 .tm-row .tm-role { margin-left: auto; }
 
 /* Storefront content: one box per object (ticker, hero, offer banner), one Preview button each */
-.obj { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border: 1px solid #e1e7f0; border-left: 4px solid oklch(0.62 0.14 240); border-radius: 14px; background: #fbfcff; }
+.obj { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border: 1px solid #e1e7f0; border-radius: 14px; background: #fbfcff; }
 .obj-hd { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .obj-hd b { font-family: var(--disp); font-size: 15px; }
 .obj-hd .sp { flex: 1; }

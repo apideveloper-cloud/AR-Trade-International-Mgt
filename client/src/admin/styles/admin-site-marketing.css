@@ -19,7 +19,7 @@
 .cx-th { position: relative; width: 120px; height: 48px; border-radius: 10px; border: 1px solid #d5dfef; background: #fff center / cover no-repeat; }
 .cx-th em { position: absolute; left: -6px; top: -7px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: #16181d; color: #fff; font-size: 11px; font-weight: 800; font-style: normal; display: grid; place-items: center; }
 .cx-th.off { opacity: .35; filter: grayscale(1); }
-.cx-item { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid #e1e7f0; border-left: 4px solid oklch(0.62 0.14 240); border-radius: 14px; background: #fbfcff; transition: border-color .15s, background .15s; }
+.cx-item { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid #e1e7f0; border-radius: 14px; background: #fbfcff; transition: border-color .15s, background .15s; }
 .cx-item:hover { border-color: #c8d6ec; border-left-color: oklch(0.5 0.17 256); background: #fff; }
 .cx-item.off { border-left-color: #c3c9d6; opacity: .72; }
 .cx-item-hd { display: flex; align-items: center; gap: 10px; }

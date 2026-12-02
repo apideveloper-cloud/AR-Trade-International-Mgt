@@ -45,8 +45,8 @@
 .howto-steps > li.done { animation: trUp .7s ease-out var(--d) both; }
 .howto-steps > li:nth-child(odd)::before { transform-origin: left; animation: trDraw .45s ease-out var(--d) both; }
 .howto-steps > li:nth-child(even)::before { transform-origin: right; animation: trDraw .45s ease-out var(--d) both; }
-.howto-steps > li::after { animation: trPop .5s cubic-bezier(.3, 1.5, .5, 1) var(--d) both, trRing 2.4s ease-out calc(var(--d) + .6s) infinite; }
-.howto-steps > li.done .fin i { animation: trPop .6s cubic-bezier(.3, 1.5, .5, 1) 2.1s both; }
+.howto-steps > li::after { animation: trPop .5s cubic-bezier(.2, .8, .2, 1) var(--d) both, trRing 2.4s ease-out calc(var(--d) + .6s) infinite; }
+.howto-steps > li.done .fin i { animation: trPop .6s cubic-bezier(.2, .8, .2, 1) 2.1s both; }
 @media (prefers-reduced-motion: reduce) { .howto-steps::before, .howto-steps > li, .howto-steps > li::before, .howto-steps > li::after, .howto-steps > li.done .fin i { animation: none !important; } }
 
 /* compact tree */

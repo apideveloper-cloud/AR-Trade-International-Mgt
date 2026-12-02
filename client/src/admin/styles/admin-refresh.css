@@ -89,7 +89,6 @@
 .kpi.tone-amber { --tb: oklch(0.96 0.05 85); --tc: oklch(0.55 0.15 70); }
 .kpi.tone-violet { --tb: oklch(0.95 0.04 295); --tc: oklch(0.5 0.17 295); }
 .kpi.tone-green { --tb: oklch(0.95 0.05 160); --tc: oklch(0.48 0.13 160); }
-.kpi::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--tc); opacity: .55; }
 .kpi b { font-size: 27px; margin-top: 2px; }
 .rev { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; align-items: end; height: 210px; padding: 8px 4px 0; background: repeating-linear-gradient(to top, transparent 0, transparent 41px, #eef2f8 41px, #eef2f8 42px); }
 .rev > div { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; }

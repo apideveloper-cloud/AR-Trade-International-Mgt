@@ -66,3 +66,11 @@
   .shpx-page .shop-pg.top { display: none; } /* the same links are under the grid */
   .shpx-page .shop-pg-a { min-width: 44px; height: 44px; }
 }
+
+/* tablets (761-900px): the 230px filter column and the 520px product column do not fit side by side, so the filters wrapped above the
+   products as a narrow strip with empty space beside it. Keep both columns side by side. */
+@media (min-width: 761px) and (max-width: 900px) {
+  .shop-body { flex-wrap: nowrap; gap: 18px; }
+  .shop-body .shop-main { flex-basis: 0; }
+  .shop-main .p-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } /* two product columns beside the filters, not one */
+}

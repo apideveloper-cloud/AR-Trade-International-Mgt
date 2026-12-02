@@ -9,7 +9,7 @@
 .xroles-btns.xroles-btns { display: flex; gap: 8px; }
 .a-btn.xroles-save.xroles-save { background: oklch(0.82 0.13 85); color: #16181d; font-weight: 800; }
 .a-card.xroles-log.xroles-log { gap: 6px; }
-.xroles-none.xroles-none { color: #8a8f9b; font-size: 13px; }
+.xroles-none.xroles-none { color: var(--muted2, #646a78); font-size: 13px; }
 .xroles-entry.xroles-entry { font-size: 13px; }
 .xroles-entry.xroles-entry + .xroles-entry { border-top: 1px solid #f3f4f7; padding-top: 6px; }
-.xroles-entry .xroles-by { color: #8a8f9b; }
+.xroles-entry .xroles-by { color: var(--muted2, #646a78); }

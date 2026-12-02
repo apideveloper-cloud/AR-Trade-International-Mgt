@@ -160,7 +160,7 @@
 .od-vat-err { color: #b42318; }
 
 /* animated order progress: steps pop in one after another, finished lines fill up, the current step pulses and a light runs along the next line */
-.od-step { animation: odpop .45s cubic-bezier(.3,1.4,.5,1) backwards; }
+.od-step { animation: odpop .45s cubic-bezier(.2, .8, .2, 1) backwards; }
 .od-step:nth-child(2) { animation-delay: .08s; } .od-step:nth-child(3) { animation-delay: .16s; } .od-step:nth-child(4) { animation-delay: .24s; } .od-step:nth-child(5) { animation-delay: .32s; }
 @keyframes odpop { from { opacity: 0; transform: translateY(8px) scale(.9); } to { opacity: 1; transform: none; } }
 .od-line { overflow: hidden; }
@@ -173,7 +173,7 @@
 @keyframes odrun { from { background-position: -80% 0; } to { background-position: 180% 0; } }
 .od-step.now .od-dot { animation: odpulse 1.8s ease-in-out infinite; }
 @keyframes odpulse { 0%, 100% { box-shadow: 0 0 0 4px color-mix(in oklab, var(--c) 24%, transparent); } 50% { box-shadow: 0 0 0 9px color-mix(in oklab, var(--c) 0%, transparent); } }
-.od-step.done .od-dot { animation: odtick .5s cubic-bezier(.3,1.6,.5,1) backwards; }
+.od-step.done .od-dot { animation: odtick .5s cubic-bezier(.2, .8, .2, 1) backwards; }
 @keyframes odtick { from { transform: scale(.4); } to { transform: scale(1); } }
 .od-step:hover .od-dot { transform: scale(1.12); }
 @media (prefers-reduced-motion: reduce) { .od-step, .od-step.now .od-dot, .od-step.done .od-dot, .od-step.now .od-line::after { animation: none; } .od-step.done .od-line::after { animation: none; transform: scaleX(1); } .od-step.now .od-line::after { background: none; } }
@@ -225,7 +225,7 @@
 .oc-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
 .oc-tab.on { color: #0b1631; background: #fff; box-shadow: 0 -1px 0 #e3e9f3, 1px 0 0 #e3e9f3, -1px 0 0 #e3e9f3; }
 .oc-tab.on b { background: var(--c); color: #fff; }
-.oc-tab::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--c); transform: scaleX(0); transform-origin: center; transition: transform .25s cubic-bezier(.3, 1.2, .5, 1); }
+.oc-tab::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--c); transform: scaleX(0); transform-origin: center; transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
 .oc-tab.on::after { transform: scaleX(1); }
 .oc-gridwrap > .a-table.ord { border-top-left-radius: 0; border-top-right-radius: 0; }
 @media (prefers-reduced-motion: reduce) { .oc-tab, .oc-tab b, .oc-tab::after { transition: none; } }

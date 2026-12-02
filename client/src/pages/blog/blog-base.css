@@ -11,7 +11,7 @@
 .bl-card { display: flex; flex-direction: column; background: #fff; border: 1px solid #e4e9f2; border-radius: 22px; overflow: hidden; color: var(--ink); transition: .28s; position: relative; }
 .bl-card:hover { color: var(--ink); border-color: oklch(0.8 0.07 240); }
 .bl-card .im { display: block; aspect-ratio: 16 / 10; background: #eef3fb center / cover no-repeat; transition: transform .5s; overflow: hidden; }
-.bl-card .im b { display: grid; place-items: center; height: 100%; font-family: var(--disp); font-size: 40px; color: #b8c2d8; }
+.bl-card .im b { display: grid; place-items: center; height: 100%; font-family: var(--disp); font-size: 40px; color: #7d8aa8; }
 .bl-card:hover .im { transform: scale(1.04); }
 .bl-card .bd { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px 18px; flex: 1; }
 .bl-card .meta { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #6b7080; flex-wrap: wrap; }
@@ -53,7 +53,7 @@
 .bl-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .bl-side { display: flex; flex-direction: column; }
 .bs-card { background: #fff; border: 1px solid #e4e9f2; }
-.bs-card h3 { margin: 0 0 12px; letter-spacing: .08em; text-transform: uppercase; }
+.bs-card :is(h2, h3) { margin: 0 0 12px; letter-spacing: .08em; text-transform: uppercase; }
 .bs-search label { display: flex; align-items: center; gap: 8px; border: 1.5px solid #dbe3ef; border-radius: 999px; padding: 0 14px; transition: .2s; }
 .bs-search input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 14px; padding: 12px 0; outline: none; }
 .bs-search label button { border: 0; width: 22px; height: 22px; border-radius: 50%; font-size: 11px; cursor: pointer; }
@@ -97,11 +97,11 @@
 .bl-side { scrollbar-width: none; gap: 18px; }
 .bl-side::-webkit-scrollbar { display: none; }
 .bs-card { border-radius: 24px; padding: 20px; border-color: #e3e9f4; transition: box-shadow .3s, transform .3s; }
-.bs-card h3 { position: relative; padding-left: 14px; color: var(--navy); font-size: 12.5px; }
-.bs-card h3::before { content: ''; position: absolute; left: 0; top: 50%; width: 6px; height: 16px; margin-top: -8px; border-radius: 4px; background: linear-gradient(180deg, oklch(0.7 0.14 238), oklch(0.52 0.17 255)); }
+.bs-card :is(h2, h3) { position: relative; padding-left: 14px; color: var(--navy); font-size: 12.5px; }
+.bs-card :is(h2, h3)::before { content: ''; position: absolute; left: 0; top: 50%; width: 6px; height: 16px; margin-top: -8px; border-radius: 4px; background: linear-gradient(180deg, oklch(0.7 0.14 238), oklch(0.52 0.17 255)); }
 .bs-search { position: relative; overflow: hidden; background: radial-gradient(120% 140% at 0% 0%, #1d3a7c, #0b1631 70%); border: 0; color: #fff; }
 .bs-search::after { content: ''; position: absolute; right: -40px; top: -50px; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, oklch(0.7 0.14 235 / .45), transparent 70%); pointer-events: none; }
-.bs-search h3 { color: #fff; }
+.bs-search :is(h2, h3) { color: #fff; }
 .bs-search label { position: relative; z-index: 1; background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.22); }
 .bs-search label:focus-within { background: rgba(255,255,255,.2); border-color: #8db8f5; box-shadow: 0 0 0 3px rgba(141,184,245,.25); }
 .bs-search input { color: #fff; }
@@ -132,7 +132,7 @@
 .bs-recent a { padding: 6px; margin: -6px; border-radius: 16px; transition: .2s; align-items: stretch; }
 .bs-recent a:hover { background: #f4f8fe; transform: translateX(3px); }
 .bs-recent .th { position: relative; width: 84px; height: 64px; border-radius: 14px; box-shadow: 0 10px 18px -12px rgba(11,22,49,.5); }
-.bs-recent .th em { position: absolute; left: 5px; top: 5px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 10.5px; font-weight: 800; color: #fff; background: rgba(11,22,49,.78); backdrop-filter: blur(4px); }
+.bs-recent .th em { position: absolute; left: 5px; top: 5px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 800; color: #fff; background: rgba(11,22,49,.78); backdrop-filter: blur(4px); }
 .bs-recent .tx { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
 .bs-recent small { display: flex; align-items: center; gap: 6px; }
 .bs-recent small u { text-decoration: none; font-weight: 700; color: oklch(0.48 0.15 252); }

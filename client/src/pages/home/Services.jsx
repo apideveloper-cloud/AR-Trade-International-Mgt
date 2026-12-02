@@ -16,7 +16,6 @@ export default function Services() {
   return (
     <section className="sec">
       <div className="svc" ref={reveal}>
-        <span className="grid-bg" />
         <div className="head">
           <div>
             <span className="k">04 · SERVICING &amp; REPAIR</span>

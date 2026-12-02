@@ -17,7 +17,7 @@
 .chip .ic { width: 42px; height: 42px; border-radius: 50%; background: oklch(0.95 0.03 240); color: oklch(0.48 0.15 250); display: grid; place-items: center; font-size: 16px; position: relative; }
 .chip .ic.fill { background: linear-gradient(135deg, oklch(0.72 0.12 232), oklch(0.5 0.15 252)); color: #fff; font-weight: 800; font-size: 14px; }
 .chip .tx { display: flex; flex-direction: column; line-height: 1.2; }
-.chip .tx small { font-size: 11px; color: #7a8090; }
+.chip .tx small { font-size: 11px; color: var(--muted2, #646a78); }
 .chip .tx b { font-weight: 800; font-size: 14px; }
 .nav { position: relative; background: #0f2452; }
 .nav::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: linear-gradient(90deg, #3aa0ff, #7b5cff, #2ad1c9, #3aa0ff); background-size: 200% 100%; animation: navFlow 6s linear infinite; opacity: .85; }
@@ -43,7 +43,7 @@
 .drop-box { position: relative; min-width: 290px; background: #fff; color: var(--ink); border-radius: 18px; overflow: hidden; box-shadow: 0 30px 60px -20px rgba(5,10,30,.55), 0 0 0 1px rgba(11,22,49,.06); }
 .drop-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; background: linear-gradient(135deg, #0b1631, #173a7a); color: #fff; }
 .drop-hd b { font-family: var(--disp); font-size: 15px; }
-.drop-hd span { font-family: var(--mono); font-size: 10.5px; color: #a9bbe0; }
+.drop-hd span { font-family: var(--mono); font-size: 11px; color: #a9bbe0; }
 .drop-list { display: flex; flex-direction: column; gap: 2px; padding: 8px; }
 .drop-list a { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--ink); transition: background .15s; }
 .drop-list a:hover { background: #f0f4fb; color: oklch(0.45 0.16 255); }
@@ -61,7 +61,7 @@
 .mega-m { padding: 16px 18px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; min-width: 0; min-height: 0; }
 .mega-m .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid #eef1f6; }
 .mega-m .top b { font-family: var(--disp); font-weight: 800; font-size: 22px; letter-spacing: -.02em; display: block; }
-.mega-m .top small { font-size: 12px; color: #7a8090; }
+.mega-m .top small { font-size: 12px; color: var(--muted2, #646a78); }
 .mega-m .top a { background: var(--navy); color: #fff; border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 800; white-space: nowrap; }
 .mega-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; }
 .mega-links a { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid #eef1f6; font-size: 13.5px; font-weight: 600; color: #2b3040; }

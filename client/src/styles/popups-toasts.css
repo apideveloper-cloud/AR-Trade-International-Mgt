@@ -15,7 +15,7 @@
 .promo-card { border-radius: 20px; padding: 14px 16px 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
 .promo-card .brandpill { font-size: 11.5px; padding: 4px 11px 4px 4px; }
 .promo-card .brandpill img { width: 20px; height: 20px; }
-.promo-card .lt { font-size: 10px; padding: 5px 9px; }
+.promo-card .lt { font-size: 11px; padding: 5px 9px; }
 .promo-head { text-align: center; margin-top: 8px; display: flex; flex-direction: column; align-items: center; gap: 1px; }
 .promo-head .bn { font-family: var(--bn); font-size: 15px; font-weight: 600; }
 .promo-head .ttl { font-family: var(--disp); font-weight: 800; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; }
@@ -24,18 +24,18 @@
 .promo-head .off { font-family: var(--disp); font-weight: 800; font-size: 15px; letter-spacing: .22em; background: #2b2f38; border-radius: 7px; padding: 4px 8px 4px 11px; }
 .promo-items { gap: 8px; margin-top: 12px; }
 .promo-items a { border-radius: 12px; padding: 6px 6px 7px; gap: 3px; }
-.promo-items em { top: -7px; left: -5px; font-size: 10px; padding: 2px 6px; }
+.promo-items em { top: -7px; left: -5px; font-size: 11px; padding: 2px 6px; }
 .promo-items div { aspect-ratio: 1.35; background-size: contain; }
 .promo-items b { font-size: 13px; }
 .promo-coupon { margin-top: 12px; border-radius: 12px; padding: 7px 8px 7px 12px; gap: 8px; }
-.promo-coupon small { font-size: 11px; }
+.promo-coupon small { font-size: 12px; }
 .promo-coupon b { font-size: 16px; }
 .promo-coupon button { padding: 8px 12px; font-size: 12.5px; border-radius: 9px; }
 .promo-cta { margin-top: 10px; border-radius: 12px; padding: 11px; font-size: 14.5px; }
 .promo-cont { margin-top: 8px; gap: 6px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .promo-cont a { gap: 7px; padding: 6px 8px; border-radius: 10px; }
 .promo-cont i { width: 24px; height: 24px; font-size: 12px; }
-.promo-cont small { font-size: 9px; }
+.promo-cont small { font-size: 11px; }
 .promo-cont b { font-size: 11.5px; }
 .promo-later { display: block; margin: 8px auto 0; border: 0; background: transparent; color: rgba(255,255,255,.85); font-size: 11.5px; text-decoration: underline; position: relative; cursor: pointer; }
 @media (max-height: 640px) { .promo-items div { aspect-ratio: 1.8; } .promo-card .big { font-size: 38px; } }
@@ -47,8 +47,8 @@
 /* ---- toast: glass card, coloured icon badge, countdown bar ---- */
 .toast { --c1: oklch(0.72 0.14 235); --c2: oklch(0.52 0.17 255); position: fixed; left: 50%; bottom: 30px; translate: -50% 0; transform: none; z-index: 100; display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(460px, calc(100% - 28px)); padding: 12px 12px 14px 12px; border-radius: 20px; overflow: hidden;
   color: #fff; background: linear-gradient(135deg, rgba(18, 28, 58, .94), rgba(9, 16, 38, .96)); border: 1px solid rgba(255, 255, 255, .14); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
-  box-shadow: 0 24px 50px -14px rgba(3, 8, 24, .75), 0 0 0 1px rgba(0, 0, 0, .25), 0 0 44px -8px color-mix(in oklch, var(--c1) 55%, transparent); animation: tIn .55s cubic-bezier(.2, 1.25, .3, 1) both; }
-.toast.t-error { animation: tIn .55s cubic-bezier(.2, 1.25, .3, 1) both, tShake .5s .25s ease both; }
+  box-shadow: 0 24px 50px -14px rgba(3, 8, 24, .75), 0 0 0 1px rgba(0, 0, 0, .25), 0 0 44px -8px color-mix(in oklch, var(--c1) 55%, transparent); animation: tIn .55s cubic-bezier(.2, .8, .2, 1) both; }
+.toast.t-error { animation: tIn .55s cubic-bezier(.2, .8, .2, 1) both, tShake .5s .25s ease both; }
 .toast .ti { position: relative; flex: none; width: 40px; height: 40px; margin-left: 6px; border-radius: 13px; display: grid; place-items: center; color: #fff; font-style: normal; background: linear-gradient(135deg, var(--c1), var(--c2)); box-shadow: 0 8px 18px -6px var(--c2); }
 .toast .ti::after { content: ''; position: absolute; inset: -1px; border-radius: 14px; border: 2px solid var(--c1); opacity: 0; animation: tPing 1.2s .35s ease-out 2; }
 .toast .draw { stroke-dasharray: 26; stroke-dashoffset: 26; animation: tDraw .45s .3s ease forwards; }

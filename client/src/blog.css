@@ -1,6 +1,6 @@
 /* blog */
 .blog, .bpost { max-width: 1180px; margin: 0 auto; padding: 8px 4px 20px; }
-.bp-hd .meta { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #7a8296; flex-wrap: wrap; }
+.bp-hd .meta { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted2, #646a78); flex-wrap: wrap; }
 .bp-hd .meta a { font-style: normal; font-weight: 700; color: oklch(0.45 0.15 252); background: oklch(0.95 0.03 250); padding: 3px 10px; border-radius: 999px; }
 .bp-hd { display: flex; flex-direction: column; gap: 14px; max-width: 860px; margin-bottom: 20px; }
 .bp-hd h1 { margin: 0; font-size: 38px; line-height: 1.2; letter-spacing: -.02em; color: var(--navy); }
@@ -14,7 +14,7 @@
 .bp-body li::marker { color: oklch(0.52 0.16 252); }
 .bp-body a { color: oklch(0.45 0.16 252); text-decoration: underline; text-underline-offset: 3px; }
 .bp-body img { display: block; max-width: 100%; height: auto; border-radius: 16px; margin: 22px auto; }
-.bp-body blockquote { margin: 22px 0; padding: 14px 20px; border-left: 4px solid oklch(0.6 0.15 250); background: #f4f8fe; border-radius: 0 14px 14px 0; }
+.bp-body blockquote { margin: 22px 0; padding: 14px 20px; border: 1px solid #dbe6f6; background: #f4f8fe; border-radius: 14px; font-style: italic; }
 .bp-body table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14.5px; display: block; overflow-x: auto; }
 .bp-body th, .bp-body td { border: 1px solid #e0e7f2; padding: 10px 12px; text-align: left; }
 .bp-body th { background: #f1f6fd; color: var(--navy); }
@@ -32,7 +32,7 @@
 .bp-hd .by > i { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 14px; color: #fff; background: linear-gradient(135deg, oklch(0.66 0.14 238), oklch(0.5 0.16 255)); }
 .bp-hd .by > span { display: flex; flex-direction: column; gap: 1px; }
 .bp-hd .by b { font-size: 14px; color: var(--navy); }
-.bp-hd .by small { font-size: 12.5px; color: #7a8296; }
+.bp-hd .by small { font-size: 12.5px; color: var(--muted2, #646a78); }
 .bp-body { font-size: 16.5px; }
 .bp-body h2, .bp-body h3 { scroll-margin-top: 150px; }
 .bp-body h2 { padding-bottom: 8px; border-bottom: 2px solid #eef2f8; }

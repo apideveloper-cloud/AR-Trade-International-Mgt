@@ -41,8 +41,8 @@ async function keptTwin(old) {
 /** The gallery, approved-review figures, category, visible brand page and admin SEO row of a product. */
 async function productParts(x) {
   let gal;
-  try { [gal] = await pool.query('SELECT path, alt FROM product_images WHERE product_id = ? ORDER BY position LIMIT 6', [x.id]); }
-  catch { [gal] = await pool.query('SELECT path FROM product_images WHERE product_id = ? ORDER BY position LIMIT 6', [x.id]); } // no alt column yet
+  try { [gal] = await pool.query('SELECT path, alt FROM product_images WHERE product_id = ? ORDER BY position, id LIMIT 6', [x.id]); }
+  catch { [gal] = await pool.query('SELECT path FROM product_images WHERE product_id = ? ORDER BY position, id LIMIT 6', [x.id]); } // no alt column yet
   const [[rv]] = await pool.query('SELECT COUNT(*) n, AVG(rating) a FROM reviews WHERE product_id = ? AND status = "Approved"', [x.id]);
   const [[cat]] = (await pool.query('SELECT title FROM categories WHERE id = ?', [x.category_id]));
   let brandPage = ''; // the brand page the plain-HTML copy links to, when there is a visible one

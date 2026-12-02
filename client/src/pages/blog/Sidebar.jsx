@@ -36,7 +36,7 @@ export default function Sidebar({ posts, current, q, onQ, toc, waiting }) {
   return (
     <aside className="bl-side">
       <form className="bs-card bs-search" onSubmit={e => { e.preventDefault(); if (!onQ) nav('/blog?q=' + encodeURIComponent(local)); }}>
-        <h3>Search articles</h3>
+        <h2>Search articles</h2>
         <label><span>⌕</span><input value={term} onChange={e => (onQ ? onQ(e.target.value) : setLocal(e.target.value))} placeholder="Toner, printer, price…" />{term && <button type="button" onClick={() => (onQ ? onQ('') : setLocal(''))} aria-label="Clear">✕</button>}</label>
         {!onQ && term && (
           <div className="bs-hits">
@@ -48,7 +48,7 @@ export default function Sidebar({ posts, current, q, onQ, toc, waiting }) {
       </form>
 
       <div className={'bs-card' + (waiting ? ' blgx-wait-cats' : '')}>
-        <h3>Categories</h3>
+        <h2>Categories</h2>
         <div className="bs-chips">
           <Link to="/blog" className={!curCat && !current ? 'on' : ''}>All<i>{posts.length}</i></Link>
           {cats.map(([c, n]) => <Link key={c} to={'/blog?cat=' + encodeURIComponent(c)} className={curCat === c ? 'on' : ''}>{c}<i>{n}</i></Link>)}
@@ -56,7 +56,7 @@ export default function Sidebar({ posts, current, q, onQ, toc, waiting }) {
       </div>
 
       <div className={'bs-card' + (waiting ? ' blgx-wait-recent' : '')}>
-        <h3>Latest posts</h3>
+        <h2>Latest posts</h2>
         <ul className="bs-recent">
           {recent.map((p, n) => (
             <li key={p.slug}>

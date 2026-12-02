@@ -7,9 +7,9 @@
 .ls-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ls-tx b { font-size: 13.5px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ls-tx mark { background: #ffe9a8; color: inherit; border-radius: 3px; padding: 0 1px; }
-.ls-tx small { font-size: 11.5px; color: #7a8296; }
+.ls-tx small { font-size: 11.5px; color: var(--muted2, #646a78); }
 .ls-pr { display: flex; flex-direction: column; align-items: flex-end; font-weight: 800; font-size: 14px; white-space: nowrap; }
-.ls-pr s { font-size: 11px; color: #9aa1b2; font-weight: 500; } .ls-pr em { font-style: normal; font-size: 12px; color: #6b7388; font-weight: 600; } .ls-pr i { font-style: normal; font-size: 10.5px; color: #b3261e; font-weight: 700; }
+.ls-pr s { font-size: 11px; color: #9aa1b2; font-weight: 500; } .ls-pr em { font-style: normal; font-size: 12px; color: #6b7388; font-weight: 600; } .ls-pr i { font-style: normal; font-size: 11px; color: #b3261e; font-weight: 700; }
 .ls-none { padding: 18px 14px; font-size: 13.5px; color: #5d6679; }
 .ls-all { display: block; width: 100%; margin-top: 4px; border: 0; border-top: 1px solid #eef1f7; background: transparent; padding: 11px 12px; font: inherit; font-size: 13px; font-weight: 800; color: oklch(0.45 0.16 252); cursor: pointer; text-align: left; border-radius: 0 0 12px 12px; }
 .ls-all:hover { background: #f3f7ff; }
@@ -20,7 +20,7 @@
 .search .ls .ls-all { background: transparent; color: oklch(0.45 0.16 252); border-radius: 0 0 12px 12px; padding: 11px 12px; box-shadow: none; font-size: 13px; font-weight: 800; }
 .search .ls .ls-all:hover { background: #f3f7ff; }
 .search .ls .ls-tx b { color: var(--navy); }
-.search .ls .ls-tx small { color: #7a8296; }
+.search .ls .ls-tx small { color: var(--muted2, #646a78); }
 .search .ls .ls-pr { color: var(--navy); }
 .search .ls .ls-pr em { color: #6b7388; }
 .search .ls .ls-pr i { color: #b3261e; }
@@ -29,7 +29,7 @@
 /* Corporate client logos (Home and About): one soft panel, logos in grey that turn to colour on hover, the last row centred */
 .clients-sec { display: flex; flex-direction: column; gap: 22px; background: linear-gradient(180deg, #fff 0%, #f8faff 100%); border: 1px solid var(--line3); border-radius: 26px; padding: 30px 30px 34px; box-shadow: 0 24px 50px -36px rgba(11, 22, 49, .35); }
 .clients-hd { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 20px; }
-.clients-hd .mono { display: block; font-size: 11.5px; letter-spacing: .14em; color: oklch(0.45 0.16 252); font-weight: 700; margin-bottom: 4px; }
+.clients-hd .mono { display: block; font-size: 11.5px; letter-spacing: .14em; color: oklch(0.42 0.16 252); font-weight: 700; margin-bottom: 4px; }
 .clients-hd h2 { margin: 0; font-weight: 800; font-size: 32px; letter-spacing: -.025em; color: var(--navy); }
 .clients-n { font-size: 13px; color: #5d6679; background: #eef3fc; border-radius: 999px; padding: 7px 14px; }
 .clients-n b { color: var(--navy); font-size: 15px; }
@@ -50,8 +50,8 @@
 .cw-glow.a { left: -90px; top: -120px; background: #3d8bff; } .cw-glow.b { right: -80px; bottom: -150px; background: #00c2ff; animation-delay: -6s; }
 @keyframes cwFloat { to { transform: translate(60px, 30px) scale(1.15); } }
 .clients-wow .clients-hd { padding: 0 44px; }
-.clients-wow .clients-hd .mono { color: #8fc2ff; }
-.clients-wow .clients-hd h2 { color: #fff; font-size: 38px; background: linear-gradient(90deg, #fff 30%, #9fd0ff 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.clients-wow .clients-hd .mono { color: #fff; }
+.clients-wow .clients-hd h2 { color: #fff; font-size: 38px; }
 .clients-wow .clients-n { background: rgba(255, 255, 255, .1); color: #cfe3ff; border: 1px solid rgba(255, 255, 255, .18); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .clients-wow .clients-n b { color: #fff; font-size: 17px; }
 .cw-rows { display: flex; flex-direction: column; gap: 16px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }

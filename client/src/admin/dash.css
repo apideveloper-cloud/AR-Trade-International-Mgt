@@ -132,7 +132,6 @@
 .sg-empty { padding: 14px; border-radius: 12px; background: #eefaf2; color: oklch(0.4 0.12 155); font-weight: 700; }
 .sg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 10px; }
 .sg-t { --c: oklch(0.62 0.15 245); --soft: oklch(0.97 0.02 245); position: relative; display: flex; gap: 12px; text-align: left; padding: 13px 14px 12px; border-radius: 16px; border: 1px solid color-mix(in oklch, var(--c) 22%, #e6ebf3); background: linear-gradient(135deg, var(--soft), #fff 62%); cursor: pointer; overflow: hidden; animation: sgIn .45s cubic-bezier(.2, .9, .3, 1) both; animation-delay: calc(var(--i) * 60ms); transition: transform .15s, border-color .15s; }
-.sg-t::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 5px; background: linear-gradient(var(--c), color-mix(in oklch, var(--c) 60%, #fff)); }
 .sg-t:hover { transform: translateY(-3px); border-color: var(--c); }
 .sg-warn { --c: oklch(0.62 0.21 27); --soft: oklch(0.975 0.022 27); } .sg-good { --c: oklch(0.6 0.16 155); --soft: oklch(0.975 0.025 155); }
 @keyframes sgIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }

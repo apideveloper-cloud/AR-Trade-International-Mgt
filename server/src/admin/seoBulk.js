@@ -8,7 +8,7 @@ import { isAutoTitle, isAutoDesc } from '../seoHelpers.js';
 import { snapshot } from './seoHistoryMap.js';
 import { bustSeo } from '../seoBust.js';
 import {
-  FROM_SQL, TITLE_SET_SQL, DESC_SET_SQL, GTIN_SET_SQL, TITLE_TEXT_SQL, DESC_TEXT_SQL, LOW_SCORE, MAX_AFFECTED, CHUNK,
+  FROM_SQL, countFromFor, TITLE_SET_SQL, DESC_SET_SQL, GTIN_SET_SQL, TITLE_TEXT_SQL, DESC_TEXT_SQL, LOW_SCORE, MAX_AFFECTED, CHUNK,
   whereFor, orderFor, parseListQuery, rowOut, summaryOut, parseBulkBody, capError, chunk, pickAffected, dryRunOut, planAltFills,
   scoreProductRow, dupMap, groupBy, aggregateIssues, groupDuplicates, brandStats, sitemapBrandCount
 } from './seoBulkMap.js';
@@ -156,7 +156,7 @@ export function mountSeoBulkRoutes(router, guard) {
   router.get('/seo/products', G, wrap(async (req, res) => {
     const o = parseListQuery(req.query);
     const { where, params } = whereFor(o);
-    const [[{ n }]] = await pool.query(`SELECT COUNT(*) n ${FROM_SQL} ${where}`, params);
+    const [[{ n }]] = await pool.query(`SELECT COUNT(*) n ${countFromFor(o.filter)} ${where}`, params);
     const [rows] = await pool.query(
       `SELECT p.id, p.name, p.sku, p.slug, p.img, p.category_id, c.title cat_title, p.brand, p.price, p.active, p.noindex, m.seo_score, m.seo_issues, `
       + `${TITLE_SET_SQL} title_set, ${DESC_SET_SQL} desc_set, ${GTIN_SET_SQL} gtin_set, COALESCE(a.missing, 0) alt_missing, COALESCE(a.n, 0) image_count `

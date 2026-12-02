@@ -8,7 +8,7 @@
 .sinl-name.sinl-name.sinl-name { font-weight: 600; }
 .sinl-sub.sinl-sub.sinl-sub { color: #5d6270; font-size: 12px; }
 .sinl-muted.sinl-muted.sinl-muted { color: #5d6270; }
-.sinl-noacct.sinl-noacct.sinl-noacct { color: #8a8f9b; font-size: 12px; text-align: right; }
+.sinl-noacct.sinl-noacct.sinl-noacct { color: var(--muted2, #646a78); font-size: 12px; text-align: right; }
 .sinl-spin.sinl-spin.sinl-spin { margin: 20px; }
 .sinl-reqcard.sinl-reqcard.sinl-reqcard { background: oklch(0.97 0.03 85); border-color: oklch(0.9 0.06 85); }
 .sinl-reqrow.sinl-reqrow.sinl-reqrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 6px 0; border-top: 1px solid oklch(0.9 0.05 85); }
@@ -21,7 +21,7 @@
 .sinl-fs14.sinl-fs14.sinl-fs14 { font-size: 14px; }
 .sinl-fs125.sinl-fs125.sinl-fs125 { font-size: 12.5px; }
 .sinl-req.sinl-req.sinl-req { color: #b3261e; }
-.sinl-reqhint.sinl-reqhint.sinl-reqhint { font-weight: 500; color: #8a8f9b; }
+.sinl-reqhint.sinl-reqhint.sinl-reqhint { font-weight: 500; color: var(--muted2, #646a78); }
 .sinl-cancelbtn.sinl-cancelbtn.sinl-cancelbtn { background: #b3261e; color: #fff; }
 .sinl-del.sinl-del.sinl-del { align-self: flex-start; border: 0; background: transparent; color: oklch(0.5 0.2 350); font-size: 13px; font-weight: 700; text-decoration: underline; }
 .sinl-warranty.sinl-warranty.sinl-warranty { display: block; color: #6b7388; }

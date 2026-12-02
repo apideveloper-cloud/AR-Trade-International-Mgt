@@ -19,7 +19,7 @@
 .bs .nm { display: flex; flex-direction: column; gap: 3px; min-width: 0; color: var(--navy); }
 .bs .nm b { font-size: 14.5px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .bs .nm:hover b { color: oklch(0.45 0.16 252); }
-.bs .nm small { font-size: 12px; color: #7a8296; }
+.bs .nm small { font-size: 12px; color: var(--muted2, #646a78); }
 .bs .sold { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
 .bs .sold i { display: block; height: 5px; border-radius: 5px; background: linear-gradient(90deg, oklch(0.8 0.15 70), oklch(0.68 0.19 40)); max-width: 120px; }
 .bs .sold em { font-style: normal; font-size: 11px; font-weight: 800; color: oklch(0.52 0.17 45); white-space: nowrap; }

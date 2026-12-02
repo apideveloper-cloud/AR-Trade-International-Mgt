@@ -3,11 +3,11 @@
 .adsi-sec { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid #e8ebf2; border-radius: 12px; min-width: 0; }
 .adsi-hd { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
 .adsi-lbl { font-size: 12.5px; font-weight: 700; color: #4b5263; flex: 1 1 auto; }
-.adsi-note { font-size: 11.5px; color: #8a8f9b; font-weight: 600; }
+.adsi-note { font-size: 11.5px; color: var(--muted2, #646a78); font-weight: 600; }
 .adsi-note.warn, .adsi-cnt.warn { color: #8a5a00; }
-.adsi-cnt { font-size: 11.5px; font-weight: 700; color: #8a8f9b; }
+.adsi-cnt { font-size: 11.5px; font-weight: 700; color: var(--muted2, #646a78); }
 .adsi-cnt.ok { color: #1f6b3c; }
-.adsi-muted { color: #8a8f9b; font-size: 13px; }
+.adsi-muted { color: var(--muted2, #646a78); font-size: 13px; }
 .adsi-hint { font-size: 12px; color: #6b7080; flex: 1 1 auto; }
 .adsi-ro { background: #f8fafc; border-radius: 8px; padding: 8px 10px; font-size: 13px; color: #4b5263; word-break: break-word; }
 .adsi-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -25,7 +25,7 @@
 .adsi-badge.bad { border-color: #d64545; color: #a12525; background: #fde8e8; }
 .adsi-issues { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; flex: 1 1 220px; min-width: 0; }
 .adsi-issues li, .adsi-facts li { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; }
-.adsi-issues small { display: block; color: #8a8f9b; }
+.adsi-issues small { display: block; color: var(--muted2, #646a78); }
 .adsi-facts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; }
 .adsi-mark { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 800; flex: none; }
 .adsi-mark.ok { background: #e8f7ee; color: #1f6b3c; }
@@ -42,7 +42,7 @@
 .adsi-chip button { border: 0; background: none; cursor: pointer; font-size: 15px; line-height: 1; color: #6b7080; }
 .adsi-sw { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; }
 .adsi-fb { border: 1px solid #dadde1; border-radius: 8px; overflow: hidden; background: #f0f2f5; align-self: start; min-width: 0; }
-.adsi-fb-img { aspect-ratio: 1.91 / 1; background: #dfe3ea; display: grid; place-items: center; font-size: 12px; color: #8a8f9b; }
+.adsi-fb-img { aspect-ratio: 1.91 / 1; background: #dfe3ea; display: grid; place-items: center; font-size: 12px; color: var(--muted2, #646a78); }
 .adsi-fb-img img { width: 100%; height: 100%; object-fit: cover; }
 .adsi-fb-tx { padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; font-family: Arial, sans-serif; }
 .adsi-fb-tx small { font-size: 11px; color: #65676b; }

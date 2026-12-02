@@ -11,8 +11,8 @@
 .adac-fields li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-width: 0; }
 .adac-fields b { min-width: 110px; }
 .adac-val { overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
-.adac-val.none { color: #8a8f9b; font-style: italic; }
-.adac-arrow { color: #8a8f9b; }
+.adac-val.none { color: var(--muted2, #646a78); font-style: italic; }
+.adac-arrow { color: var(--muted2, #646a78); }
 .adac-list { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
 .adac-filter { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; border: 1px solid #e8ebf2; border-radius: 12px; background: #fff; margin: 10px 0; }
 .adac-filter .a-input { flex: 1 1 200px; min-width: 0; }

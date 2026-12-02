@@ -24,7 +24,7 @@ export function Toolbar({ t, search = true, filters = [], sizes = [10, 25, 50, 1
   const to = Math.min(params.page * params.size, data.total);
   return (
     <div className={'a-bar' + (search ? '' : ' slim')}>
-      {search && <label className="q"><span style={{ color: '#8a8f9b' }}>⌕</span><TypedInput value={params.q} onType={typed} placeholder={tr('Search…')} aria-label={tr('Search…')} /></label>}
+      {search && <label className="q"><span style={{ color: 'var(--muted2, #646a78)' }}>⌕</span><TypedInput value={params.q} onType={typed} placeholder={tr('Search…')} aria-label={tr('Search…')} /></label>}
       {filters.map(f => (
         <select key={f.key} title={tr(f.label)} value={params[f.key] || ''} onChange={e => set({ [f.key]: e.target.value })}>
           <option value="">{tr(f.label)}</option>{f.options.map(o => <option key={o.v ?? o} value={o.v ?? o}>{tr(o.t ?? o)}</option>)}

@@ -31,7 +31,7 @@ async function productEntries(base) {
   const prods = published(allProds).filter(p => Number(p.noindex) !== 1 && listed('product', p.id, productPath(p)));
   const alts = new Map(); // alt text of each product's first gallery picture
   try {
-    for (const r of (await pool.query('SELECT product_id, alt FROM product_images ORDER BY product_id, position'))[0]) if (!alts.has(r.product_id)) alts.set(r.product_id, r.alt);
+    for (const r of (await pool.query('SELECT product_id, alt FROM product_images ORDER BY product_id, position, id'))[0]) if (!alts.has(r.product_id)) alts.set(r.product_id, r.alt);
   } catch { /* no alt column yet */ }
   return prods.map(p => urlEntry(base + productPath(p), '0.7', p.img ? imageEntry(abs(base, p.img), alts.get(p.id)) : '', p.lm));
 }

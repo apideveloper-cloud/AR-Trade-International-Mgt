@@ -25,7 +25,7 @@
 .howblock .howto-hd { position: relative; overflow: hidden; animation: trUp .6s ease-out both; }
 .howblock .howto-hd::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 28%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent); animation: trShine 3.6s ease-in-out 1s infinite; pointer-events: none; }
 .howblock .howto-call span { animation: trRingPulse 2s ease-out infinite; }
-.howblock .howto-steps > li.done .fin i { animation: trPop .6s cubic-bezier(.3, 1.5, .5, 1) 2.1s both, trRingPulse 2.2s ease-out 2.8s infinite; }
+.howblock .howto-steps > li.done .fin i { animation: trPop .6s cubic-bezier(.2, .8, .2, 1) 2.1s both, trRingPulse 2.2s ease-out 2.8s infinite; }
 @media (prefers-reduced-motion: reduce) { .howblock *, .howblock *::before, .howblock *::after { animation: none !important; } }
 
 

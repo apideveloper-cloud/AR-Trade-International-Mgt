@@ -48,5 +48,5 @@ button.adov-kpi:hover { border-color: #1a56c7; }
 .adov-note p { margin: 0 0 6px; }
 .adov-note ul, .adov-note ol { margin: 0 0 6px; padding-left: 22px; }
 .adov-note li { margin: 3px 0; }
-.adov-note-top { background: #fff6e5; border-left: 4px solid #e0a100; padding: 8px 12px; border-radius: 6px; margin-top: 10px !important; }
+.adov-note-top { background: #fff6e5; border: 1px solid #f0d48a; padding: 8px 12px; border-radius: 6px; margin-top: 10px !important; }
 

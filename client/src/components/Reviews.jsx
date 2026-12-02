@@ -96,9 +96,9 @@ export default function Reviews({ pid, data, user, onLogin, onSubmitted }) {
                   {r.title && <h4>{r.title}</h4>}
                   <p>{r.body}</p>
                   {r.reply?.text && (
-                    <div className="rv-reply" style={{ marginTop: 10, padding: '10px 12px', borderLeft: '3px solid #0b1631', background: '#f4f6fa', borderRadius: 8 }}>
+                    <div className="rv-reply" style={{ marginTop: 10, padding: '10px 12px', border: '1px solid #dfe4ee', background: '#f4f6fa', borderRadius: 8 }}>
                       <b style={{ fontSize: 13 }}>Reply from AR Trade International</b>
-                      {r.reply.at && <time style={{ marginLeft: 8, fontSize: 12, color: '#7a8090' }}>{fmtDate(r.reply.at)}</time>}
+                      {r.reply.at && <time style={{ marginLeft: 8, fontSize: 12, color: 'var(--muted2, #646a78)' }}>{fmtDate(r.reply.at)}</time>}
                       <p style={{ margin: '4px 0 0', whiteSpace: 'pre-line' }}>{r.reply.text}</p>
                     </div>
                   )}

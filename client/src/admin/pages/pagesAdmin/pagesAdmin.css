@@ -7,7 +7,7 @@
 .adm .a-input.pgx-title { font-size: 17px; font-weight: 700; }
 .adm .pgx-coverrow { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .adm .pgx-thumb { width: 120px; height: 76px; border-radius: 10px; border: 1px solid #e4e2dc; background: #eef3fb center / cover; }
-.adm .pgx-hint { font-size: 11.5px; color: #8a8f9b; }
+.adm .pgx-hint { font-size: 11.5px; color: var(--muted2, #646a78); }
 .adm .bp-body.pgx-body { min-height: 420px; max-height: 65vh; overflow: auto; padding: 18px 22px; border: 1px solid #cfccc4; border-radius: 0 0 10px 10px; background: #fff; outline: 0; }
 .adm .pgx-seo { border: 1px solid #e3e8f2; border-radius: 14px; padding: 14px; background: #f9fbff; }
 .adm .pgx-seo small.pgx-note { display: block; margin-top: 8px; color: #6b7388; font-size: 11.5px; }

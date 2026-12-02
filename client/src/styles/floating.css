@@ -3,7 +3,7 @@
 .fab-cart:hover { padding-right: 16px; }
 .fab-cart .ic { position: relative; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.35); display: grid; place-items: center; font-size: 17px; }
 .fab-cart .ic b { position: absolute; top: -4px; right: -6px; min-width: 20px; height: 20px; border-radius: 999px; background: var(--navy); color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; padding: 0 5px; border: 2px solid oklch(0.8 0.15 75); }
-.fab-cart small { font-size: 10px; letter-spacing: .08em; color: #4a3105; font-weight: 800; text-transform: uppercase; }
+.fab-cart small { font-size: 11px; letter-spacing: .08em; color: #2a1b02; font-weight: 800; text-transform: uppercase; }
 .fab-cart span { font-family: var(--disp); font-size: 13px; font-weight: 800; white-space: nowrap; }
 .scrim { position: fixed; inset: 0; z-index: 70; background: rgba(5,9,22,.45); animation: rise .2s ease both; }
 .drawer { position: fixed; top: 12px; right: 12px; bottom: 12px; z-index: 71; width: min(380px, calc(100% - 24px)); background: #f4f7fc; border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 40px 80px -24px rgba(5,10,30,.6); animation: slideIn .3s cubic-bezier(.2,.8,.2,1) both; }
@@ -36,7 +36,7 @@
 .drawer .ft .acts a { text-align: center; border-radius: 11px; padding: 10px; font-size: 13px; font-weight: 800; }
 .drawer .ft .acts a:first-child { background: #f0f4fa; color: var(--navy); }
 .drawer .ft .acts a:last-child { background: var(--grad); color: #fff; box-shadow: 0 10px 22px -10px oklch(0.5 0.15 252 / .8); }
-.drawer .ft .sec2 { display: flex; justify-content: center; gap: 12px; font-size: 10.5px; color: #7a8090; font-weight: 600; }
+.drawer .ft .sec2 { display: flex; justify-content: center; gap: 12px; font-size: 11px; color: var(--muted2, #646a78); font-weight: 600; }
 .toast { font-size: 14px; font-weight: 600; }
 .toast span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cmp-bar { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 58; display: flex; align-items: center; gap: 12px; background: var(--navy); color: #fff; border-radius: 18px; padding: 8px 8px 8px 14px; box-shadow: 0 20px 40px -16px rgba(5,10,30,.7); animation: rise .25s ease both; }

@@ -16,8 +16,11 @@ export const MIN_BRAND_PRODUCTS = 3;
 const bad = message => Object.assign(new Error(message), { status: 400 });
 
 // ---------- SQL pieces (aliases: p = products, m = seo_meta row of the product, a = alt counts, c = category) ----------
-export const FROM_SQL = "FROM products p LEFT JOIN seo_meta m ON m.entity_type = 'product' AND m.entity_id = CAST(p.id AS CHAR) COLLATE utf8mb4_unicode_ci LEFT JOIN categories c ON c.id = p.category_id "
-  + "LEFT JOIN (SELECT product_id, COUNT(*) n, SUM(TRIM(alt) = '') missing FROM product_images GROUP BY product_id) a ON a.product_id = p.id";
+const BASE_FROM_SQL = "FROM products p LEFT JOIN seo_meta m ON m.entity_type = 'product' AND m.entity_id = CAST(p.id AS CHAR) COLLATE utf8mb4_unicode_ci LEFT JOIN categories c ON c.id = p.category_id";
+export const FROM_SQL = BASE_FROM_SQL
+  + " LEFT JOIN (SELECT product_id, COUNT(*) n, SUM(TRIM(alt) = '') missing FROM product_images GROUP BY product_id) a ON a.product_id = p.id";
+/** FROM for a COUNT: the image-alt totals (alias a) are one row per product, so they change the count only when the filter reads them. Skipping them saves the grouping of every image. */
+export const countFromFor = filter => (filter === 'alt_missing' ? FROM_SQL : BASE_FROM_SQL);
 /** A hand-written title: seo_meta value, or a products column value that is not generated ("... | AR Trade" counts as generated). Same rule as isAutoTitle. */
 export const TITLE_SET_SQL = "(COALESCE(m.meta_title, '') <> '' OR (TRIM(p.meta_title) <> '' AND TRIM(p.meta_title) NOT REGEXP '[|][[:space:]]*AR Trade( International)?$'))";
 /** A hand-written description: same rule as isAutoDesc ("... Genuine, fast delivery." counts as generated). */

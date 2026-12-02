@@ -34,8 +34,8 @@ export function mountCatalogRoutes(app) {
   app.get('/api/products/:id', wrap(async (req, res) => {
     const [[r]] = await pool.query('SELECT * FROM products WHERE id = ? AND active = 1', [await productIdParam(req.params.id)]);
     if (!r || !hasPicture(r.img)) throw fail(404, 'Product not found');
-    const [imgs] = await pool.query('SELECT path, alt FROM product_images WHERE product_id = ? ORDER BY position', [r.id]);
-    const [specs] = await pool.query('SELECT name, value FROM product_specs WHERE product_id = ? ORDER BY position', [r.id]);
+    const [imgs] = await pool.query('SELECT path, alt FROM product_images WHERE product_id = ? ORDER BY position, id', [r.id]);
+    const [specs] = await pool.query('SELECT name, value FROM product_specs WHERE product_id = ? ORDER BY position, id', [r.id]);
     res.json({ ...productOut(r), description: cleanImported(r.description), short: cleanImported(r.short_desc), sku: r.sku || '', tags: parseJson(r.tags) || [], specs, ...(await seoOut(r)), video: videoOut(r),
       gallery: imgs.length ? imgs.map(x => x.path) : (parseJson(r.gallery) || []),
       galleryAlt: imgs.length ? imgs.map(x => x.alt || '') : (parseJson(r.gallery) || []).map(() => '') });

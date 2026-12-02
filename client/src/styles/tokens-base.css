@@ -1,20 +1,24 @@
 /* AR Trade storefront — values taken from "AR Trade Store.dc.html" */
 :root {
-  --navy: #0b1631; --navy2: #13265a; --ink: #16181d; --muted: #5d6270; --bg: #f6f5f2; --line: #e6e9f0; --line2: #e3e9f3; --line3: #e4e2dc;
+  --navy: #0b1631; --navy2: #13265a; --ink: #16181d; --muted: #5d6270; --muted2: #646a78; /* faint text (old prices, captions): 4.5:1 or more on white and the light tints */ --bg: #f6f5f2; --line: #e6e9f0; --line2: #e3e9f3; --line3: #e4e2dc;
   --blue: oklch(0.52 0.19 258); --accent: oklch(0.5 0.15 252);
-  --grad: linear-gradient(135deg, oklch(0.64 0.13 238), oklch(0.5 0.15 252));
+  --grad: linear-gradient(135deg, oklch(0.56 0.14 240), oklch(0.47 0.15 252));
   --grad2: linear-gradient(135deg, oklch(0.55 0.16 250), oklch(0.42 0.17 262));
   --disp: 'Bricolage Grotesque', 'Manrope', sans-serif; --mono: 'JetBrains Mono', monospace; --bn: 'Hind Siliguri', Manrope, sans-serif;
-  --pink: linear-gradient(135deg, oklch(0.62 0.22 350), oklch(0.55 0.22 20));
+  --pink: linear-gradient(135deg, oklch(0.57 0.22 350), oklch(0.52 0.21 20));
 }
 * { box-sizing: border-box; }
+::placeholder { color: var(--muted2); opacity: 1; } /* the browser's own grey is below 4.5:1 on the light input fills */
 html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: Manrope, 'Hind Siliguri', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 a { color: var(--ink); text-decoration: none; }
 a:hover { color: oklch(0.52 0.19 258); }
 button { font-family: inherit; cursor: pointer; }
 input, select, textarea { font-family: inherit; font-size: 14px; }
-h1, h2, h3 { font-family: var(--disp); }
+h1, h2, h3 { font-family: var(--disp); text-wrap: balance; }
+p { text-wrap: pretty; }
+::selection { background: oklch(0.86 0.07 250); color: var(--navy); }
+:root { accent-color: oklch(0.5 0.16 254); }
 img { max-width: 100%; }
 
 @keyframes marq { from { transform: translateX(0); } to { transform: translateX(-50%); } }
