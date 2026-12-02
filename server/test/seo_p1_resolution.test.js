@@ -1,3 +1,4 @@
+import { blockedBotsRobots } from '../src/middleware/botBlock.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { applyProductOverrides, applySeoMeta, availabilityOf, brandProducts, brandSlug, cleanCanonical, conditionOf, customText, dayOf, pagedTitle, pagesOf, parseFaq, pickText, productDescription, productOverrides, productTitle, stockText, validUntil, PER_PAGE, listTitle, clip } from '../src/seoHelpers.js';
@@ -137,8 +138,9 @@ test('brands: slug rule and listing math (24 per page)', () => {
 
 test('robots.txt: default unchanged, flags, custom text, sitemap line', () => {
   const b = 'https://x.com';
-  assert.equal(robotsFor(b, undefined, validateRobotsTxt), robotsTxt(b));
-  assert.equal(robotsFor(b, mergeSeoSettings({}).robots, validateRobotsTxt), robotsTxt(b));
+  const withBlock = robotsTxt(b) + '\n' + blockedBotsRobots(); // the AI / tool crawler block is always added
+  assert.equal(robotsFor(b, undefined, validateRobotsTxt), withBlock);
+  assert.equal(robotsFor(b, mergeSeoSettings({}).robots, validateRobotsTxt), withBlock);
   const nf = robotsFor(b, { noindexFilters: false }, validateRobotsTxt);
   assert.ok(!nf.includes('?sort=') && nf.includes('?q=') && nf.includes('?new='));
   const ns = robotsFor(b, { noindexSearch: false }, validateRobotsTxt);
@@ -147,8 +149,8 @@ test('robots.txt: default unchanged, flags, custom text, sitemap line', () => {
   assert.ok(c.startsWith('User-agent: *\nDisallow: /private') && c.includes('Sitemap: https://x.com/sitemap.xml'));
   const c2 = robotsFor(b, { customTxt: 'User-agent: *\nSitemap: https://x.com/other.xml' }, validateRobotsTxt);
   assert.equal((c2.match(/Sitemap:/g) || []).length, 1);
-  assert.equal(robotsFor(b, { customTxt: 'User-agent: *\nDisallow: /' }, validateRobotsTxt), robotsTxt(b)); // invalid: generated text
-  assert.equal(robotsFor(b, { customTxt: 'x' }, () => { throw new Error('boom'); }), robotsTxt(b));
+  assert.equal(robotsFor(b, { customTxt: 'User-agent: *\nDisallow: /' }, validateRobotsTxt), withBlock); // invalid: generated text
+  assert.equal(robotsFor(b, { customTxt: 'x' }, () => { throw new Error('boom'); }), withBlock);
 });
 
 test('verification tags and brand sitemap', () => {

@@ -11,6 +11,7 @@ import { invRouter } from './inventory.js';
 import { quoteRouter } from './quotation.js';
 import { mktRouter, prefsRouter } from './mkt.js';
 import { securityHeaders, mountSignInLimits } from './middleware/security.js';
+import { blockBots } from './middleware/botBlock.js';
 import { invalidateBootCacheOnWrite } from './middleware/cache.js';
 import { mountUploads, mountClient } from './middleware/static.js';
 import { jsonErrorHandler } from './middleware/errors.js';
@@ -30,6 +31,7 @@ const app = express();
 app.set('trust proxy', 1); // behind Nginx: req.ip is the real client
 app.disable('x-powered-by');
 app.use(securityHeaders);
+app.use(blockBots); // AI crawlers, SEO-tool crawlers and scraping tools are refused (search engines and link previews are not)
 app.use(compression()); // the catalogue JSON is large; gzip keeps first load fast
 if (process.env.NODE_ENV !== 'production') app.use(cors()); // production serves the app and API from one origin
 app.use(auditMiddleware); // records every change made through the staff APIs (see audit.js)

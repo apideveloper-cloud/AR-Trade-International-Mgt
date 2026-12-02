@@ -1,5 +1,6 @@
 // Pure JSON-LD / sitemap / robots builders. No database, no request. Every value comes from the caller (database or settings);
 // anything missing is left out, nothing is invented.
+import { blockedBotsRobots, blocking } from './middleware/botBlock.js';
 import { NAME, clip, esc, plain } from './seoHelpers.js';
 import { dateText, embedUrl, thumbnailUrl, youtubeId } from './growth/youtube.js';
 import { cleanImported } from './importedText.js';
@@ -176,12 +177,13 @@ export function robotsFor(base, robots, validate) {
   if (custom && typeof validate === 'function') {
     let ok = false;
     try { const v = validate(custom); ok = v === true || v?.ok === true; } catch { ok = false; }
-    if (ok) return custom + (/^\s*sitemap\s*:/im.test(custom) ? '' : `\n\nSitemap: ${base}/sitemap.xml`) + '\n';
+    // the bot block is kept whatever the admin writes (unless block_Val = 0 in server/.env)
+    if (ok) return custom + (/^\s*sitemap\s*:/im.test(custom) ? '' : `\n\nSitemap: ${base}/sitemap.xml`) + '\n' + (blocking() ? '\n' + blockedBotsRobots() : '');
   }
   let out = robotsTxt(base);
   if (r.noindexSearch === false) out = out.replace('Disallow: /*?q=\n', '').replace('Disallow: /*?new=\n', '');
   if (r.noindexFilters === false) out = out.replace('Disallow: /*?sort=\n', '');
-  return out;
+  return blocking() ? out + '\n' + blockedBotsRobots() : out;
 }
 const TOKEN = /^[A-Za-z0-9_\-.]{6,128}$/;
 /** <meta> tags for search-console ownership (settings.verification.google / .bing); only well-formed tokens. */
