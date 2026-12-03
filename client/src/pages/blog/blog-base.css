@@ -26,7 +26,7 @@
 .bl-card.big .ex { font-size: 15px; -webkit-line-clamp: 5; }
 .bl-card.big::before { content: 'Featured'; position: absolute; z-index: 2; right: 18px; top: 18px; background: var(--pink); color: #fff; font-size: 12px; font-weight: 800; padding: 5px 12px; border-radius: 999px; }
 .bl-more { display: block; margin: 26px auto 0; border: 0; border-radius: 999px; padding: 13px 28px; background: var(--navy); color: #fff; font-weight: 700; cursor: pointer; }
-.bl-empty { padding: 50px; text-align: center; color: #6b7690; }
+.bl-empty { padding: 50px; text-align: center; color: var(--muted2, #646a78); }
 .bp-cover { background: #eef3fb center / cover no-repeat; border: 1px solid #e4e9f2; }
 .bp-rel h2 { font-size: 26px; margin: 0 0 18px; color: var(--navy); }
 @media (max-width: 1000px) {

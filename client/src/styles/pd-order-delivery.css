@@ -20,7 +20,7 @@
 .howto-call { position: relative; display: flex; flex-direction: column; gap: 1px; padding: 11px 16px 11px 62px; border-radius: 14px; background: #fff; color: var(--navy); }
 .howto-call:hover { color: var(--navy); filter: brightness(.96); }
 .howto-call span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: #e6efff; color: oklch(0.45 0.16 255); }
-.howto-call small { font-size: 11.5px; color: #6b7690; }
+.howto-call small { font-size: 11.5px; color: var(--muted2, #646a78); }
 .howto-call b { font-size: 18px; letter-spacing: .02em; }
 .howto-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .howto-steps > li { position: relative; display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; background: #fff; border: 1px solid #e0e8f4; box-shadow: 0 18px 36px -30px rgba(11,22,49,.5); transition: .25s; }
@@ -44,7 +44,7 @@
 .spec2 > div:hover { background: #f1f6fd; border-color: #edf1f8; box-shadow: none; transform: none; }
 .spec2 i { width: 36px; height: 36px; border-radius: 10px; font-size: 15px; }
 .spec2 span { display: contents; }
-.spec2 small { font-size: 12.5px; font-weight: 600; letter-spacing: .02em; text-transform: none; color: #6b7690; }
+.spec2 small { font-size: 12.5px; font-weight: 600; letter-spacing: .02em; text-transform: none; color: var(--muted2, #646a78); }
 .spec2 b { font-size: 14.5px; }
 @media (max-width: 640px) { .spec2 > div, .spec2 > div.wide { grid-template-columns: 36px 1fr; gap: 2px 12px; } .spec2 i { grid-row: span 2; } }
 
@@ -58,7 +58,7 @@
 .dw th { text-align: left; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted2, #646a78); padding: 12px 20px 8px; }
 .dw td { padding: 14px 20px; border-top: 1px solid #edf1f8; font-size: 14px; color: var(--navy); vertical-align: top; }
 .dw td b { display: block; font-size: 14.5px; }
-.dw td small { display: block; margin-top: 2px; font-size: 12px; color: #6b7690; }
+.dw td small { display: block; margin-top: 2px; font-size: 12px; color: var(--muted2, #646a78); }
 .dw .free { font-style: normal; font-weight: 800; color: oklch(0.45 0.15 150); }
 .dw-track { list-style: none; margin: 0; padding: 20px 20px 22px; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid #edf1f8; background: #fafcff; counter-reset: s; }
 .dw-track li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-size: 12px; font-weight: 600; color: #4d5870; }

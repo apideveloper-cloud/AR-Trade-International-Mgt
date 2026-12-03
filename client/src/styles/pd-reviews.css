@@ -1,7 +1,7 @@
 /* customer reviews */
 .rate-link { display: inline-flex; align-items: center; gap: 7px; color: var(--navy); }
 .rate-link b { font-size: 14px; }
-.rate-link span { font-size: 12.5px; color: #6b7690; }
+.rate-link span { font-size: 12.5px; color: var(--muted2, #646a78); }
 .rate-link:hover span { color: oklch(0.5 0.16 252); }
 .rv-stars { position: relative; display: inline-block; line-height: 1; letter-spacing: 2px; white-space: nowrap; }
 .rv-stars .bg { color: #d9dde6; }
@@ -9,12 +9,12 @@
 .rv { margin-top: 44px; background: #fff; border: 1px solid #e4e9f2; border-radius: 28px; padding: 26px 28px 30px; box-shadow: 0 30px 60px -48px rgba(11,22,49,.5); scroll-margin-top: 150px; }
 .rv-hd { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
 .rv-hd h2 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.02em; color: var(--navy); }
-.rv-hd span { font-size: 12.5px; color: #6b7690; }
+.rv-hd span { font-size: 12.5px; color: var(--muted2, #646a78); }
 .rv-grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 32px; align-items: start; }
 .rv-sum { display: flex; flex-direction: column; gap: 8px; padding: 20px; border-radius: 20px; background: linear-gradient(160deg, #f7faff, #edf3fc); border: 1px solid #e0e8f5; position: sticky; top: 140px; }
 .rv-big { display: flex; align-items: baseline; gap: 6px; }
 .rv-big b { font-family: var(--disp); font-size: 54px; line-height: 1; color: var(--navy); }
-.rv-big span { font-size: 16px; color: #6b7690; }
+.rv-big span { font-size: 16px; color: var(--muted2, #646a78); }
 .rv-cnt { font-size: 13px; color: #5d6679; }
 .rv-bars { display: flex; flex-direction: column; gap: 7px; margin: 10px 0 6px; }
 .rv-bars > div { display: grid; grid-template-columns: 30px 1fr 22px; align-items: center; gap: 8px; font-size: 12px; color: #5d6679; }

@@ -51,6 +51,6 @@ export function stockInfo(p) {
 /** [label, background, href] for each social share button. */
 export function shareLinks(name) {
   const url = encodeURIComponent(window.location.href), tt = encodeURIComponent(name);
-  return [['f', '#1877f2', 'https://www.facebook.com/sharer/sharer.php?u=' + url], ['X', '#0f1419', `https://twitter.com/intent/tweet?url=${url}&text=${tt}`], ['in', '#0a66c2', 'https://www.linkedin.com/sharing/share-offsite/?url=' + url], ['W', '#25d366', `https://wa.me/?text=${tt}%20${url}`], ['@', '#5d6270', `mailto:?subject=${tt}&body=${url}`]]
+  return [['f', '#0f5fd1', 'https://www.facebook.com/sharer/sharer.php?u=' + url], ['X', '#0f1419', `https://twitter.com/intent/tweet?url=${url}&text=${tt}`], ['in', '#0a66c2', 'https://www.linkedin.com/sharing/share-offsite/?url=' + url], ['W', '#15803d', `https://wa.me/?text=${tt}%20${url}`], ['@', '#5d6270', `mailto:?subject=${tt}&body=${url}`]]
     .map(([i, bg, href]) => ({ i, bg, href, label: 'Share via ' + SHARE_NAMES[i] }));
 }

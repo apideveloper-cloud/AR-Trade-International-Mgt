@@ -63,7 +63,7 @@
 .a-btn { border: 0; background: #16181d; color: #fff; border-radius: 999px; padding: 11px 18px; font-size: 14px; font-weight: 700; }
 .a-btn.sm { border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: 800; }
 .a-btn.ghost { background: #fff; color: #16181d; border: 1px solid #e4e2dc; font-weight: 700; }
-.a-btn.grad { background: linear-gradient(135deg, oklch(0.64 0.13 238), oklch(0.5 0.15 252)); }
+.a-btn.grad { background: linear-gradient(135deg, oklch(0.53 0.14 242), oklch(0.45 0.15 254)); }
 .a-btn.green { background: oklch(0.55 0.14 150); }
 .a-btn:disabled { opacity: .5; }
 .a-input { border: 1px solid #cfccc4; border-radius: 10px; padding: 10px 12px; background: #f6f5f2; width: 100%; outline: 0; }
@@ -101,10 +101,12 @@
 .adm-login .tabs { display: flex; gap: 4px; background: #0b1328; border: 1px solid #1d2846; padding: 4px; border-radius: 12px; }
 .adm-login .tabs button { flex: 1; border: 0; border-radius: 9px; padding: 10px; font-size: 13px; font-weight: 800; background: transparent; color: #8f9bb8; }
 .adm-login .tabs button.on { background: #1b2a4d; color: #fff; }
-.adm-login label { display: flex; flex-direction: column; gap: 5px; font-size: 10.5px; font-weight: 700; color: #8f9bb8; letter-spacing: .08em; text-transform: uppercase; }
+.adm-login label { display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; font-weight: 700; color: #8f9bb8; letter-spacing: .08em; text-transform: uppercase; }
 .adm-login input[type=text], .adm-login input[type=password], .adm-login input[type=email], .adm-login input[type=tel] { border: 1px solid #26314e; border-radius: 10px; background: #0c1429; padding: 0 12px; height: 44px; color: #fff; font-size: 14px; outline: 0; }
+/* the site-wide hint grey is for light surfaces; on this dark panel it needs a lighter tone */
+.adm-login input::placeholder { color: #8a96b4; }
 .adm-login input:focus { border-color: oklch(0.68 0.12 235); box-shadow: 0 0 0 3px oklch(0.6 0.13 240 / .18); }
-.adm-login .go { height: 46px; border: 0; border-radius: 10px; font-size: 14.5px; font-weight: 800; color: #fff; background: linear-gradient(135deg, oklch(0.64 0.13 238), oklch(0.5 0.15 252)); box-shadow: 0 12px 24px -12px oklch(0.5 0.15 252 / .9); margin-top: 4px; }
+.adm-login .go { height: 46px; border: 0; border-radius: 10px; font-size: 14.5px; font-weight: 800; color: #fff; background: linear-gradient(135deg, oklch(0.53 0.14 242), oklch(0.45 0.15 254)); box-shadow: 0 12px 24px -12px oklch(0.5 0.15 252 / .9); margin-top: 4px; }
 .adm-login .role { display: flex; align-items: center; gap: 7px; border: 1px solid #26314e; border-radius: 10px; background: #0c1429; padding: 9px 8px; font-size: 12px; font-weight: 700; color: #c9d2e6; text-transform: none; letter-spacing: 0; flex-direction: row; }
 
 @media (max-width: 900px) {

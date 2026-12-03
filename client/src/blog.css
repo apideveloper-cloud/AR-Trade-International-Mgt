@@ -29,7 +29,7 @@
 .bp-hd .cat { align-self: flex-start; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: oklch(0.45 0.15 252); background: oklch(0.95 0.03 250); padding: 5px 13px; border-radius: 999px; }
 .bp-hd h1 { font-size: 34px; line-height: 1.22; }
 .bp-hd .by { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 0; border-top: 1px solid #e4e9f2; border-bottom: 1px solid #e4e9f2; }
-.bp-hd .by > i { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 14px; color: #fff; background: linear-gradient(135deg, oklch(0.66 0.14 238), oklch(0.5 0.16 255)); }
+.bp-hd .by > i { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 14px; color: #fff; background: linear-gradient(135deg, oklch(0.55 0.15 242), oklch(0.46 0.16 255)); }
 .bp-hd .by > span { display: flex; flex-direction: column; gap: 1px; }
 .bp-hd .by b { font-size: 14px; color: var(--navy); }
 .bp-hd .by small { font-size: 12.5px; color: var(--muted2, #646a78); }

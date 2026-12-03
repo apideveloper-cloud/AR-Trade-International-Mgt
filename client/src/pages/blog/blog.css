@@ -4,10 +4,10 @@
 .blgx-spin { min-height: 100vh; box-sizing: border-box; padding: 80px; text-align: center; }
 .bpost .crumbs.blgx-crumbs { margin-bottom: 18px; }
 .bpost .crumbs .blgx-crumb-cur { color: #16181d; }
-.bpost .bp-hd .by .sh a.blgx-fb { background: #1877f2; }
+.bpost .bp-hd .by .sh a.blgx-fb { background: #0f5fd1; }
 .bpost .bp-hd .by .sh a.blgx-x { background: #0f1419; }
 .bpost .bp-hd .by .sh a.blgx-in { background: #0a66c2; }
-.bpost .bp-hd .by .sh a.blgx-wa { background: #25d366; }
+.bpost .bp-hd .by .sh a.blgx-wa { background: #15803d; }
 
 /* the side menu's lists arrive separately from the article: keep their room until they do */
 .bs-card.blgx-wait-cats { min-height: 190px; }

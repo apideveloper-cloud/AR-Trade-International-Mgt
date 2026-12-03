@@ -25,7 +25,7 @@
 .ltabs { background: #eef2f9; padding: 5px; width: 100%; max-width: 270px; }
 .ltabs button { flex: 1; padding: 9px 16px; font-size: 13px; cursor: pointer; transition: .2s; }
 .ltabs button.on { color: #0b1631; box-shadow: 0 2px 8px -2px rgba(11,22,49,.25); }
-.llbl { font-size: 11px; letter-spacing: .07em; color: #6b7690; gap: 6px; }
+.llbl { font-size: 11px; letter-spacing: .07em; color: var(--muted2, #646a78); gap: 6px; }
 .llbl input { padding: 13px 14px; font-size: 14.5px; border: 1.5px solid #dde5f1; border-radius: 14px; background: #f7f9fd; transition: .2s; }
 .llbl input:focus { border-color: oklch(0.55 0.16 252); background: #fff; box-shadow: 0 0 0 4px oklch(0.6 0.15 252 / .14); }
 .login .r .btn-dark { padding: 14px !important; font-size: 15px; font-weight: 800; background: linear-gradient(135deg, oklch(0.6 0.15 245), oklch(0.46 0.16 258)); border: 0; transition: .2s; }
@@ -49,7 +49,7 @@
 .lg-sbtns .sbtn, .lg-sbtns .g-slot { height: 46px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 14px; font-weight: 700; cursor: pointer; transition: .2s; min-width: 0; }
 .lg-sbtns .sbtn.g { background: #fff; border: 1.5px solid #dde5f1; color: #1f2740; }
 .lg-sbtns .sbtn.g:hover { border-color: #b9c6dd; background: #f7f9fd; }
-.lg-sbtns .sbtn.f { background: #1877f2; border: 0; color: #fff; }
+.lg-sbtns .sbtn.f { background: #0f5fd1; border: 0; color: #fff; }
 .lg-sbtns .sbtn.f:hover { filter: brightness(1.08); }
 .lg-sbtns .g-slot { overflow: hidden; }
 

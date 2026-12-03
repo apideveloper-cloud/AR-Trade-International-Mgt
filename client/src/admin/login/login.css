@@ -6,5 +6,5 @@
 .adm-login .xlogin-sub.xlogin-sub { font-size: 13px; color: #8f9bb8; }
 .adm-login .xlogin-form.xlogin-form { display: flex; flex-direction: column; gap: 12px; }
 .adm-login .xlogin-back.xlogin-back { text-align: center; color: #8f9bb8; font-size: 13px; }
-.adm-login .xlogin-dev.xlogin-dev { text-align: center; color: #6f7b98; font-size: 12px; }
+.adm-login .xlogin-dev.xlogin-dev { text-align: center; color: #8f9bb8; font-size: 12px; }
 .adm-login .xlogin-dev.xlogin-dev b { color: #c9d4ea; font-weight: 700; }
