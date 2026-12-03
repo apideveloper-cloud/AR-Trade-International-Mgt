@@ -56,9 +56,9 @@
 .clients-wow .clients-n b { color: #fff; font-size: 17px; }
 .cw-rows { display: flex; flex-direction: column; gap: 16px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
 .cw-row { overflow: hidden; }
-.cw-track { display: flex; gap: 16px; width: max-content; animation: cwSlide calc(var(--cw-n) * 2.6s) linear infinite; will-change: transform; }
-.cw-row.rev .cw-track { animation-direction: reverse; animation-duration: calc(var(--cw-n) * 3.2s); }
-.cw-rows:hover .cw-track { animation-play-state: paused; }
+.cw-track { display: flex; gap: 16px; width: max-content; animation: cwSlide calc(var(--cw-n) * 4s) linear infinite; will-change: transform; }
+.cw-row.rev .cw-track { animation-direction: reverse; animation-duration: calc(var(--cw-n) * 4.8s); }
+.cw-rows:hover .cw-track, .cw-rows:focus-within .cw-track { animation-play-state: paused; }
 @keyframes cwSlide { to { transform: translateX(calc(-50% - 8px)); } }
 .cw-logo { flex: none; width: 168px; height: 92px; border-radius: 20px; background: #fff; padding: 14px 18px; box-shadow: 0 14px 30px -18px rgba(0, 0, 0, .65); transition: transform .2s ease, box-shadow .2s ease; }
 .cw-logo div { width: 100%; height: 100%; background: center / contain no-repeat; }
