@@ -10,6 +10,16 @@
   .hdr-top .search { order: 3; flex: 1 1 100%; }
   .fab-cart { transform: translateY(-50%) scale(.9); transform-origin: right center; }
 }
+/* phones: the search button becomes a round magnifier so the hint has room, and the wordmark gives way before the account button drops to its own line */
+@media (max-width: 760px) {
+  .hdr-top .search { padding-left: 18px; }
+  .hdr-top .search > i { display: none; }
+  .hdr-top .search > button { width: 48px; height: 48px; padding: 0; display: grid; place-items: center; flex-shrink: 0; }
+  .hdr-top .search > button .search-ic { display: block; }
+  .hdr-top .search > button .search-tx { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .hdr-top .logo { flex: 0 1 auto; min-width: 0; }
+  .hdr-top .logo img.wordmark { width: min(calc(var(--s) * .8 * 5.1), calc(100vw - 104px)) !important; height: auto !important; }
+}
 .m-scrim { position: fixed; inset: 0; z-index: 200; background: rgba(8, 14, 32, .55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: mFade .2s ease both; }
 .m-drawer { position: absolute; top: 0; bottom: 0; left: 0; width: min(88vw, 380px); display: flex; flex-direction: column; background: #fff; box-shadow: 24px 0 60px -20px rgba(0, 0, 0, .5); animation: mSlide .26s cubic-bezier(.2, .9, .3, 1) both; }
 .m-hd { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px; background: linear-gradient(135deg, #0b1631, #13306b); color: #fff; }

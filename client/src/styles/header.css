@@ -11,6 +11,7 @@
 .search:hover, .search:focus-within { border-color: oklch(0.6 0.13 240); box-shadow: 0 0 0 4px oklch(0.68 0.12 235 / .15); }
 .search i { width: 14px; height: 14px; border: 2px solid #8a90a0; border-radius: 50%; flex-shrink: 0; }
 .search input { flex: 1; border: 0; outline: 0; background: transparent; padding: 13px 0; min-width: 0; color: var(--navy); font-size: 14px; }
+.search .search-ic { display: none; }
 .search button { border: 0; background: var(--grad); color: #fff; border-radius: 999px; padding: 14px 28px; font-size: 14px; font-weight: 800; box-shadow: 0 8px 18px -10px oklch(0.5 0.15 252 / .9); }
 .hd-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
 .chip { display: flex; align-items: center; gap: 8px; padding: 3px 8px; border: 0; border-radius: 14px; background: transparent; color: var(--navy); text-align: left; }

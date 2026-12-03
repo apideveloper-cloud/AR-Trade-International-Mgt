@@ -47,7 +47,7 @@ export default function LiveSearch({ q, setQ, onSubmit, inputRef, placeholder })
       <i />
       <input ref={inputRef} value={q} onChange={e => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onKeyDown={onKey} placeholder={placeholder} aria-label="Search" autoComplete="off"
         role="combobox" aria-expanded={show} aria-controls="live-search-list" aria-activedescendant={at >= 0 ? 'ls-' + at : undefined} />
-      <button type="submit">Search</button>
+      <button type="submit"><svg className="search-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2.4" /><path d="m16 16 4.5 4.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg><span className="search-tx">Search</span></button>
       {show && (
         <div className="ls" id="live-search-list" role="listbox">
           {list.length ? list.map((p, i) => (
