@@ -74,3 +74,10 @@
   .shop-body .shop-main { flex-basis: 0; }
   .shop-main .p-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } /* two product columns beside the filters, not one */
 }
+
+/* touch screens of any width (tablets, touch laptops): the filter controls get the same finger-sized rows as on phones */
+@media (pointer: coarse) {
+  .side .cat-link, .side .chk, .side .fchip, .side .minmax label, .side .active-f button { min-height: 44px; }
+  .side .range { height: 32px; }
+  .shpx-page .shop-pg-a { min-width: 44px; height: 44px; }
+}
