@@ -8,7 +8,8 @@
 .pdp2 .meter .bar i.pfx-fill-ok { background: linear-gradient(90deg, oklch(0.72 0.15 160), oklch(0.55 0.15 150)); }
 
 .pdp2 .buybox .sqbtn.on.pfx-cmp-on { color: #fff; background: var(--navy); border-color: var(--navy); }
-.pdp2 .buybox a.cta.buy.pfx-ask { display: grid; place-items: center; }
+/* a full-width button in the buy box's column: flex: 1 from .cta would squash it to its text height */
+.pdp2 .buybox a.cta.buy.pfx-ask { display: grid; place-items: center; flex: none; padding: 0 16px; text-align: center; }
 
 .pdp2 .sec-hd.pfx-offers-hd { margin-bottom: 12px; }
 .pdp2 .pfx-offers-hd h2 { font-weight: 800; font-size: 22px; letter-spacing: -.02em; margin: 0; }

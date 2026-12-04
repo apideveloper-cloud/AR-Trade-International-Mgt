@@ -77,7 +77,7 @@ export default function Hero() {
           {(warm || k === i || k === prev) && (s.type === 'image' ? <ImageSlide s={s} /> : <DesignSlide s={s} k={k} tk={tk} />)}
         </div>
       ))}
-      <div className="dots">{slides.map((_, k) => <button key={k} type="button" title="Slide" aria-label={`Go to slide ${k + 1}`} onClick={() => go(k)} style={{ width: k === i ? 26 : 7, background: k === i ? '#fff' : 'rgba(255,255,255,.5)' }} />)}</div>
+      <div className="dots">{slides.map((_, k) => <button key={k} type="button" title="Slide" aria-label={`Go to slide ${k + 1}`} aria-current={k === i ? 'true' : undefined} onClick={() => go(k)} style={{ width: k === i ? 26 : 7, background: k === i ? '#fff' : 'rgba(255,255,255,.5)' }} />)}</div>
       <button className="arr prev" type="button" title="Previous" aria-label="Previous slide" onClick={() => go(i - 1)}>←</button>
       <button className="arr next" type="button" title="Next" aria-label="Next slide" onClick={() => go(i + 1)}>→</button>
     </div>

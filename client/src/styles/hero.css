@@ -24,7 +24,9 @@
 .slide-d .badge small { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #a9b4d0; }
 .slide-d .badge b { font-family: var(--disp); font-weight: 800; font-size: 18px; }
 .hero .dots { position: absolute; left: 50%; transform: translateX(-50%); bottom: 10px; z-index: 6; display: flex; gap: 6px; background: rgba(11,22,49,.55); border-radius: 999px; padding: 5px 9px; }
-.hero .dots button { border: 0; padding: 0; height: 7px; border-radius: 999px; transition: all .35s; }
+.hero .dots button { position: relative; border: 0; padding: 0; height: 7px; border-radius: 999px; transition: all .35s; }
+/* the dots stay small, but each one answers a finger-sized area around it */
+.hero .dots button::before { content: ''; position: absolute; inset: -14px -3px; }
 .hero .arr { position: absolute; bottom: 16px; z-index: 6; width: 42px; height: 42px; border-radius: 12px; font-size: 16px; box-shadow: 0 8px 20px -10px rgba(0,0,0,.4); }
 .hero .arr.prev { right: 68px; border: 1px solid rgba(11,22,49,.1); background: #fff; color: var(--navy); }
 .hero .arr.next { right: 18px; border: 0; background: var(--navy); color: #fff; }

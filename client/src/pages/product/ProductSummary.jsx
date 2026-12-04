@@ -22,7 +22,7 @@ export default function ProductSummary({ p, cat, prev, next, rv, off, stock, row
           <b>{p.price ? fmt(p.price) : 'On request'}</b>
           {off > 0 && <><s>{fmt(p.old)}</s><span className="save">Save {fmt(p.old - p.price)} · {off}% off</span></>}
         </div>
-        <div className="note"><span>Prices include VAT</span><span>•</span><span>Free delivery within {dlv.freeKm} km of our Santinagar office</span></div>
+        <div className="note"><span>Prices include VAT</span><span className="sep" aria-hidden="true">•</span><span>Free delivery within {dlv.freeKm} km of our Santinagar office</span></div>
       </div>
 
       {p.stock > 0 && (
