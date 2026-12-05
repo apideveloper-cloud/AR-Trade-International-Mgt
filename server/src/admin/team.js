@@ -53,6 +53,18 @@ export function mountTeamRoutes(router, guard) {
     res.json({ ok: true });
   }));
 
+  // a manager sets a new password for a team member who forgot theirs; that person is signed out everywhere and signs in with the new one
+  router.put('/staff/:id/password', guard('team.manage'), wrap(async (req, res) => {
+    const [[t]] = await pool.query('SELECT * FROM staff WHERE id = ?', [req.params.id]);
+    if (!t) throw fail(404, 'Not found');
+    if (t.id === req.staff.id) throw fail(400, 'Change your own password from your name at the top of the console');
+    if (req.staff.role !== MASTER && (t.role === MASTER || t.role === 'Admin')) throw fail(403, 'Only the Master Admin can change a Master Admin or an Admin');
+    const pw = String(req.body.password ?? '');
+    checkPassword(pw);
+    await pool.query('UPDATE staff SET password_hash = ?, session_id = NULL, app_session_id = NULL WHERE id = ?', [await bcrypt.hash(pw, 10), t.id]);
+    res.json({ ok: true });
+  }));
+
   // add a team member without the request-access step: the account is active straight away
   router.post('/staff', guard('team.manage'), wrap(async (req, res) => {
     const name = String(req.body.name || '').trim().slice(0, 120);

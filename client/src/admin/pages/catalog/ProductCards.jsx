@@ -7,9 +7,9 @@ import { FlagChips, LiveSwitch, NumCell } from './ProductControls.jsx';
 export function ProductCards({ t, patch, catName, setEdit, canWrite }) {
   const tr = useT();
   return (
-    <div className="pg-grid" style={{ opacity: t.loading ? .6 : 1 }}>
+    <div className="prd-grid" style={{ opacity: t.loading ? .6 : 1 }}>
       {t.data.rows.map((p, i) => (
-        <div key={p.id} className="pg-card" style={{ opacity: p.active ? 1 : .6 }}>
+        <div key={p.id} className="prd-card" style={{ opacity: p.active ? 1 : .6 }}>
           <span className="pg-sl">{slNo(t, i)}</span>
           <button type="button" className="pg-img" disabled={!canWrite} style={{ backgroundImage: p.img ? `url('${p.img}')` : 'none' }} onClick={() => setEdit(p)} aria-label={canWrite ? tr('Edit {name}', { name: p.name }) : p.name}>{!p.img && <small>{tr('No photo')}</small>}</button>
           <button type="button" className="pg-name" disabled={!canWrite} onClick={() => setEdit(p)}>{p.name}</button>

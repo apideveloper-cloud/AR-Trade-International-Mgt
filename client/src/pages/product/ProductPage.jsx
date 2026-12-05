@@ -15,18 +15,18 @@ import TrustCards from './TrustCards.jsx';
 import ProductSummary from './ProductSummary.jsx';
 import BuyBox from './BuyBox.jsx';
 import DeliveryPerks from './DeliveryPerks.jsx';
-import OfferRail from './OfferRail.jsx';
+import ProductRail from './ProductRail.jsx';
 import ShareRow from './ShareRow.jsx';
 import SpecTabs from './SpecTabs.jsx';
-import RelatedProducts from './RelatedProducts.jsx';
+import OfferProducts from './OfferProducts.jsx';
 import HowToOrder from './HowToOrder.jsx';
 import StickyBuyBar from './StickyBuyBar.jsx';
-import { galleryViews, genuineClaim, hasWarranty, specRows, stockInfo } from './productHelpers.js';
+import { galleryViews, genuineClaim, hasWarranty, sameTypeProducts, specRows, stockInfo } from './productHelpers.js';
 import { useFullRecord, useProductSeo, useReviews, useRevealed, useScrolledPast } from './useProductEffects.js';
 import '../../productStyles.css';
 import './product-extra.css';
 
-/** Product detail page: gallery, buy box, specs, how-to-order, reviews, related products and the sticky buy bar. */
+/** Product detail page: gallery, buy box, specs, how-to-order, reviews, same-type products beside the buy box, offer products at the bottom and the sticky buy bar. */
 export default function Product() {
   const { id: segment } = useParams();
   const here = useLocation().pathname;
@@ -63,7 +63,8 @@ export default function Product() {
   const sib = products.filter(x => x.cat === p.cat);
   const si = Math.max(0, sib.findIndex(x => x.id === p.id));
   const prev = sib[(si - 1 + sib.length) % sib.length], next = sib[(si + 1) % sib.length];
-  const offers = products.filter(x => x.id !== p.id && x.old && x.price && x.old > x.price).slice(0, 6);
+  const offers = products.filter(x => x.id !== p.id && x.old && x.price && x.old > x.price).slice(0, 4);
+  const related = sameTypeProducts(p, products, 8);
   const works = String(p.compat || '').split(/,\s*/).map(s => s.trim()).filter(Boolean);
   const wa = waLink(site, 'Hi, I want to order: ' + p.name);
   const stock = stockInfo(p);
@@ -82,7 +83,7 @@ export default function Product() {
           <ProductSummary p={p} cat={cat} prev={prev} next={next} rv={rv} off={offPct(p)} stock={stock} rows={rows} works={works} dlv={dlv} warranty={warranty} />
           <BuyBox ref={buyRef} p={p} buyable={buyable} qty={qty} setQty={setQty} wa={wa} />
           <DeliveryPerks site={site} genuine={genuine} warranty={warranty} />
-          {offers.length > 0 && <OfferRail offers={offers} resetKey={id} />}
+          <ProductRail key={'rel-' + p.id} title="Related products" items={related} more={cat && { to: '/shop/' + cat.id, label: 'See all →' }} />
           <ShareRow name={p.name} />
         </div>
       </div>
@@ -92,7 +93,7 @@ export default function Product() {
           <SpecTabs full={full} rows={rows} dlv={dlv} site={site} resetKey={id} genuine={genuine} />
           <ProductVideo key={'video-' + p.id} video={full?.video || p.video || null} />
           <Reviews key={'reviews-' + p.id} pid={p.id} data={rv} user={user} onLogin={() => setLoginOpen(true)} onSubmitted={loadRv} />
-          <RelatedProducts p={p} products={products} />
+          <OfferProducts items={offers} />
           <BestSellers exclude={p.id} />
         </div>
         <HowToOrder ref={howRef} shown={howIn} />

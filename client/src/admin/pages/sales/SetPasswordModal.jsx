@@ -29,8 +29,9 @@ const I = {
   check: svg(<path d="m5 12.5 4.2 4.2L19 7" />)
 };
 
-/** Set a customer's password: live rule check and strength, a generator, show/hide and copy as icon buttons. */
-export function SetPasswordModal({ c, onClose, onDone }) {
+/** Set someone's password: live rule check and strength, a generator, show/hide and copy as icon buttons.
+ *  Made for customers; the Team page passes its own address and wording for staff accounts. */
+export function SetPasswordModal({ c, onClose, onDone, endpoint, kicker, note, doneNote }) {
   const tr = useT();
   const [pw, setPw] = useState('');
   const [show, setShow] = useState(true);
@@ -46,11 +47,11 @@ export function SetPasswordModal({ c, onClose, onDone }) {
     e.preventDefault();
     if (!valid) return;
     setBusy(true); setErr('');
-    try { await adm.put(`/customers/${c.userId}/password`, { password: pw }); setSaved(true); onDone(); } catch (er) { setErr(tr(er.message)); }
+    try { await adm.put(endpoint || `/customers/${c.userId}/password`, { password: pw }); setSaved(true); onDone(); } catch (er) { setErr(tr(er.message)); }
     setBusy(false);
   };
   return (
-    <Modal narrow cls="spw" kicker={tr('Customer account')} title={saved ? tr('Password updated') : tr('Set a new password')} onClose={onClose} onSubmit={submit}
+    <Modal narrow cls="spw" kicker={kicker || tr('Customer account')} title={saved ? tr('Password updated') : tr('Set a new password')} onClose={onClose} onSubmit={submit}
       footer={saved
         ? <button type="button" className="a-btn grad" onClick={onClose}>{tr('Done')}</button>
         : <><button type="button" className="a-btn ghost" onClick={onClose}>{tr('Cancel')}</button><button className="a-btn grad" disabled={!valid || busy}>{busy ? tr('Saving…') : tr('Set password')}</button></>}>
@@ -59,9 +60,9 @@ export function SetPasswordModal({ c, onClose, onDone }) {
         <div><b>{c.name}</b><small>{c.phone}{c.email ? ' · ' + c.email : ''}</small></div>
       </div>
       {saved ? (
-        <div className="spw-done"><span>{I.check}</span><b>{tr('Password saved')}</b><small>{tr('Tell the customer this password now. It is not shown again, and they can change it from their account.')}</small></div>
+        <div className="spw-done"><span>{I.check}</span><b>{tr('Password saved')}</b><small>{doneNote || tr('Tell the customer this password now. It is not shown again, and they can change it from their account.')}</small></div>
       ) : (
-        <p className="spw-note">{tr('Share it with the customer. They can change it from their account.')}</p>
+        <p className="spw-note">{note || tr('Share it with the customer. They can change it from their account.')}</p>
       )}
       <div className="spw-field">
         <span className="spw-lock">{I.lock}</span>

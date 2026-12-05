@@ -6,6 +6,7 @@ import { digits, fail, wrap, checkPassword, str, verifyPassword } from '../util.
 import { unpublishedProducts } from '../productImages.js';
 import { can, REGISTRABLE } from '../permissions.js';
 import { meOut, sign } from './guard.js';
+import { limit } from '../middleware/security.js';
 
 /** The mobile number to look an account up by, or '' when the sign-in id is an email. Numbers are stored as the last 11 digits, so +880 1712-345678 and 8801712345678 must find 01712345678. */
 export const loginPhone = id => (String(id).includes('@') ? '' : digits(id).slice(-11));
@@ -42,6 +43,18 @@ export function mountAuthRoutes(router, guard) {
   }));
 
   router.get('/me', guard(), wrap(async (req, res) => { res.json({ staff: meOut(req.staff) }); }));
+
+  // the signed-in person changes their own password: this browser stays signed in with a fresh token,
+  // every other browser and the field app on their phone are signed out
+  router.put('/me/password', limit('staffpw', 10, 30 * 60000), guard(), wrap(async (req, res) => {
+    const next = str(req.body.next);
+    if (!(await verifyPassword(req.body.current, req.staff.password_hash))) throw fail(400, 'Your current password is wrong');
+    checkPassword(next);
+    if (await verifyPassword(next, req.staff.password_hash)) throw fail(400, 'The new password must be different from the current one');
+    const sj = crypto.randomBytes(16).toString('hex');
+    await pool.query('UPDATE staff SET password_hash = ?, session_id = ?, app_session_id = NULL WHERE id = ?', [await bcrypt.hash(next, 10), sj, req.staff.id]);
+    res.json({ ok: true, token: sign(req.staff, req.body.remember === true, sj) });
+  }));
 
   // ---------- header notifications: what needs attention, limited to what the person's role may open ----------
   router.get('/alerts', guard(), wrap(async (req, res) => {

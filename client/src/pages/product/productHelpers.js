@@ -54,3 +54,15 @@ export function shareLinks(name) {
   return [['f', '#0f5fd1', 'https://www.facebook.com/sharer/sharer.php?u=' + url], ['X', '#0f1419', `https://twitter.com/intent/tweet?url=${url}&text=${tt}`], ['in', '#0a66c2', 'https://www.linkedin.com/sharing/share-offsite/?url=' + url], ['W', '#15803d', `https://wa.me/?text=${tt}%20${url}`], ['@', '#5d6270', `mailto:?subject=${tt}&body=${url}`]]
     .map(([i, bg, href]) => ({ i, bg, href, label: 'Share via ' + SHARE_NAMES[i] }));
 }
+
+/** Products of the same type: the same category, ranked by the same brand, then the same technology and colour; ones with a picture and a price first. */
+export function sameTypeProducts(p, products, n = 8) {
+  const low = v => String(v || '').trim().toLowerCase();
+  const score = x => (low(x.brand) && low(x.brand) === low(p.brand) ? 4 : 0) + (low(x.tech) && low(x.tech) === low(p.tech) ? 2 : 0) + (low(x.color) && low(x.color) === low(p.color) ? 1 : 0) + (x.price ? 0.5 : 0);
+  return products
+    .filter(x => x.id !== p.id && x.cat === p.cat && x.img)
+    .map(x => [x, score(x)])
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, n)
+    .map(([x]) => x);
+}

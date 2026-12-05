@@ -38,7 +38,6 @@
 .thumbs span { background-repeat: no-repeat; background-position: center; }
 
 /* from flat.css */
-.bs, .rv, .rv-form, .dw-card, .howblock, .howto-hd, .howto-steps > li, .howto-steps > li:hover, .ptabs2, .spec2, .hl, .pd-price, .meter, .buybox, .offer-rail a, .offer-rail a:hover, .perks3 > div, .perks3 > div:hover, .rv-sum, .rv-empty, .lbx-stage, .thumbs button, .thumbs button.on, .rail-nav button, .chip2 {
+.bs, .rv, .rv-form, .dw-card, .howblock, .howto-hd, .howto-steps > li, .howto-steps > li:hover, .ptabs2, .spec2, .hl, .pd-price, .meter, .buybox, .rv-sum, .rv-empty, .lbx-stage, .thumbs button, .thumbs button.on, .rail-nav button, .chip2 {
   box-shadow: none;
 }
-.offer-rail a:hover { transform: translateY(-3px); }

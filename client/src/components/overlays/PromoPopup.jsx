@@ -2,14 +2,15 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { productPath } from '../../slug.js';
 import { popupAllowed, popupOpen } from '../../popupBus.js';
-import { copyText, fmt, offPct } from '../../api.js';
+import { copyText, fmt } from '../../api.js';
+import { promoContent, promoState } from '../../promoContent.js';
 import { useStore } from '../../store.jsx';
 import PopupShell from './PopupShell.jsx';
 import usePopupSlot from './usePopupSlot.js';
 import usePhone from './usePhone.js';
 import './overlays.css';
 
-/** Home-page "Mega Toner Sale" popup, shown once per browser session (as in the design). */
+/** Home-page sale popup, shown once per browser session. Its texts, dates, products and button come from Settings → Popups (promoContent.js). */
 export default function PromoPopup() {
   const { pathname } = useLocation();
   const { products, site } = useStore();
@@ -19,12 +20,13 @@ export default function PromoPopup() {
   useEffect(() => {
     if (pathname !== '/') return undefined;
     const mode = site.popupMode || 'one';
+    if (promoState(site) !== 'on') return undefined; // switched off, or outside its start and end dates
     const t = setTimeout(() => {
       try { if (sessionStorage.getItem('arPromoSeen')) return; } catch { /* storage unavailable */ }
       if (popupAllowed('promo', mode)) { popupOpen('promo'); setOpen(true); }
     }, Math.max(0, Number(site.promoDelay ?? 1)) * 1000);
     return () => clearTimeout(t);
-  }, [pathname, site.popupMode, site.promoDelay]);
+  }, [pathname, site]);
   usePopupSlot('promo', open);
   // the phone sheet leaves the page usable, so the visitor can move on while it is open: it belongs to the home page only
   useEffect(() => {
@@ -34,20 +36,24 @@ export default function PromoPopup() {
   }, [open, phone, pathname]);
   if (!open) return null;
 
-  const src = products.filter(p => p.img && p.old && p.price).map(p => ({ p, off: offPct(p) })).sort((a, b) => b.off - a.off);
   const close = () => { try { sessionStorage.setItem('arPromoSeen', '1'); } catch { /* storage unavailable */ } setOpen(false); };
+  const c = promoContent(site, products);
+  const external = /^https:/i.test(c.link);
+  const cta = className => (external
+    ? <a href={c.link} className={className} onClick={close} rel="noopener">{c.cta}</a>
+    : <Link to={c.link} className={className} onClick={close}>{c.cta}</Link>);
   const copy = () => copyText(site.coupon).then(ok => { if (ok) setCopied(true); });
 
   if (phone) {
     return (
-      <PopupShell sheet panelClass="pxpop-promo" label="Mega Toner Sale offer">
+      <PopupShell sheet panelClass="pxpop-promo" label={c.title + ' offer'}>
         <button type="button" className="pxpop-x" onClick={close} title="Close" aria-label="Close offer">×</button>
-        <b className="pxpop-title">Mega Toner Sale: up to {src.length ? src[0].off : 20}% off</b>
-        <div className="pxpop-row">
+        <b className="pxpop-title">{c.pct > 0 ? `${c.title}: up to ${c.pct}% off` : c.title}</b>
+        {site.coupon && <div className="pxpop-row">
           <span className="pxpop-code">Extra {site.couponPct}% off with code <b>{site.coupon}</b></span>
           <button type="button" className="pxpop-copy" onClick={copy}>{copied ? 'Copied ✓' : 'Copy'}</button>
-        </div>
-        <Link to="/offers" className="pxpop-cta" onClick={close}>Shop the offer now →</Link>
+        </div>}
+        {cta('pxpop-cta')}
       </PopupShell>
     );
   }
@@ -57,23 +63,23 @@ export default function PromoPopup() {
       <button className="x" onClick={close} title="Close" aria-label="Close">×</button>
       <div className="promo-card">
         <div className="ov-promo-top">
-          <span className="brandpill"><img src="/ar-icon-round.png" alt="" />AR Trade</span><span className="lt">LIMITED TIME</span>
+          <span className="brandpill"><img src="/ar-icon-round.png" alt="" />AR Trade</span>{c.badge && <span className="lt">{c.badge}</span>}
         </div>
         <div className="promo-head">
-          <span className="bn">ধামাকা অফার!</span>
-          <span className="ttl">Mega Toner Sale</span>
-          <span className="bigrow"><span className="big">UP TO {src.length ? src[0].off : 20}%</span><span className="off">OFF</span></span>
+          <span className="bn">{c.kicker}</span>
+          <span className="ttl">{c.title}</span>
+          {c.pct > 0 && <span className="bigrow"><span className="big">UP TO {c.pct}%</span><span className="off">OFF</span></span>}
         </div>
-        <div className="promo-items">
-          {src.slice(0, 3).map(({ p, off }) => (
-            <Link key={p.id} to={productPath(p)} onClick={close}><em>−{off}%</em><div style={{ backgroundImage: `url('${p.img}')` }} /><b>{fmt(p.price)}</b></Link>
+        {c.items.length > 0 && <div className="promo-items" style={{ '--n': c.items.length }}>
+          {c.items.map(({ p, off }) => (
+            <Link key={p.id} to={productPath(p)} onClick={close}>{off > 0 && <em>−{off}%</em>}<div style={{ backgroundImage: `url('${p.img}')` }} /><b>{fmt(p.price)}</b></Link>
           ))}
-        </div>
-        <div className="promo-coupon">
+        </div>}
+        {site.coupon && <div className="promo-coupon">
           <div className="c"><small>Extra {site.couponPct}% off with code</small><b>{site.coupon}</b></div>
           <button onClick={copy}>{copied ? 'Copied ✓' : 'Copy'}</button>
-        </div>
-        <Link to="/offers" className="promo-cta" onClick={close}>Shop the offer now →</Link>
+        </div>}
+        {cta('promo-cta')}
         <div className="promo-cont">
           <a href="tel:+8801977554401"><i>☏</i><span><small>Call / WhatsApp</small><b>{site.phone}</b></span></a>
           <a href={'mailto:' + site.email}><i>@</i><span><small>Email</small><b>{site.email}</b></span></a>

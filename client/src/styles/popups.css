@@ -9,7 +9,8 @@
 .promo-card .brandpill img { width: 24px; height: 24px; border-radius: 50%; display: block; }
 .promo-card .lt { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .1em; background: #2b2f38; border-radius: 999px; padding: 6px 11px; }
 .promo-card .big { font-family: var(--disp); font-weight: 800; font-size: 76px; line-height: .9; letter-spacing: -.04em; color: #fff; text-shadow: 0 6px 0 #1f2633, 0 14px 30px rgba(10,20,50,.45); }
-.promo-items { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+/* one to three cards, each a third of the row, centred when the admin chose fewer than three */
+.promo-items { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, calc((100% - 20px) / 3))); justify-content: center; gap: 10px; margin-top: 18px; }
 .promo-items a { position: relative; background: #fff; border-radius: 14px; padding: 8px 8px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--navy); box-shadow: 0 10px 20px -10px rgba(0,0,0,.45); transition: transform .2s; }
 .promo-items a:hover { transform: translateY(-3px); color: var(--navy); }
 .promo-items em { position: absolute; top: -8px; left: -6px; background: #2b2f38; color: #fff; font-size: 11px; font-weight: 800; padding: 3px 7px; border-radius: 999px; font-style: normal; }

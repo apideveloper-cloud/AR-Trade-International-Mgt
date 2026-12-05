@@ -15,7 +15,7 @@
 .chat-open .un { position: absolute; top: -4px; right: -4px; min-width: 22px; height: 22px; border-radius: 999px; background: oklch(0.62 0.2 350); color: #fff; font-size: 12px; font-weight: 800; display: grid; place-items: center; padding: 0 6px; box-shadow: 0 0 0 2px #fff; }
 
 /* panel */
-.chat { position: fixed; right: 20px; bottom: 20px; z-index: 70; width: min(392px, calc(100% - 32px)); height: min(650px, calc(100vh - 100px)); background: #fff; border-radius: 22px; box-shadow: 0 44px 90px -30px rgba(13,18,32,.65), 0 0 0 1px rgba(13,18,32,.07); display: flex; flex-direction: column; overflow: hidden; animation: pop .3s ease both; }
+.chat { position: fixed; right: 20px; bottom: 20px; z-index: 70; width: min(360px, calc(100% - 32px)); height: min(550px, calc(100vh - 100px)); background: #fff; border-radius: 22px; box-shadow: 0 44px 90px -30px rgba(13,18,32,.65), 0 0 0 1px rgba(13,18,32,.07); display: flex; flex-direction: column; overflow: hidden; animation: pop .3s ease both; }
 .chat .hd { position: relative; overflow: hidden; background: radial-gradient(420px 170px at 100% 0%, oklch(0.5 0.18 258 / .95), transparent 70%), radial-gradient(260px 120px at 0% 100%, oklch(0.4 0.14 290 / .5), transparent 70%), #0d1220; color: #fff; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
 .chat .hd .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .chat .hd .who { display: flex; align-items: center; gap: 10px; min-width: 0; }

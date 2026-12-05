@@ -5,9 +5,9 @@ import '../../../i18n/dict/system.js';
 export const SettingsCtx = createContext(null);
 
 /** Text field bound to one setting. Defined at module level on purpose: a component created inside Settings would be re-created on every keystroke. */
-export function F({ k, label, type = 'text', style, prefix, suffix }) {
+export function F({ k, label, type = 'text', style, prefix, suffix, placeholder, maxLength }) {
   const { s, set } = useContext(SettingsCtx);
-  const input = <input className="a-input" type={type} value={s[k] ?? ''} onChange={set(k)} style={style} />;
+  const input = <input className="a-input" type={type} value={s[k] ?? ''} onChange={set(k)} style={style} placeholder={placeholder} maxLength={maxLength} />;
   return <label className="a-lbl">{label}{prefix || suffix ? <span className="adorn">{prefix && <i>{prefix}</i>}{input}{suffix && <i>{suffix}</i>}</span> : input}</label>;
 }
 

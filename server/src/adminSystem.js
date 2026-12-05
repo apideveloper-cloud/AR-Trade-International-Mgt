@@ -4,6 +4,7 @@ import { pool } from './db.js';
 import { fail, parseJson, wrap } from './util.js';
 import { runBackup, status as backupStatus, fileOf as backupFile, deleteBackup, setDeleteCode, setDir as setBackupDir } from './backup.js';
 import { mergeDelivery, validateDelivery } from './delivery.js';
+import { promoPopupFields } from './promoPopup.js';
 import { matrix, saveRole, DEFAULTS, MASTER, MASTER_ONLY, ROLE_NAMES } from './permissions.js';
 
 export function mountSystemRoutes(router, guard) {
@@ -62,7 +63,9 @@ export function mountSystemRoutes(router, guard) {
       popupMode: ['one', 'sequential', 'promo', 'newsletter', 'off'].includes(b.popupMode) ? b.popupMode : (cur.popupMode ?? 'one'),
       promoDelay: 'promoDelay' in b ? Math.min(120, num(b.promoDelay)) : (cur.promoDelay ?? 1),
       nlDelay: 'nlDelay' in b ? Math.min(600, Math.max(1, num(b.nlDelay))) : (cur.nlDelay ?? 30),
-      nlExit: 'nlExit' in b ? !!b.nlExit : (cur.nlExit ?? true)
+      nlExit: 'nlExit' in b ? !!b.nlExit : (cur.nlExit ?? true),
+      // the sale popup's own texts, dates, products and button (empty = the built-in wording and the biggest discounts)
+      ...promoPopupFields(b, cur)
     };
     await pool.query('UPDATE settings SET v = ? WHERE k = "site"', [JSON.stringify(next)]);
     res.json({ ...next, delivery: mergeDelivery(next.delivery) });

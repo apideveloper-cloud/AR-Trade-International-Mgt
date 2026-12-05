@@ -2,7 +2,7 @@
 .a-msg.xroles-ok.xroles-ok { background: #e6f4ea; color: #1e6b3a; }
 .a-table.mx.xroles-wrap.xroles-wrap { padding: 0; }
 .rm-table.xroles-table.xroles-table { border-collapse: separate; border-spacing: 0; width: 100%; }
-.rm-table .xroles-c0.xroles-c0 { width: 270px; }
+.rm-table .xroles-c0.xroles-c0 { width: 340px; }
 .rm-table .xroles-th.xroles-th { padding: 10px 6px; text-align: center; vertical-align: bottom; }
 .rm-table .xroles-sticky.xroles-sticky { position: sticky; left: 0; background: #fff; z-index: 1; text-align: left; }
 .rm-table .xroles-perm.xroles-perm { padding: 7px 14px; }
@@ -13,3 +13,18 @@
 .xroles-entry.xroles-entry { font-size: 13px; }
 .xroles-entry.xroles-entry + .xroles-entry { border-top: 1px solid #f3f4f7; padding-top: 6px; }
 .xroles-entry .xroles-by { color: var(--muted2, #646a78); }
+
+/* compact matrix: one line per permission (label and key side by side), smaller boxes and group bars */
+.rm-table .rm-perm.xroles-perm { flex-direction: row; align-items: baseline; gap: 8px; padding: 4px 12px; }
+.rm-table .rm-perm .rm-pl { font-size: 13px; line-height: 1.25; }
+.rm-table .rm-perm code { font-size: 10.5px; flex: none; }
+.rm-table .rm-cell { min-height: 34px; }
+.rm-table .rm-box { width: 21px; height: 21px; border-radius: 7px; }
+.rm-table .rm-box svg { width: 13px; height: 13px; }
+.rm-table .rm-grp td { padding: 5px 12px !important; }
+.rm-table .rm-gic { width: 22px; height: 22px; border-radius: 7px; font-size: 12px; margin-right: 8px; }
+.rm-table .xroles-th.xroles-th { padding: 8px 4px; }
+.rm-table .rm-ic { width: 28px; height: 28px; border-radius: 9px; font-size: 13px; margin-bottom: 2px; }
+.rm-table .rm-th b { font-size: 12.5px; }
+.rm-table .rm-act { margin-top: 4px !important; }
+@media (max-width: 900px) { .rm-table .rm-perm.xroles-perm { flex-direction: column; gap: 1px; } }

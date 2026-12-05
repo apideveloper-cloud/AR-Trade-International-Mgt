@@ -9,6 +9,7 @@ import { deliveryPayload, validateDelivery } from './settings/deliveryModel.js';
 import { DeliveryRules } from './settings/DeliveryRules.jsx';
 import { PaymentMethods } from './settings/PaymentMethods.jsx';
 import { PromoViewer, PvSample } from './settings/PromoPreview.jsx';
+import { SalePopup } from './settings/SalePopup.jsx';
 import { ServicePrices } from './settings/ServicePrices.jsx';
 import { ActiveToggle, F, SecHead, SettingsCtx } from './settings/parts.jsx';
 import { jump } from '../../hooks/scrollToId.js';
@@ -83,6 +84,7 @@ export function Settings() {
         </div>
         <ActiveToggle label={tr('Newsletter popup also when the visitor is about to leave')} on={s.nlExit !== false} onChange={setFlag('nlExit')} />
         <span style={HINT}>{tr('Each popup shows at most once per visit. A popup never opens while another is open.')}</span>
+        <SalePopup s={s} setS={setS} />
       </div>
       <div className="a-card st-sec" id="st-checkout" style={{ '--h': 85 }}>
         <SecHead icon="🚚" title={tr('Checkout & delivery')} sub={tr('Delivery fees, free-delivery limit, coupon code and payment methods')} />

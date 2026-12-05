@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { adm, can } from './adminApi.js';
 import { LangSwitch, useT } from './i18n/lang.jsx';
+import { ChangePasswordModal } from './app/ChangePasswordModal.jsx';
 
 const Svg = ({ children, size = 18 }) => <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>;
 const SearchIcon = () => <Svg size={16}><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></Svg>;
@@ -16,6 +17,7 @@ export function TopBar({ staff, groups, page, title, go, logout }) {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(null); // 'search' | 'bell' | 'me' | null
   const [alerts, setAlerts] = useState({ items: [], total: 0 });
+  const [pwOpen, setPwOpen] = useState(false);
   const box = useRef(null);
   const input = useRef(null);
 
@@ -91,12 +93,14 @@ export function TopBar({ staff, groups, page, title, go, logout }) {
               <div className="pop menu">
                 <div className="head"><span className="av big">{staff.name[0]}</span><div><b>{staff.name}</b><small>{staff.email}</small><em>{staff.role}</em></div></div>
                 <Link to="/" onClick={() => setOpen(null)}>↗ {tr('Open storefront')}</Link>
+                <button type="button" onClick={() => { setOpen(null); setPwOpen(true); }}>🔑 {tr('Change password')}</button>
                 <button type="button" className="out" onClick={logout}>⏻ {tr('Sign out')}</button>
               </div>
             )}
           </div>
         </div>
       </div>
+    {pwOpen && <ChangePasswordModal onClose={() => setPwOpen(false)} />}
     </header>
   );
 }

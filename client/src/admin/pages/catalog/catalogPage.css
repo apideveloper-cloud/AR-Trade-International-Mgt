@@ -16,10 +16,10 @@
 .adm .a-table span.ro-val.prod-low { color: oklch(0.55 0.2 350); font-weight: 800; }
 
 /* Product cards (grid view) */
-.adm .pg-card button.pg-img { cursor: pointer; }
-.adm .pg-card button.pg-img:disabled { cursor: default; }
-.adm .pg-card button.pg-name { cursor: pointer; color: inherit; }
-.adm .pg-card button.pg-name:disabled { cursor: default; }
+.adm .prd-card button.pg-img { cursor: pointer; }
+.adm .prd-card button.pg-img:disabled { cursor: default; }
+.adm .prd-card button.pg-name { cursor: pointer; color: inherit; }
+.adm .prd-card button.pg-name:disabled { cursor: default; }
 
 /* Categories */
 .adm .vw.cats.acat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
