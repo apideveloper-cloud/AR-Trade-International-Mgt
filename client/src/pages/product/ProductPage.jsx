@@ -5,10 +5,10 @@ import { productIdOf, productPath } from '../../slug.js';
 import { offPct, waLink } from '../../api.js';
 import { deliveryOf } from '../../data.js';
 import Reviews from '../../components/Reviews.jsx';
-import BestSellers from '../../components/BestSellers.jsx';
 import Lightbox from '../../components/Lightbox.jsx';
 import ProductVideo from '../../components/ProductVideo.jsx';
 import { useStore } from '../../store.jsx';
+import { useLang } from '../../storeLang.jsx';
 import { NotFound } from '../info/NotFound.jsx';
 import Gallery, { currentImage } from './Gallery.jsx';
 import ProductSummary from './ProductSummary.jsx';
@@ -20,18 +20,19 @@ import SpecTabs from './SpecTabs.jsx';
 import OfferProducts from './OfferProducts.jsx';
 import HowToOrder from './HowToOrder.jsx';
 import StickyBuyBar from './StickyBuyBar.jsx';
-import { galleryViews, genuineClaim, hasWarranty, sameTypeProducts, specRows, stockInfo } from './productHelpers.js';
-import { useFullRecord, useProductSeo, useReviews, useRevealed, useScrolledPast } from './useProductEffects.js';
+import { galleryViews, genuineClaim, hasWarranty, partNumber, sameTypeProducts, specRows, stockInfo } from './productHelpers.js';
+import { useFullRecordStatus, useProductSeo, useReviews, useRevealed, useScrolledPast } from './useProductEffects.js';
 import '../../productStyles.css';
 import './product-extra.css';
 
-/** Product detail page: gallery, buy box, specs, how-to-order, reviews, similar products in the side column, offer products at the bottom and the sticky buy bar. */
+/** Product detail page: gallery, buy box, specs, how-to-order, reviews, similar products in the side column, offer products at the bottom (no best sellers here: the critique chose Similar + Offers) and the sticky buy bar. */
 export default function Product() {
   const { id: segment } = useParams();
   const here = useLocation().pathname;
   const { find, products, cats, site, addToCart, user, setLoginOpen } = useStore();
   const dlv = deliveryOf(site);
   const nav = useNavigate();
+  const { t } = useLang();
   const [qty, setQty] = useState(1);
   const [view, setView] = useState(0);
   const [box, setBox] = useState(false);
@@ -43,7 +44,7 @@ export default function Product() {
   const id = p ? p.id : productIdOf(segment) || segment;
   // the address holds words (hp-05a-…); the server's detail and review routes are keyed by the product's number
   const pid = p?.id;
-  const full = useFullRecord(pid);
+  const { full, failed, retry } = useFullRecordStatus(pid);
   const [rv, loadRv] = useReviews(pid, user?.id);
 
   useEffect(() => { setQty(1); setView(0); setBox(false); setTab('spec'); }, [id]);
@@ -73,7 +74,7 @@ export default function Product() {
 
   return (
     <section className="pdp2">
-      <div className="crumbs pfx-crumbs"><Link to="/">Home</Link><span>/</span>{cat && <Link to={'/shop/' + cat.id}>{cat.t}</Link>}<span>/</span><span className="pfx-crumb-cur">{p.name}</span></div>
+      <div className="crumbs pfx-crumbs"><Link to="/">{t('Home', 'হোম')}</Link><span>/</span>{cat && <Link to={'/shop/' + cat.id}>{cat.t}</Link>}<span>/</span><span className="pfx-crumb-cur">{p.name}</span></div>
 
       <div className="pdp2-grid">
         <div className="pdp2-gal">
@@ -81,8 +82,8 @@ export default function Product() {
         </div>
 
         <div className="pdp2-info">
-          <ProductSummary p={p} cat={cat} prev={prev} next={next} rv={rv} off={offPct(p)} stock={stock} rows={rows} dlv={dlv} warranty={warranty} />
-          <BuyBox ref={buyRef} p={p} buyable={buyable} qty={qty} setQty={setQty} wa={wa} />
+          <ProductSummary p={p} cat={cat} prev={prev} next={next} rv={rv} off={offPct(p)} stock={stock} rows={rows} dlv={dlv} warranty={warranty} full={full} />
+          <BuyBox ref={buyRef} p={p} buyable={buyable} qty={qty} setQty={setQty} wa={wa} part={partNumber(p, rows)} />
           <InfoLinks onDelivery={openDelivery} onHowTo={openHowTo} />
           <ShareRow name={p.name} />
         </div>
@@ -90,14 +91,13 @@ export default function Product() {
 
       <div className="pd-lower">
         <div className="pd-left">
-          <SpecTabs ref={tabsRef} full={full} rows={rows} dlv={dlv} site={site} genuine={genuine} tab={tab} setTab={setTab} />
+          <SpecTabs ref={tabsRef} full={full} rows={rows} dlv={dlv} site={site} genuine={genuine} tab={tab} setTab={setTab} warranty={warranty} cat={cat} name={p.name} loadError={failed} onRetry={retry} />
           <ProductVideo key={'video-' + p.id} video={full?.video || p.video || null} />
           <Reviews key={'reviews-' + p.id} pid={p.id} data={rv} user={user} onLogin={() => setLoginOpen(true)} onSubmitted={loadRv} />
           <OfferProducts items={offers} />
-          <BestSellers exclude={p.id} />
         </div>
         <aside className="pd-side">
-          <SimilarProducts items={related} more={cat && { to: '/shop/' + cat.id, label: 'See all →' }} />
+          <SimilarProducts items={related} more={cat && { to: '/shop/' + cat.id, label: t('See all →', 'সব দেখুন →') }} />
           <HowToOrder ref={howRef} shown={howIn} />
         </aside>
       </div>

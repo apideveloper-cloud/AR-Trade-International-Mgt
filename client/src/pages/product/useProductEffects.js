@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../api.js';
 
 // what a page without a description of its own gets (the built-in home description of server/src/seo.js)
@@ -56,17 +56,32 @@ export function useRevealed(ref, deps) {
   return shown;
 }
 
-/** Full record (image gallery, description, meta) for a product number; null while loading or on error. */
-export function useFullRecord(pid) {
-  const [full, setFull] = useState(null);
+/**
+ * Full record (image gallery, description, meta) for a product number, with its load state:
+ * `full` is null while loading or after an error, `failed` turns true when the fetch failed, `retry()` fetches again.
+ * Everything resets when the product changes; an answer for an older product (or an older try) is ignored.
+ */
+export function useFullRecordStatus(pid) {
+  const [st, setSt] = useState({ pid: null, full: null, failed: false });
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    setFull(null);
+    setSt({ pid, full: null, failed: false });
     if (!pid) return undefined;
     let live = true;
-    api.get('/products/' + pid).then(d => { if (live) setFull(d); }).catch(() => { if (live) setFull(null); });
+    api.get('/products/' + pid)
+      .then(d => { if (live) setSt({ pid, full: d, failed: false }); })
+      .catch(() => { if (live) setSt({ pid, full: null, failed: true }); });
     return () => { live = false; };
-  }, [pid]);
-  return full && full.id === pid ? full : null; // right after moving to another product the previous record is still in state
+  }, [pid, attempt]);
+  const retry = useCallback(() => setAttempt(a => a + 1), []);
+  const mine = st.pid === pid; // right after moving to another product the previous state is still there
+  const full = mine && st.full && st.full.id === pid ? st.full : null;
+  return { full, failed: mine && st.failed, retry };
+}
+
+/** Full record (image gallery, description, meta) for a product number; null while loading or on error. */
+export function useFullRecord(pid) {
+  return useFullRecordStatus(pid).full;
 }
 
 /** Reviews for a product (reloaded when the user changes) plus a `reload` for after a review is submitted. */

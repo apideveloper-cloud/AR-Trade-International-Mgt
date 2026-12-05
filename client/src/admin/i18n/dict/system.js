@@ -92,6 +92,7 @@ registerDict({
   'Store contact': 'স্টোরের যোগাযোগ',
   'Shown in the header, footer, contact page and on invoices': 'হেডার, ফুটার, যোগাযোগ পেজ ও ইনভয়েসে দেখানো হয়',
   'WhatsApp number': 'হোয়াটসঅ্যাপ নম্বর',
+  'Landline (TNT)': 'ল্যান্ডলাইন (TNT)',
   'Servicing price list': 'সার্ভিসিং দামের তালিকা',
   'Regular price and the current offer price for each service': 'প্রতিটি সার্ভিসের নিয়মিত দাম ও বর্তমান অফার দাম',
   'Regular': 'নিয়মিত',

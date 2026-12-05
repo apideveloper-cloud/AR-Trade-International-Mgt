@@ -97,7 +97,7 @@ export function Settings() {
       </div>
       <div className="a-card st-sec" id="st-contact" style={{ '--h': 200 }}>
         <SecHead icon="📞" title={tr('Store contact')} sub={tr('Shown in the header, footer, contact page and on invoices')} />
-        <div className="a-fields"><F k="phone" prefix="☎" label={tr('Phone')} /><F k="whatsapp" prefix="💬" label={tr('WhatsApp number')} /><F k="email" prefix="✉" label={tr('Email')} /><F k="address" prefix="📍" label={tr('Address')} /></div>
+        <div className="a-fields"><F k="phone" prefix="☎" label={tr('Phone')} /><F k="whatsapp" prefix="💬" label={tr('WhatsApp number')} /><F k="landline" prefix="☏" label={tr('Landline (TNT)')} placeholder="+8802-58317706-07" maxLength={80} /><F k="email" prefix="✉" label={tr('Email')} /><F k="address" prefix="📍" label={tr('Address')} /></div>
       </div>
       <div className="a-card st-sec" id="st-svc" style={{ '--h': 15, gap: 8 }}>
         <SecHead icon="🛠️" title={tr('Servicing price list')} sub={tr('Regular price and the current offer price for each service')} />

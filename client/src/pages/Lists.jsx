@@ -4,6 +4,7 @@ import ProductCard from '../components/ProductCard.jsx';
 import { fmt } from '../api.js';
 import { useStore } from '../store.jsx';
 import ListPage from './lists/ListPage.jsx';
+import { compatModels } from './product/productHelpers.js';
 
 /** Saved-for-later products. */
 export function Wishlist() {
@@ -21,7 +22,7 @@ export function Wishlist() {
 export function Compare() {
   const { compare, setCompare, find, toggleCompare, addToCart, cats } = useStore();
   const items = compare.map(find).filter(Boolean);
-  const specOf = p => Object.fromEntries([['Brand', p.brand], ['Part no.', p.part], ['Technology', p.tech], ['Printing colour', p.color], ['Page yield / capacity', p.yield], ['Compatible printers', p.compat], ...(p.extra || [])].filter(r => r[1] && r[1] !== '—'));
+  const specOf = p => Object.fromEntries([['Brand', p.brand], ['Part no.', p.part], ['Technology', p.tech], ['Printing colour', p.color], ['Page yield / capacity', p.yield], ['Compatible printers', compatModels(p.compat).join(', ') || p.compat], ...(p.extra || [])].filter(r => r[1] && r[1] !== '—'));
   const sp = items.map(specOf);
   const keys = ['Price', 'Old price', 'Category', 'Stock', ...new Set(sp.flatMap(o => Object.keys(o)))];
   const val = (k, p, j) => (k === 'Price' ? (p.price ? fmt(p.price) : 'Ask') : k === 'Old price' ? (p.old ? fmt(p.old) : '—') : k === 'Category' ? (cats.find(c => c.id === p.cat)?.t || '—') : k === 'Stock' ? (p.stock > 0 ? `In stock (${p.stock})` : 'Out of stock') : sp[j][k] || '—');

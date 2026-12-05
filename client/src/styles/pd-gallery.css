@@ -1,19 +1,22 @@
 /* image viewer */
-.stage .sbtn { position: absolute; z-index: 3; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #dbe5f4; background: rgba(255,255,255,.92); backdrop-filter: blur(6px); color: var(--navy); font-size: 20px; line-height: 1; display: grid; place-items: center; box-shadow: 0 10px 20px -12px rgba(11,22,49,.5); opacity: 0; transition: .2s; cursor: pointer; }
-.stage:hover .sbtn { opacity: 1; }
+.stage .sbtn { position: absolute; z-index: 3; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #e1e6ef; background: #fff; color: var(--navy); font-size: 20px; line-height: 1; display: grid; place-items: center; box-shadow: none; opacity: 0; transition: opacity .15s, background-color .15s, color .15s; cursor: pointer; }
+/* shown on hover, when a keyboard user tabs into the picture, and always on touch screens (no hover there) */
+.stage:hover .sbtn, .stage:focus-within .sbtn { opacity: 1; }
+@media (hover: none) { .stage .sbtn { opacity: 1; } }
 .stage .sbtn:hover { background: var(--navy); color: #fff; }
-.stage .sbtn.exp { top: 62px; right: 18px; font-size: 17px; }
+.stage .sbtn:focus-visible { outline: 2px solid oklch(0.55 0.15 250); outline-offset: 2px; }
+.stage .sbtn.exp { top: 14px; right: 14px; font-size: 17px; }
 .stage .sbtn.pv { left: 14px; top: 50%; transform: translateY(-50%); }
 .stage .sbtn.nx { right: 14px; top: 50%; transform: translateY(-50%); }
-.stage .count { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); font-family: var(--mono); font-size: 11px; font-weight: 700; color: #56607a; background: rgba(255,255,255,.85); backdrop-filter: blur(6px); padding: 5px 11px; border-radius: 999px; }
-.stage .st { max-width: 36%; }
+.stage .count { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font-family: var(--mono); font-size: 11px; font-weight: 700; color: #56607a; background: #fff; border: 1px solid #e1e6ef; padding: 4px 10px; border-radius: 8px; }
 .stage .hint { max-width: 36%; text-align: right; }
 .thumbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.thumbs button { position: relative; padding: 0; border: 2px solid #e3e9f3; border-radius: 16px; overflow: hidden; background: #fff; aspect-ratio: 1.15; transition: .22s; cursor: pointer; }
-.thumbs button:hover { transform: translateY(-3px); border-color: oklch(0.72 0.1 240); }
-.thumbs button.on { border-color: oklch(0.52 0.16 252); box-shadow: 0 14px 24px -14px oklch(0.5 0.16 252 / .8); }
+.thumbs button { position: relative; padding: 0; border: 2px solid #e1e6ef; border-radius: 12px; overflow: hidden; background: #fff; aspect-ratio: 1.15; box-shadow: none; transition: border-color .15s; cursor: pointer; }
+.thumbs button:hover { border-color: oklch(0.72 0.1 240); }
+.thumbs button.on { border-color: var(--navy, #0b1631); box-shadow: none; }
+.thumbs button:focus-visible { outline: 2px solid oklch(0.55 0.15 250); outline-offset: 2px; }
 .thumbs span { position: absolute; inset: 0; background-repeat: no-repeat; background-color: #f4f8fd; mix-blend-mode: multiply; }
-.thumbs em { position: absolute; left: 0; right: 0; bottom: 0; font-style: normal; font-size: 11px; font-weight: 700; color: #fff; background: linear-gradient(transparent, rgba(11,22,49,.75)); padding: 14px 6px 5px; text-align: center; }
+.thumbs em { position: absolute; left: 0; right: 0; bottom: 0; font-style: normal; font-size: 11px; font-weight: 700; color: #fff; background: rgba(11,22,49,.75); padding: 3px 6px; text-align: center; }
 .lbx { position: fixed; inset: 0; z-index: 400; background: rgba(6,12,28,.94); backdrop-filter: blur(10px); display: flex; flex-direction: column; animation: pdFade .25s; }
 @keyframes pdFade { from { opacity: 0; } }
 .lbx-top { display: flex; align-items: center; gap: 14px; padding: 16px 22px; color: #fff; }
@@ -44,6 +47,14 @@
 .gal-row .thumbs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .gal-row .thumbs button { flex: none; width: 76px; aspect-ratio: 1; border-radius: 12px; border-width: 2px; }
 .gal-row .thumbs button:hover { transform: none; }
-.gal-row .thumbs button.on { border-color: oklch(0.52 0.16 252); box-shadow: 0 0 0 3px oklch(0.52 0.16 252 / .15); }
+.gal-row .thumbs button.on { border-color: var(--navy, #0b1631); box-shadow: none; }
 .gal-row .thumbs em { display: none; }
-@media (max-width: 700px) { .gal-row .thumbs { gap: 8px; } .gal-row .thumbs button { width: 60px; } }
+/* phones: a shorter picture so the product name and price show without a long scroll */
+@media (max-width: 700px) {
+  .gal-row { gap: 8px; }
+  .gal-row .stage { aspect-ratio: 4 / 3; max-height: 62vw; }
+  .gal-row .thumbs { gap: 8px; }
+  .gal-row .thumbs button { width: 52px; border-radius: 8px; }
+  .stage .count { bottom: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .lbx { animation: none; } .lbx-img { transition: none; } }

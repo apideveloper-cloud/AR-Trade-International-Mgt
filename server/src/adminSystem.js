@@ -53,7 +53,9 @@ export function mountSystemRoutes(router, guard) {
       suburbFee: 'suburbFee' in b ? num(b.suburbFee) : cur.suburbFee, freeOver: 'freeOver' in b ? num(b.freeOver) : cur.freeOver,
       coupon: 'coupon' in b ? String(b.coupon ?? '').trim().toUpperCase() : cur.coupon, // an emptied box switches the coupon off
       couponPct: 'couponPct' in b ? Math.min(90, num(b.couponPct)) : cur.couponPct,
-      phone: b.phone ?? cur.phone, whatsapp: b.whatsapp ?? cur.whatsapp, email: b.email ?? cur.email, address: b.address ?? cur.address,
+      phone: b.phone ?? cur.phone, whatsapp: b.whatsapp ?? cur.whatsapp,
+      landline: 'landline' in b ? String(b.landline ?? '').trim().slice(0, 80) : cur.landline, // office landline shown on product pages; empty hides it
+      email: b.email ?? cur.email, address: b.address ?? cur.address,
       delivery: 'delivery' in b ? validateDelivery(b.delivery) : cur.delivery,
       payments: b.payments ?? cur.payments, svcPrices: b.svcPrices ?? cur.svcPrices,
       // home page category rows: products per category (1-20) and an on/off switch

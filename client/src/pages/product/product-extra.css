@@ -100,3 +100,9 @@
 .pdp2 .pfx-offers .crail-hd { align-items: center; }
 .pdp2 .pfx-offers .crail-hd h2 { margin: 0; font-size: 22px; }
 @media (max-width: 560px) { .pdp2 .pfx-offers .crail-item { flex-basis: 172px; } }
+
+/* offer products rail: the card "+ Add" buttons are outline here, so the buy box keeps the one navy button on the page
+   (DESIGN.md "Sign Above The Door"); they fill navy on hover like the similar list */
+.pdp2 .pfx-offers .pcard .add { border: 1px solid var(--navy, #0b1631); background: #fff; color: var(--navy, #0b1631); box-shadow: none; transition: background-color .15s, color .15s; }
+.pdp2 .pfx-offers .pcard .add:hover { background: var(--navy, #0b1631); color: #fff; box-shadow: none; }
+.pdp2 .pfx-offers .pcard .add:focus-visible { outline: 2px solid oklch(0.55 0.15 250); outline-offset: 2px; }

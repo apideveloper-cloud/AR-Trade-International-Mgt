@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App.jsx';
 import { ErrorBoundary } from './pages/ErrorPages.jsx';
 import { StoreProvider } from './store.jsx';
+import { LangProvider } from './storeLang.jsx';
 import { hideSplash } from './splash.js';
 import './styles.css';
 import './styles/policy-footer-rails.css';
@@ -17,7 +18,7 @@ import './flat.css';
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-    <ErrorBoundary><StoreProvider><App /></StoreProvider></ErrorBoundary>
+    <ErrorBoundary><StoreProvider><LangProvider><App /></LangProvider></StoreProvider></ErrorBoundary>
   </BrowserRouter>
 );
 

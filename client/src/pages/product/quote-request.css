@@ -1,0 +1,52 @@
+/* Request a quotation (buy box button + dialog) and the typed quantity box. Clear look: white, hairline borders, one navy button. */
+
+/* outline secondary button under Add to cart / Buy now */
+.buybox .qr-open { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 42px; margin-top: 8px; border-radius: 8px; border: 1px solid #c9d1df; background: #fff; color: var(--navy); font-size: 14px; font-weight: 700; cursor: pointer; }
+.buybox .qr-open:hover { background: #f1f4f9; border-color: var(--navy); }
+.buybox .qr-open:focus-visible { outline: 2px solid oklch(0.55 0.15 250); outline-offset: 2px; }
+
+/* typed quantity in the − / + box */
+.buybox .qty3 input { width: 46px; height: 42px; border: 0; background: transparent; padding: 0; text-align: center; color: #16181d; font: inherit; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; }
+.buybox .qty3 input::-webkit-outer-spin-button, .buybox .qty3 input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.buybox .qty3 input:focus-visible { outline: 2px solid oklch(0.55 0.15 250); outline-offset: -2px; border-radius: 4px; }
+.buybox .qty-cap { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 8px 0 0; font-size: 13px; color: #5d6679; }
+
+/* contact tiles: one tel: link per number */
+.buybox .contacts2 .tel-list { display: flex; flex-direction: column; gap: 2px; }
+.buybox .contacts2 .tel-list a { color: inherit; }
+.buybox .contacts2 .tel-list a:hover { color: var(--navy); text-decoration: underline; }
+
+/* dialog */
+.qr-bg { z-index: 120; }
+.qr-panel { width: min(520px, 100%); max-height: calc(100dvh - 40px); overflow: auto; background: #fff; border: 1px solid #dfe4ec; border-radius: 12px; padding: 22px 22px 20px; color: #16181d; }
+.qr-hd { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.qr-hd h2 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
+.qr-x { width: 34px; height: 34px; border: 1px solid #dfe4ec; border-radius: 8px; background: #fff; color: #5d6679; font-size: 14px; cursor: pointer; }
+.qr-x:hover { color: var(--navy); border-color: var(--navy); }
+.qr-prod { display: flex; flex-direction: column; gap: 2px; margin: 12px 0 16px; padding: 10px 12px; border: 1px solid #e6eaf1; border-radius: 8px; background: #f8fafc; font-size: 14px; }
+.qr-prod b { font-weight: 700; line-height: 1.35; }
+.qr-prod span { font-size: 12.5px; color: #5d6679; }
+.qr-form { display: flex; flex-direction: column; gap: 12px; }
+.qr-row { display: grid; grid-template-columns: 1fr 120px; gap: 12px; align-items: end; } /* the Company and Quantity boxes line up even though only Company has "(optional)" */
+.qr-lbl { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 600; color: #2f3750; min-width: 0; }
+.qr-lbl small { font-weight: 500; color: #6b7080; }
+.qr-lbl input, .qr-lbl textarea { width: 100%; border: 1px solid #cfd6e2; border-radius: 8px; padding: 10px 12px; background: #fff; color: #16181d; font: inherit; font-size: 14.5px; font-weight: 400; }
+.qr-lbl textarea { resize: vertical; min-height: 76px; }
+.qr-lbl input:focus, .qr-lbl textarea:focus { outline: 2px solid oklch(0.55 0.15 250); outline-offset: 0; border-color: transparent; }
+.qr-lbl [aria-invalid="true"] { border-color: oklch(0.55 0.18 25); }
+.qr-ferr { font-size: 12.5px; font-weight: 500; color: oklch(0.48 0.17 25); }
+.qr-err { padding: 10px 12px; border: 1px solid oklch(0.88 0.05 25); border-radius: 8px; background: oklch(0.97 0.02 25); color: oklch(0.45 0.16 25); font-size: 14px; }
+.qr-acts { display: flex; gap: 10px; margin-top: 4px; }
+.qr-btn { border-radius: 8px; padding: 11px 18px; font-weight: 700; cursor: pointer; }
+.qr-btn:disabled { opacity: .65; cursor: progress; }
+.qr-done { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.qr-done p { margin: 0; font-size: 15px; font-weight: 600; }
+
+@media (max-width: 480px) {
+  .qr-panel { padding: 18px 16px 16px; }
+  .qr-row { grid-template-columns: 1fr; }
+  .qr-acts .qr-btn { flex: 1; }
+}
+
+/* no landline in the settings: two tiles share the row instead of leaving an empty third column */
+.buybox .contacts2:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
