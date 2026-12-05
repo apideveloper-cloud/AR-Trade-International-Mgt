@@ -21,3 +21,6 @@ pid.txt
 .DS_Store
 Thumbs.db
 uploads.original/
+
+# product pictures with the faint logo, rebuilt on demand
+server/cache/

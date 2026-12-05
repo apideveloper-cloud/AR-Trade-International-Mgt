@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-/** Thumbnail column + main stage (CSS background image with hover zoom) + prev/next/expand buttons. */
+/** Main stage + thumbnail row under it (CSS background image with hover zoom) + prev/next/expand buttons. */
 export default function Gallery({ p, views, view, setView, stock, off, onExpand }) {
   const [zoom, setZoom] = useState(null); // { x, y } while hovering the image
   const cur = views[Math.min(view, views.length - 1)];

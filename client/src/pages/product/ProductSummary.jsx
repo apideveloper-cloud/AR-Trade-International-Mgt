@@ -2,43 +2,38 @@ import { Link } from 'react-router-dom';
 import { productPath } from '../../slug.js';
 import { fmt } from '../../api.js';
 import { Stars } from '../../components/Reviews.jsx';
-import { genuineClaim, nameParts } from './productHelpers.js';
+import { genuineClaim } from './productHelpers.js';
 import './product-extra.css';
 
-/** Category tag, SKU, previous/next arrows, name, rating line, price, stock meter, key specs and compatible printers. */
-export default function ProductSummary({ p, cat, prev, next, rv, off, stock, rows, works, dlv, warranty }) {
-  const claim = genuineClaim(p.name) ? ['Genuine product', warranty && 'Official warranty'].filter(Boolean).join(' · ') : warranty ? 'Warranty available' : '';
+/** Name, rating, product number, special and regular price, stock and a short "Quick overview" of the main specifications. */
+export default function ProductSummary({ p, cat, prev, next, rv, off, stock, rows, dlv, warranty }) {
+  const claim = genuineClaim(p.name) ? ['Genuine product', warranty && 'official warranty'].filter(Boolean).join(', ') : warranty ? 'Warranty available' : '';
+  const overview = rows.filter(([k]) => k !== 'Warranty').slice(0, 6);
   return (
     <>
       <div className="pd-top">
-        <div className="pd-tags"><span className="pd-tag">{cat ? cat.t : 'Shop'}</span><span className="mono pfx-sku">SKU · {p.id}</span></div>
+        <h1 className="pn pd-name">{p.name}</h1>
         <div className="pd-nav"><Link to={productPath(prev)} title="Previous product" aria-label="Previous product">‹</Link><Link to={productPath(next)} title="Next product" aria-label="Next product">›</Link></div>
       </div>
-      <h1 className="pn">{nameParts(p.name).map(([k, t], i) => <span key={k} className={k}>{i ? ' ' : ''}{t}</span>)}</h1>
-      <div className="pd-rate"><a href="#reviews" className="rate-link"><Stars value={rv ? rv.avg : 0} size={15} /><b>{rv && rv.count ? rv.avg.toFixed(1) : ''}</b><span>{rv && rv.count ? `(${rv.count} review${rv.count > 1 ? 's' : ''})` : 'No reviews yet'}</span></a>{claim && <span>{claim}</span>}<span className="chip2">✓ Cash on delivery</span></div>
-
-      <div className="pd-price">
-        <div className="row">
-          <b>{p.price ? fmt(p.price) : 'On request'}</b>
-          {off > 0 && <><s>{fmt(p.old)}</s><span className="save">Save {fmt(p.old - p.price)} · {off}% off</span></>}
-        </div>
-        <div className="note"><span>Prices include VAT</span><span className="sep" aria-hidden="true">•</span><span>Free delivery within {dlv.freeKm} km of our Santinagar office</span></div>
+      <div className="pd-meta">
+        <a href="#reviews" className="rate-link"><Stars value={rv ? rv.avg : 0} size={14} /><span>{rv && rv.count ? `${rv.avg.toFixed(1)} (${rv.count} review${rv.count > 1 ? 's' : ''})` : 'No reviews yet'}</span></a>
+        <span>Product ID: <b>{p.id}</b></span>
+        {cat && <span>Category: <Link to={'/shop/' + cat.id}>{cat.t}</Link></span>}
       </div>
 
-      {p.stock > 0 && (
-        <div className="meter">
-          <div className="bar"><i className={stock.low ? 'pfx-fill-low' : 'pfx-fill-ok'} style={{ width: Math.max(8, Math.min(100, p.stock / 20 * 100)) + '%' }} /></div>
-          <span style={{ color: stock.tone }}>{stock.text}</span>
-        </div>
-      )}
-
-      <div className="hl">
-        <div className="hl-hd"><b>Key specifications</b><span>{rows.length - 1} details</span></div>
-        {rows.slice(0, 6).map(([k, v]) => <div className="hl-row" key={k}><small>{k}</small><b>{v}</b></div>)}
+      <div className="pd-prices">
+        <div className="pd-pr special"><small>{off > 0 ? 'Special price' : 'Price'}</small><b>{p.price ? fmt(p.price) : 'On request'}</b></div>
+        {off > 0 && <div className="pd-pr regular"><small>Regular price</small><s>{fmt(p.old)}</s></div>}
+        {off > 0 && <span className="pd-save">You save {fmt(p.old - p.price)} ({off}%)</span>}
       </div>
+      <p className="pd-pnote">Prices include VAT · Free delivery within {dlv.freeKm} km of our Santinagar office{claim ? ' · ' + claim : ''}</p>
+      <p className="pd-stock" style={{ color: stock.tone }}>● {stock.text}</p>
 
-      {works.length > 1 && (
-        <div className="works"><span>Works with</span><div>{works.map(w => <em key={w}>{w}</em>)}</div></div>
+      {overview.length > 0 && (
+        <div className="pd-overview">
+          <h2>Quick overview</h2>
+          <ul>{overview.map(([k, v]) => <li key={k}><span>{k}:</span> {v}</li>)}</ul>
+        </div>
       )}
     </>
   );

@@ -4,6 +4,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { productPath } from './slug.js';
 import { NAME, clip, dayOf, esc, plain } from './seoHelpers.js';
 import { cleanImported } from './importedText.js';
+import { cleanImagePath } from './middleware/watermark.js';
 
 export const FEED_CAP = 5000;
 const CTRL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
@@ -51,7 +52,7 @@ export function feedItem(p, ctx) {
   if (c.excludedCats?.has(String(p.category_id))) return { skip: 'category excluded' };
   const minPx = c.minPx || 800;
   const w = Number(p.img_w) || 0, h = Number(p.img_h) || 0, short = w > 0 && h > 0 ? Math.min(w, h) : 0;
-  const imgs = [...new Set([p.img, ...(Array.isArray(p.images) ? p.images : [])].map(i => abs(c.base, i)).filter(Boolean))];
+  const imgs = [...new Set([p.img, ...(Array.isArray(p.images) ? p.images : [])].map(i => cleanImagePath(abs(c.base, i))).filter(Boolean))]; // Google refuses pictures with a logo on them: the feed uses the clean copies
   if (!imgs.length) return { skip: 'no image' };
   if (short && short < minPx && c.skipSmall === true) return { skip: 'image too small' };
   const warnings = [];

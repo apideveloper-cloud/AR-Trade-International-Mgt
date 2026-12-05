@@ -1,5 +1,5 @@
 /* lower area: tabs on the left, "How to order" as its own block on the right */
-.pd-lower { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 22px; align-items: start; margin-top: 40px; }
+.pd-lower { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 22px; align-items: start; margin-top: 40px; }
 .pd-lower .ptabs2 { margin-top: 0; }
 .howblock { position: relative; border-radius: 24px; background: #fff; border: 1px solid #e0e8f4; box-shadow: 0 30px 60px -44px rgba(11,22,49,.5); padding: 14px; overflow: hidden; }
 .howblock .howto { gap: 12px; }
@@ -13,7 +13,7 @@
 .howblock .howto-steps > li::after, .howblock .howto-steps > li:nth-child(odd)::after, .howblock .howto-steps > li:nth-child(even)::after { left: -43px; right: auto; }
 .howblock .howto-steps > li.done::before { display: none; }
 .howblock .howto-steps > li:nth-child(odd), .howblock .howto-steps > li:nth-child(even) { animation-name: trInR; }
-@media (max-width: 1100px) { .pd-lower { grid-template-columns: 1fr; } .howblock { order: -1; } }
+@media (max-width: 1100px) { .pd-lower { grid-template-columns: 1fr; } }
 
 /* "How to order" block animates when it scrolls into view */
 .howblock:not(.in), .howblock:not(.in) *, .howblock:not(.in) *::before, .howblock:not(.in) *::after { animation-play-state: paused !important; }

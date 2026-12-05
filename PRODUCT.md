@@ -53,17 +53,21 @@ All four points are confirmed by the owner:
 - **Admin screens:** speed and clarity come before decoration.
 - **SEO:** the site is search-optimised, with slug URLs, JSON-LD and sitemaps. Products without an image are not published.
 - **Bot block:** AI crawlers, SEO crawlers and scraping tools are blocked by a switch (`block_Val`).
+- **Shop tools staff manage themselves:** the sale popup (wording, dates, button link, up to 3 chosen products) is set in Settings → Popups; chat visitors fill a short start form (name, mobile, optional location, usage type) and become leads in admin.
+- **Staff accounts:** everyone can change their own password from the account menu (other devices are signed out); team managers can reset a staff password.
+- **Duplicate products:** duplicates are deleted pair by pair with `server/scripts/delete-duplicate-products.js`; the removed rows are kept in `deleted_products` (with images and specs) for later checks, and their old addresses 301-redirect to the product that stays.
 
 ## Brand Commitments
 
 - **Name:** "AR Trade International". The short form "AR Trade" is used in titles.
 - **Logo and colours:** keep the current logo and brand colours (owner decision). The assets are in `client/public/` (`brand/`, `ar-icon-round.png`, `admin-logo-light.png`, `icon-*.png`, `share-image.jpg`).
+- **Clear, not fancy (owner decision, 2026-12-05):** storefront pages, starting with the product page, must look plain and clear. The owner asked to remove the "fancy style"; shoppers should see the product, price and terms without decoration getting in the way.
 
 ## Evidence on Hand
 
 - **Real catalogue:** about 2,100 products with images, prices, brands and categories, stored in the database.
 - **Real company facts:** "Since 2011 · Dhaka" and the about-page copy.
-- **Missing:** no confirmed testimonials, client logos, certifications or press. Do not invent them. Claims such as "genuine" must stay accurate for each product.
+- **Coming from the owner:** real testimonials, client logos and certificates (owner said on 2026-12-05 they will send them). Until the real files arrive there are none: do not invent or place placeholders for them. Claims such as "genuine" must stay accurate for each product.
 
 ## Product Principles
 

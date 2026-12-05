@@ -2,8 +2,8 @@
 .pcard { position: relative; height: 100%; background: #fff; border: 1px solid rgba(22,24,29,.07); border-radius: 22px; padding: 10px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 1px 2px rgba(11,22,49,.06), 0 8px 24px -16px rgba(11,22,49,.25); transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s, border-color .35s; }
 .pcard:hover { transform: translateY(-6px); border-color: oklch(0.62 0.17 258 / .45); box-shadow: 0 0 0 4px oklch(0.62 0.17 258 / .10), 0 18px 30px -18px oklch(0.4 0.18 262 / .45); }
 .pc-img { position: relative; aspect-ratio: 1 / .92; border-radius: 16px; display: grid; place-items: center; overflow: hidden; background: linear-gradient(180deg, #fff 0%, #f4f7fc 100%); isolation: isolate; }
-.pc-img img { width: 100%; height: 100%; object-fit: contain; transform: scale(1.18); mix-blend-mode: multiply; transition: opacity .4s, transform .5s cubic-bezier(.2,.8,.2,1); }
-.pcard:hover .pc-img img { transform: scale(1.28) rotate(-1.5deg); }
+.pc-img img { width: 100%; height: 100%; object-fit: contain; transform: scale(1.02); mix-blend-mode: multiply; transition: opacity .4s, transform .5s cubic-bezier(.2,.8,.2,1); }
+.pcard:hover .pc-img img { transform: scale(1.08); }
 .pc-img .ph, .ph { width: 100%; height: 100%; background: repeating-linear-gradient(135deg, #f3f1ec 0 8px, #ebe8e1 8px 16px); display: grid; place-items: center; font-family: var(--mono); font-size: 11px; color: var(--muted); }
 .pc-badges { position: absolute; top: 10px; left: 10px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; z-index: 2; }
 .b-off { background: var(--pink); color: #fff; font-size: 12px; font-weight: 800; padding: 5px 10px; border-radius: 999px; box-shadow: 0 6px 14px -6px oklch(0.55 0.22 350 / .7); }

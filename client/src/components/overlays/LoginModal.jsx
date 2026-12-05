@@ -77,7 +77,7 @@ export default function LoginModal() {
             {err && <span className="err ov-login-err">{err}</span>}
             {!reg && !sentForgot && <button type="button" onClick={forgot} className="ov-login-forgot">Forgot password?</button>}
             {sentForgot && <span className="ov-login-sent">Request received. Our team will send you a password reset link on your mobile or email shortly. You can also call {site.phone}.</span>}
-            {!reg && <span className="ov-login-demo">Demo account: <b>demo@artrade.com</b> / <b>demo123</b></span>}
+            {!reg && import.meta.env.DEV && <span className="ov-login-demo">Demo account: <b>demo@artrade.com</b> / <b>demo123</b></span>}
             <button className="btn btn-dark btn-pill ov-login-submit" disabled={busy}>{reg ? 'Create account' : 'Sign in'}</button>
           </form>
           <Social onDone={done} onError={setErr} />

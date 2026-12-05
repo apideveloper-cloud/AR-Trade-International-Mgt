@@ -27,7 +27,16 @@ function baseSpecs(p) {
 /** All specification rows: the product's own, then the extra ones from the full record that are not already listed. */
 export function specRows(p, full) {
   const own = baseSpecs(p);
-  return own.concat(((full && full.specs) || []).filter(x => !own.some(r => r[0].toLowerCase() === x.name.toLowerCase())).map(x => [x.name, x.value]));
+  // the imported specs often repeat a row under another name ("Printing Color", "Printing Technology", "Product Warranty"): skip those
+  const norm = k => String(k).toLowerCase().replace(/colou?r/g, 'colour').replace(/^(printing|product|item)\s+/, '').replace(/[^a-z]/g, '');
+  const seen = new Set(own.map(r => norm(r[0])));
+  const extra = [];
+  for (const x of (full && full.specs) || []) {
+    const n = norm(x.name);
+    if (!x.value || seen.has(n)) continue;
+    seen.add(n); extra.push([x.name, x.value]);
+  }
+  return own.concat(extra);
 }
 
 /** Gallery views: real photos when the record has more than one, otherwise four zoomed crops of the single image. */
@@ -65,4 +74,13 @@ export function sameTypeProducts(p, products, n = 8) {
     .sort((a, b) => b[1] - a[1])
     .slice(0, n)
     .map(([x]) => x);
+}
+
+/** Specification rows in labelled groups for the table: General, Compatibility, Physical description, Warranty, then anything else. */
+const SPEC_GROUPS = [['Warranty', /warrant/i], ['Compatibility', /compat|support|related|printer model/i], ['Physical description', /colou?r|yield|capacity|duty|pages?\b|weight|dimension|size|chip|volume/i], ['General', /brand|model|part|item|category|type|product|manufacturer|technology|series/i]];
+export function specGroups(rows) {
+  const out = new Map([...SPEC_GROUPS.map(([g]) => [g, []]), ['Additional info', []]]);
+  for (const r of rows) out.get((SPEC_GROUPS.find(([, re]) => re.test(r[0])) || ['Additional info'])[0]).push(r);
+  const order = ['General', 'Compatibility', 'Physical description', 'Warranty', 'Additional info'];
+  return order.map(g => [g, out.get(g)]).filter(([, r]) => r.length);
 }

@@ -7,8 +7,9 @@ import './category-rails-head.css';
 const MAX = 20;
 const SEED = 4; // cards (and their links) rendered up front in a row that is still far below the fold
 
-/** One horizontally scrolling row; drifts back and forth by itself while visible, pauses on hover/touch/drag. */
-function Rail({ cat, items, total }) {
+/** One horizontally scrolling row; drifts by itself while visible, pauses on hover/touch/focus.
+ *  head: the title block on the left; moreTo / moreText: the "View all" link (and the end tile when the row does not loop). */
+export function AutoRail({ items, head, moreTo, moreText = 'View all →', endTile }) {
   // endless loop: the list is rendered twice and the scroll position wraps from the second copy back to the first
   const loop = items.length >= 5;
   const [near, setNear] = useState(false); // below-the-fold rows render only a first slice until they come near the viewport
@@ -63,11 +64,11 @@ function Rail({ cat, items, total }) {
   return (
     <div className="crail" ref={wrap}>
       <div className="crail-hd">
-        <div><h3>{cat.t}</h3><span>Showing {items.length} of {total} products</span></div>
+        {head}
         <div className="act">
           <button type="button" aria-label="Scroll left" onClick={() => by(-1)}>‹</button>
           <button type="button" aria-label="Scroll right" onClick={() => by(1)}>›</button>
-          <Link to={'/shop/' + cat.id}>View all →</Link>
+          {moreTo && <Link to={moreTo}>{moreText}</Link>}
         </div>
       </div>
       <div className="crail-track" ref={ref}
@@ -75,7 +76,7 @@ function Rail({ cat, items, total }) {
         onTouchStart={() => { paused.current = true; }} onTouchEnd={() => setTimeout(() => { paused.current = false; }, 4000)}
         onFocus={() => { paused.current = true; }} onBlur={() => { paused.current = false; }}>
         {list.map((p, n) => <div className="crail-item" key={p.id + '-' + n} aria-hidden={n >= items.length || undefined}><ProductCard p={p} /></div>)}
-        {!loop && <Link to={'/shop/' + cat.id} className="crail-more"><b>See all {total}</b><span>{cat.t} →</span></Link>}
+        {!loop && endTile}
       </div>
     </div>
   );
@@ -96,7 +97,11 @@ export default function CategoryRails() {
   return (
     <section className="sec crails">
       <div className="sec-hd"><div><span className="mono cmpx-crhd-k">PRODUCTS BY CATEGORY</span><h2 className="cmpx-crhd-h">Browse every category</h2></div></div>
-      {rows.map(r => <Rail key={r.cat.id} {...r} />)}
+      {rows.map(({ cat, items, total }) => (
+        <AutoRail key={cat.id} items={items} moreTo={'/shop/' + cat.id}
+          head={<div><h3>{cat.t}</h3><span>Showing {items.length} of {total} products</span></div>}
+          endTile={<Link to={'/shop/' + cat.id} className="crail-more"><b>See all {total}</b><span>{cat.t} →</span></Link>} />
+      ))}
     </section>
   );
 }

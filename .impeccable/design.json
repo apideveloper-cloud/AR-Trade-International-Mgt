@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T18:00:00+06:00",
+  "title": "Design System: AR Trade International",
+  "extensions": {
+    "colorMeta": {
+      "counter-navy": { "role": "primary", "displayName": "Counter Navy", "canonical": "#0b1631", "tonalRamp": ["oklch(0.15 0.05 265)", "oklch(0.21 0.06 265)", "oklch(0.3 0.09 262)", "oklch(0.4 0.11 258)", "oklch(0.52 0.12 255)", "oklch(0.66 0.09 252)", "oklch(0.82 0.05 250)", "oklch(0.95 0.02 250)"] },
+      "counter-navy-deep": { "role": "primary", "displayName": "Counter Navy Deep", "canonical": "#13265a", "tonalRamp": ["oklch(0.18 0.07 265)", "oklch(0.25 0.09 265)", "oklch(0.32 0.11 264)", "oklch(0.42 0.13 262)", "oklch(0.54 0.13 260)", "oklch(0.67 0.1 258)", "oklch(0.82 0.06 256)", "oklch(0.95 0.02 255)"] },
+      "signal-blue": { "role": "secondary", "displayName": "Signal Blue", "canonical": "oklch(0.52 0.19 258)", "tonalRamp": ["oklch(0.2 0.08 258)", "oklch(0.3 0.12 258)", "oklch(0.4 0.16 258)", "oklch(0.52 0.19 258)", "oklch(0.62 0.17 255)", "oklch(0.72 0.12 254)", "oklch(0.86 0.07 250)", "oklch(0.96 0.02 250)"] },
+      "link-blue": { "role": "secondary", "displayName": "Link Blue", "canonical": "oklch(0.5 0.15 252)", "tonalRamp": ["oklch(0.2 0.06 252)", "oklch(0.3 0.1 252)", "oklch(0.4 0.13 252)", "oklch(0.5 0.15 252)", "oklch(0.6 0.13 252)", "oklch(0.72 0.1 252)", "oklch(0.85 0.05 252)", "oklch(0.96 0.015 252)"] },
+      "sale-rose": { "role": "tertiary", "displayName": "Sale Rose", "canonical": "oklch(0.57 0.22 350)", "tonalRamp": ["oklch(0.22 0.08 350)", "oklch(0.32 0.13 350)", "oklch(0.44 0.18 350)", "oklch(0.57 0.22 350)", "oklch(0.67 0.17 350)", "oklch(0.77 0.11 350)", "oklch(0.88 0.06 350)", "oklch(0.96 0.03 350)"] },
+      "stock-green": { "role": "tertiary", "displayName": "Stock Green", "canonical": "oklch(0.45 0.15 150)", "tonalRamp": ["oklch(0.2 0.06 150)", "oklch(0.3 0.1 150)", "oklch(0.38 0.13 150)", "oklch(0.45 0.15 150)", "oklch(0.58 0.14 150)", "oklch(0.72 0.1 150)", "oklch(0.86 0.06 150)", "oklch(0.96 0.04 150)"] },
+      "alert-red": { "role": "tertiary", "displayName": "Alert Red", "canonical": "oklch(0.48 0.17 25)", "tonalRamp": ["oklch(0.2 0.07 25)", "oklch(0.3 0.11 25)", "oklch(0.4 0.15 25)", "oklch(0.48 0.17 25)", "oklch(0.6 0.15 25)", "oklch(0.74 0.1 25)", "oklch(0.87 0.05 25)", "oklch(0.96 0.03 25)"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#16181d" },
+      "muted-slate": { "role": "neutral", "displayName": "Muted Slate", "canonical": "#5d6270" },
+      "faint-slate": { "role": "neutral", "displayName": "Faint Slate", "canonical": "#646a78" },
+      "warm-paper": { "role": "neutral", "displayName": "Warm Paper", "canonical": "#f6f5f2" },
+      "surface-white": { "role": "neutral", "displayName": "Surface White", "canonical": "#ffffff" },
+      "panel-mist": { "role": "neutral", "displayName": "Panel Mist", "canonical": "#f7f9fc" },
+      "price-mist": { "role": "neutral", "displayName": "Price Mist", "canonical": "#f1f4f9" },
+      "hairline": { "role": "neutral", "displayName": "Hairline", "canonical": "#e1e6ef" },
+      "hairline-soft": { "role": "neutral", "displayName": "Hairline Soft", "canonical": "#eef1f6" },
+      "admin-canvas": { "role": "neutral", "displayName": "Admin Canvas", "canonical": "#f5f7fb" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Page titles on landing and category pages." },
+      "headline": { "displayName": "Headline", "purpose": "Section headings on the home page." },
+      "title": { "displayName": "Title", "purpose": "The full product name on the product page, one heading." },
+      "price": { "displayName": "Price", "purpose": "Selling price, tabular figures." },
+      "body": { "displayName": "Body", "purpose": "Descriptions, lists and table cells." },
+      "body-bangla": { "displayName": "Body (Bangla)", "purpose": "Bangla running text, slightly taller line height." },
+      "label": { "displayName": "Label", "purpose": "Part numbers, SKUs and order numbers only." }
+    },
+    "shadows": [
+      { "name": "floating-panel", "value": "0 40px 90px -30px rgba(11,22,49,.6)", "purpose": "Dialogs and drawers that float above the page." },
+      { "name": "floating-control", "value": "0 10px 20px -10px rgba(11,22,49,.5)", "purpose": "Floating cart and chat buttons, sticky buy bar." }
+    ],
+    "motion": [
+      { "name": "ease-out-soft", "value": "cubic-bezier(.2,.8,.2,1)", "purpose": "Drawers, dialogs and the sticky bar sliding in." },
+      { "name": "state-change", "value": "150ms ease", "purpose": "Border and colour changes on hover and focus." }
+    ],
+    "breakpoints": [
+      { "name": "phone", "value": "560px" },
+      { "name": "tablet", "value": "760px" },
+      { "name": "split", "value": "1000px" },
+      { "name": "side-column", "value": "1100px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action in a view, such as Add to cart.",
+      "html": "<button class=\"ds-btn-primary\"><svg viewBox=\"0 0 24 24\" width=\"17\" height=\"17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.1a1.5 1.5 0 0 0 1.5-1.1L20 8H6.2\"/><circle cx=\"9.5\" cy=\"19.5\" r=\"1.3\"/><circle cx=\"17\" cy=\"19.5\" r=\"1.3\"/></svg>Add to cart</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; border: 0; border-radius: 8px; background: #0b1631; color: #fff; font: 700 14.5px Manrope, sans-serif; cursor: pointer; } .ds-btn-primary:hover { filter: brightness(1.12); } .ds-btn-primary:focus-visible { outline: 2px solid oklch(0.62 0.17 255); outline-offset: 2px; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "The second choice beside the primary, such as Buy now.",
+      "html": "<button class=\"ds-btn-outline\">Buy now →</button>",
+      "css": ".ds-btn-outline { height: 46px; padding: 0 18px; border: 1.5px solid #0b1631; border-radius: 8px; background: #fff; color: #0b1631; font: 700 14.5px Manrope, sans-serif; cursor: pointer; } .ds-btn-outline:hover { background: #f1f4f9; } .ds-btn-outline:focus-visible { outline: 2px solid oklch(0.62 0.17 255); outline-offset: 2px; }"
+    },
+    {
+      "name": "Info Chip",
+      "kind": "chip",
+      "refersTo": "info-chip",
+      "description": "Opens a tab or section: Payment method, Shipping & charge, Order procedure.",
+      "html": "<button class=\"ds-chip\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 7h11v9H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"17.5\" r=\"1.5\"/><circle cx=\"17\" cy=\"17.5\" r=\"1.5\"/></svg>Shipping &amp; charge</button>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 12px; border: 1px solid #e1e6ef; border-radius: 8px; background: #f7f9fc; color: #2f3750; font: 600 13px Manrope, sans-serif; cursor: pointer; } .ds-chip:hover { border-color: oklch(0.6 0.12 250); color: #0b1631; } .ds-chip:focus-visible { outline: 2px solid oklch(0.55 0.15 250); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Storefront form field on warm paper, white when focused.",
+      "html": "<label class=\"ds-lbl\">Mobile<input class=\"ds-field\" placeholder=\"01XXXXXXXXX\"></label>",
+      "css": ".ds-lbl { display: flex; flex-direction: column; gap: 6px; font: 600 13px Manrope, sans-serif; color: #16181d; } .ds-field { border: 1px solid #cfccc4; border-radius: 12px; padding: 12px 14px; background: #f6f5f2; font: 14px Manrope, sans-serif; outline: 0; } .ds-field::placeholder { color: #646a78; } .ds-field:focus { border-color: #0b1631; background: #fff; }"
+    },
+    {
+      "name": "Price Block",
+      "kind": "custom",
+      "refersTo": "price-box",
+      "description": "Special price, regular price and the saving, in that order.",
+      "html": "<div class=\"ds-prices\"><div class=\"ds-pr sp\"><small>Special price</small><b>৳ 12,800</b></div><div class=\"ds-pr\"><small>Regular price</small><s>৳ 14,200</s></div><span class=\"ds-save\">You save ৳ 1,400 (10%)</span></div>",
+      "css": ".ds-prices { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; font-family: Manrope, sans-serif; } .ds-pr { display: flex; flex-direction: column; gap: 2px; padding: 8px 14px; border-radius: 10px; } .ds-pr small { font-size: 12px; color: #5d6679; } .ds-pr.sp { background: #f1f4f9; border: 1px solid #e1e6ef; } .ds-pr.sp b { font: 800 30px 'Bricolage Grotesque', Manrope, sans-serif; color: #0b1631; font-variant-numeric: tabular-nums; } .ds-pr s { font-size: 17px; color: #646a78; } .ds-save { align-self: center; font: 700 13px Manrope, sans-serif; color: oklch(0.45 0.15 150); }"
+    },
+    {
+      "name": "Specification Table",
+      "kind": "custom",
+      "description": "Grouped specification rows, group name spanning its rows.",
+      "html": "<table class=\"ds-spec\"><tbody><tr><th rowspan=\"2\">General</th><td class=\"k\">Brand</td><td>HP</td></tr><tr><td class=\"k\">Part no.</td><td>CF280A</td></tr><tr><th>Warranty</th><td class=\"k\">Warranty</td><td>Yes, 100% original product</td></tr></tbody></table>",
+      "css": ".ds-spec { width: 100%; border-collapse: collapse; font: 13.5px Manrope, sans-serif; color: #2f3750; } .ds-spec th { width: 22%; padding: 10px 12px; text-align: left; font-weight: 800; color: #16181d; background: #f7f9fc; border-top: 1px solid #e1e6ef; } .ds-spec td { padding: 9px 12px; border-top: 1px solid #eef1f6; } .ds-spec td.k { width: 28%; font-weight: 700; color: #16181d; }"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "The flat white container used for every grouped block.",
+      "html": "<section class=\"ds-panel\"><header>Similar products<a href=\"#\">See all →</a></header><p>Flat white panel, hairline border, no shadow.</p></section>",
+      "css": ".ds-panel { border: 1px solid #e1e6ef; border-radius: 14px; background: #fff; overflow: hidden; font: 14px Manrope, sans-serif; } .ds-panel header { display: flex; justify-content: space-between; padding: 12px 14px; background: #f7f9fc; border-bottom: 1px solid #e1e6ef; font: 800 16px Manrope, sans-serif; color: #16181d; } .ds-panel header a { font-size: 13px; color: #0b1631; text-decoration: none; } .ds-panel p { margin: 0; padding: 14px; color: #5d6270; }"
+    },
+    {
+      "name": "Admin Primary Button",
+      "kind": "button",
+      "refersTo": "admin-button-primary",
+      "description": "Admin console action pill; the main action uses the blue gradient.",
+      "html": "<button class=\"ds-a-btn\">Save</button> <button class=\"ds-a-btn grad\">＋ New order</button>",
+      "css": ".ds-a-btn { border: 0; border-radius: 999px; padding: 8px 14px; background: #16181d; color: #fff; font: 700 12.5px Manrope, sans-serif; cursor: pointer; } .ds-a-btn.grad { background: linear-gradient(135deg, oklch(0.53 0.14 242), oklch(0.45 0.15 254)); } .ds-a-btn:hover { filter: brightness(1.1); } .ds-a-btn:focus-visible { outline: 2px solid oklch(0.62 0.17 255); outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Trusted Counter",
+    "overview": "The site behaves like the counter of a good printer-supply shop in Dhaka: the product is on the counter, the price is written plainly beside it, and the terms (delivery, payment, warranty) are spelled out without salesmanship. The owner's standing direction is \"clear, not fancy\" (2026-12-05). Decoration never stands between the shopper and the three facts they came for: is this the right part for my machine, what does it cost, and when will it arrive.\n\nNavy is the shop's sign above the door. It marks the header, the main action and the prices, and little else. Everything else sits on white boxes with thin hairline borders on a warm paper background. Density is moderate: office buyers compare part numbers and specifications, so tables and lists are welcome, but every row keeps enough air to be read on a phone in daylight.\n\nBoth languages are first-class. Bangla text (Hind Siliguri) and English text (Manrope) share every layout, and no component may depend on English word lengths.",
+    "keyCharacteristics": [
+      "Navy for identity and action; white panels with hairline borders for everything else.",
+      "Flat surfaces. Shadows only on things that float above the page.",
+      "Information in a fixed order: name, price, stock, key specifications, buy, terms.",
+      "Plain specification tables grouped by topic, the way a parts catalogue reads.",
+      "Bangla and English treated as equals in every component."
+    ],
+    "rules": [
+      { "name": "The Sign Above The Door Rule", "body": "Navy marks identity and the one main action per view. If a screen has three navy buttons, two of them are wrong.", "section": "colors" },
+      { "name": "The One Meaning Rule", "body": "Rose means a discount, green means available or saved, red means a problem. A colour never borrows another's meaning.", "section": "colors" },
+      { "name": "The Plain Name Rule", "body": "A product name is shown exactly as written, in one heading, never split into styled halves.", "section": "typography" },
+      { "name": "The Real Numbers Rule", "body": "Prices, quantities and counts use tabular figures so columns line up.", "section": "typography" },
+      { "name": "The Flat Counter Rule", "body": "Nothing that sits in the page flow casts a shadow, lifts on hover or glows. Hover is shown with a border colour change. Product cards, trust tiles and spec rows that still lift or glow are older work to be flattened, not a pattern to copy.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do show name, price, stock and key specifications before anything promotional on a product page.",
+      "Do use 1px hairline borders (`#e1e6ef`) and white panels to separate content instead of shadows.",
+      "Do keep one navy primary action per view, with an outline button for the second choice.",
+      "Do use tabular figures for prices, quantities and counts.",
+      "Do test every component with a long Bangla string and a long English product name on a 390px-wide screen.",
+      "Do use drawn SVG line icons (1.8–1.9 stroke) for new icons, like `CartIcon` and the info-chip icons."
+    ],
+    "donts": [
+      "Don't add gradients, glows, hover lifts or decorative blobs to storefront surfaces; the owner removed them as \"fancy style\".",
+      "Don't add new mono uppercase kicker labels above headings; the heading carries itself. The existing `.kicker` labels are legacy.",
+      "Don't use emoji or Unicode glyphs as icons in new work (the cart once showed a house symbol).",
+      "Don't show testimonials, client logos, certificates or other proof until the owner sends the real files.",
+      "Don't repeat a specification row under a second name, or split a product name into styled halves.",
+      "Don't use Sale Rose for anything except discounts and the wishlist state."
+    ]
+  }
+}

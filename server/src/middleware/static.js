@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { isPrivateUploadPath } from '../util.js';
 import { mountSeo } from '../seo.js';
+import { mountWatermark } from './watermark.js';
 
 const SERVER_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -13,6 +14,7 @@ export function mountUploads(app) {
   // blog images are served through /api so the Vite dev proxy covers them too
   app.use('/api/media', express.static(path.join(SERVER_ROOT, 'uploads/blog'), { maxAge: '7d', fallthrough: false })); // old blog image links
   // every imported / uploaded image lives under server/uploads/<products|blog|services|clients|company>/<category>/
+  mountWatermark(app); // product pictures: faint company logo on the website, clean copy for Google Merchant
   app.use('/api/uploads', (req, res, next) => (isPrivateUploadPath(req.url.split('?')[0]) ? res.status(404).end() : next())); // private folders (CVs, vouchers) are never served, whatever the URL spelling
   app.use('/api/uploads', express.static(path.join(SERVER_ROOT, 'uploads'), { maxAge: '7d', fallthrough: false, index: false, dotfiles: 'deny',
     // an uploaded picture's name carries a timestamp, so its content never changes: keep it for a year (other files keep the 7 days)

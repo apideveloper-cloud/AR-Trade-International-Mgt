@@ -11,11 +11,10 @@ import ProductVideo from '../../components/ProductVideo.jsx';
 import { useStore } from '../../store.jsx';
 import { NotFound } from '../info/NotFound.jsx';
 import Gallery, { currentImage } from './Gallery.jsx';
-import TrustCards from './TrustCards.jsx';
 import ProductSummary from './ProductSummary.jsx';
 import BuyBox from './BuyBox.jsx';
-import DeliveryPerks from './DeliveryPerks.jsx';
-import ProductRail from './ProductRail.jsx';
+import InfoLinks from './InfoLinks.jsx';
+import SimilarProducts from './SimilarProducts.jsx';
 import ShareRow from './ShareRow.jsx';
 import SpecTabs from './SpecTabs.jsx';
 import OfferProducts from './OfferProducts.jsx';
@@ -26,7 +25,7 @@ import { useFullRecord, useProductSeo, useReviews, useRevealed, useScrolledPast 
 import '../../productStyles.css';
 import './product-extra.css';
 
-/** Product detail page: gallery, buy box, specs, how-to-order, reviews, same-type products beside the buy box, offer products at the bottom and the sticky buy bar. */
+/** Product detail page: gallery, buy box, specs, how-to-order, reviews, similar products in the side column, offer products at the bottom and the sticky buy bar. */
 export default function Product() {
   const { id: segment } = useParams();
   const here = useLocation().pathname;
@@ -36,6 +35,8 @@ export default function Product() {
   const [qty, setQty] = useState(1);
   const [view, setView] = useState(0);
   const [box, setBox] = useState(false);
+  const [tab, setTab] = useState('spec');
+  const tabsRef = useRef(null);
   const buyRef = useRef(null);
   const howRef = useRef(null);
   const p = products.find(x => x.slug === segment) || find(productIdOf(segment) || segment); // /product/hp-230a-toner, and the old /product/hp-230a-toner-21554 or /product/21554
@@ -45,7 +46,7 @@ export default function Product() {
   const full = useFullRecord(pid);
   const [rv, loadRv] = useReviews(pid, user?.id);
 
-  useEffect(() => { setQty(1); setView(0); setBox(false); }, [id]);
+  useEffect(() => { setQty(1); setView(0); setBox(false); setTab('spec'); }, [id]);
   // an old or mistyped address (/product/21554) is replaced by the real one, so the address bar and shared links always show the keyword address
   useEffect(() => { if (p && here !== productPath(p)) nav(productPath(p), { replace: true }); }, [p, here, nav]);
   useProductSeo(p, full);
@@ -63,11 +64,12 @@ export default function Product() {
   const sib = products.filter(x => x.cat === p.cat);
   const si = Math.max(0, sib.findIndex(x => x.id === p.id));
   const prev = sib[(si - 1 + sib.length) % sib.length], next = sib[(si + 1) % sib.length];
-  const offers = products.filter(x => x.id !== p.id && x.old && x.price && x.old > x.price).slice(0, 4);
-  const related = sameTypeProducts(p, products, 8);
-  const works = String(p.compat || '').split(/,\s*/).map(s => s.trim()).filter(Boolean);
+  const offers = products.filter(x => x.id !== p.id && x.old && x.price && x.old > x.price).slice(0, 12);
+  const related = sameTypeProducts(p, products, 6);
   const wa = waLink(site, 'Hi, I want to order: ' + p.name);
   const stock = stockInfo(p);
+  const openDelivery = () => { setTab('ship'); tabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  const openHowTo = () => howRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   return (
     <section className="pdp2">
@@ -76,27 +78,28 @@ export default function Product() {
       <div className="pdp2-grid">
         <div className="pdp2-gal">
           <Gallery p={p} views={views} view={vi} setView={setView} stock={stock} off={offPct(p)} onExpand={() => setBox(true)} />
-          <TrustCards warranty={warranty} genuine={genuine} />
         </div>
 
         <div className="pdp2-info">
-          <ProductSummary p={p} cat={cat} prev={prev} next={next} rv={rv} off={offPct(p)} stock={stock} rows={rows} works={works} dlv={dlv} warranty={warranty} />
+          <ProductSummary p={p} cat={cat} prev={prev} next={next} rv={rv} off={offPct(p)} stock={stock} rows={rows} dlv={dlv} warranty={warranty} />
           <BuyBox ref={buyRef} p={p} buyable={buyable} qty={qty} setQty={setQty} wa={wa} />
-          <DeliveryPerks site={site} genuine={genuine} warranty={warranty} />
-          <ProductRail key={'rel-' + p.id} title="Related products" items={related} more={cat && { to: '/shop/' + cat.id, label: 'See all →' }} />
+          <InfoLinks onDelivery={openDelivery} onHowTo={openHowTo} />
           <ShareRow name={p.name} />
         </div>
       </div>
 
       <div className="pd-lower">
         <div className="pd-left">
-          <SpecTabs full={full} rows={rows} dlv={dlv} site={site} resetKey={id} genuine={genuine} />
+          <SpecTabs ref={tabsRef} full={full} rows={rows} dlv={dlv} site={site} genuine={genuine} tab={tab} setTab={setTab} />
           <ProductVideo key={'video-' + p.id} video={full?.video || p.video || null} />
           <Reviews key={'reviews-' + p.id} pid={p.id} data={rv} user={user} onLogin={() => setLoginOpen(true)} onSubmitted={loadRv} />
           <OfferProducts items={offers} />
           <BestSellers exclude={p.id} />
         </div>
-        <HowToOrder ref={howRef} shown={howIn} />
+        <aside className="pd-side">
+          <SimilarProducts items={related} more={cat && { to: '/shop/' + cat.id, label: 'See all →' }} />
+          <HowToOrder ref={howRef} shown={howIn} />
+        </aside>
       </div>
 
       {box && p.img && createPortal(<Lightbox img={currentImage(p, views, vi)} name={p.name} views={views} start={vi} onClose={() => setBox(false)} onView={setView} />, document.body)}

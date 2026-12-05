@@ -12,11 +12,20 @@ export function securityHeaders(req, res, next) {
 }
 
 /** Rate limiter kept in MySQL (per IP + route group), so limits survive restarts. If the database hiccups it lets the request through. */
-pool.query('CREATE TABLE IF NOT EXISTS rate_hits (k VARCHAR(120) PRIMARY KEY, n INT NOT NULL, reset_at BIGINT NOT NULL)').catch(() => {});
-setInterval(() => pool.query('DELETE FROM rate_hits WHERE reset_at < ?', [Date.now()]).catch(() => {}), 10 * 60000).unref();
+// The table and its clean-up timer start with the first counted request, not on import: a module that only imports
+// limit (and the unit tests that load it) must not open a database connection, or the process never exits.
+let ready = null;
+const ensureTable = () => {
+  if (!ready) {
+    ready = pool.query('CREATE TABLE IF NOT EXISTS rate_hits (k VARCHAR(120) PRIMARY KEY, n INT NOT NULL, reset_at BIGINT NOT NULL)').catch(() => {});
+    setInterval(() => pool.query('DELETE FROM rate_hits WHERE reset_at < ?', [Date.now()]).catch(() => {}), 10 * 60000).unref();
+  }
+  return ready;
+};
 
 export const limit = (name, max, windowMs) => async (req, res, next) => {
   try {
+    await ensureTable();
     const key = (name + '|' + req.ip).slice(0, 120), now = Date.now();
     await pool.query('INSERT INTO rate_hits (k, n, reset_at) VALUES (?,1,?) ON DUPLICATE KEY UPDATE n = IF(reset_at < ?, 1, n + 1), reset_at = IF(reset_at < ?, ?, reset_at)', [key, now + windowMs, now, now, now + windowMs]);
     const [[h]] = await pool.query('SELECT n, reset_at FROM rate_hits WHERE k = ?', [key]);

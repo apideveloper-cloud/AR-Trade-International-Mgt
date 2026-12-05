@@ -9,6 +9,7 @@ import MobileDrawer from './header/MobileDrawer.jsx';
 import NavDropdown from './header/NavDropdown.jsx';
 import useTypewriter from './header/useTypewriter.js';
 import { buildGroups, buildMenus } from './header/useMenus.js';
+import CartIcon from './CartIcon.jsx';
 
 /** Site header: promo strip, search, account chip, category nav, mega menu, mobile drawer and floating cart. */
 export default function Header() {
@@ -91,7 +92,7 @@ export default function Header() {
       </header>
       {mob && <MobileDrawer menus={menus} groups={groups} phone={site.phone} close={closeMobile} />}
       <button className="fab-cart" onClick={() => setCartOpen(o => !o)} title="Cart" aria-label="Cart">
-        <span className="ic">⌂<b>{cartCount}</b></span><small>Cart</small><span>{fmt(cartSubtotal)}</span>
+        <span className="ic"><CartIcon size={17} /><b>{cartCount}</b></span><small>Cart</small><span>{fmt(cartSubtotal)}</span>
       </button>
     </>
   );

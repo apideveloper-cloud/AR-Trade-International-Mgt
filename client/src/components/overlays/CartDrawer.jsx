@@ -4,12 +4,13 @@ import { fmt } from '../../api.js';
 import { useStore } from '../../store.jsx';
 import { useEscape } from '../../useEscape.js';
 import './overlays.css';
+import CartIcon from '../CartIcon.jsx';
 
 /** Empty-cart placeholder with a link back to the shop. */
 function EmptyCart({ onClose }) {
   return (
     <div className="ov-cart-empty">
-      <span className="ov-cart-empty-ic">⌂</span>
+      <span className="ov-cart-empty-ic"><CartIcon size={30} /></span>
       <b className="ov-cart-empty-title">Your cart is empty</b>
       <Link to="/shop" onClick={onClose} className="btn btn-grad">Browse products →</Link>
     </div>
@@ -45,7 +46,7 @@ export default function CartDrawer() {
       <aside className="drawer" role="dialog" aria-label="My cart">
         <div className="hd">
           <div className="ov-cart-head">
-            <span className="ic">⌂</span>
+            <span className="ic"><CartIcon /></span>
             <div><b>My cart</b><small>{cartCount} items · {fmt(cartSubtotal)}</small></div>
           </div>
           <button className="x" onClick={close} title="Close" aria-label="Close">×</button>

@@ -1,6 +1,7 @@
 import { Link, NavLink } from 'react-router-dom';
 import { fmt } from '../../api.js';
 import { useStore } from '../../store.jsx';
+import CartIcon from '../../components/CartIcon.jsx';
 
 // The account page frame: the greeting banner with KPI tiles, and the side menu.
 
@@ -10,7 +11,7 @@ export function AccountHero({ user, profile, orders }) {
   const spent = live.reduce((a, o) => a + o.total, 0);
   const hour = new Date().getHours();
   const greet = `${hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'}, ${String(user.name || '').split(' ')[0]}`;
-  const kpis = [['▤', 'Orders', live.length], ['৳', 'Total spent', fmt(spent)], ['♡', 'Wishlist', wish.filter(find).length], ['⌂', 'In cart', cartCount]];
+  const kpis = [['▤', 'Orders', live.length], ['৳', 'Total spent', fmt(spent)], ['♡', 'Wishlist', wish.filter(find).length], [<CartIcon key="c" />, 'In cart', cartCount]];
   return (
   <section className="ac-hero">
     <div className="in">
