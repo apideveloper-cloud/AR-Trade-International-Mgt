@@ -1,0 +1,23 @@
+/* Phones: summary cards two per row, role cards two per row, so long pages (Team, Dashboard) get much shorter */
+@media (max-width: 560px) {
+  .kpis.sum { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .kpis.sum .kpi { padding: 10px 11px; }
+  .kpis.sum .kpi b { font-size: 22px; }
+  .kpis.sum .kpi span:not(.kic) { font-size: 11px; line-height: 1.3; overflow-wrap: anywhere; }
+  .kpis.sum .kic { transform: scale(.85); transform-origin: top right; }
+  .rl2-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px; }
+  .rl2 { padding: 10px 9px; }
+  .rl2 > b { font-size: 13.5px; }
+  .rl2-desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 11.5px; }
+  .kp2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .kp2 .kpi { padding: 10px 11px; }
+  .kp2 .kpi b { font-size: 18px; padding-right: 30px; }
+  .kp2 .kpi small { font-size: 9.5px; padding-right: 30px; }
+  .pbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .pbar .pb-l { grid-column: 1 / -1; }
+  .pbar button { padding: 8px 4px; font-size: 12px; min-height: 40px; }
+}
+
+/* the sticky "Save" bar must sit above the sticky footer, not behind it */
+.a-save { bottom: 44px; }
+@media (max-width: 900px) { .a-save { bottom: 12px; } } /* on phones the footer scrolls with the page */

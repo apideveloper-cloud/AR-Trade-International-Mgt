@@ -21,9 +21,9 @@ export function Customers() {
   const mayReset = can(useStaff(), 'customers.manage'); // passwords and reset requests
   const resets = useApiData(() => (mayReset ? adm.get('/password-resets').catch(() => []) : []), [mayReset], []);
   const reqs = resets.data, loadReqs = resets.reload;
-  const [link, setLink] = useState(null); // { name, url, phone, hours }
+  const [link, setLink] = useState(null); // { name, url, phone, email, hours }
   const makeLink = async c => {
-    try { const r = await adm.post(`/customers/${c.userId}/reset-link`); setLink({ name: c.name, phone: c.phone, url: window.location.origin + r.path, hours: r.hours }); loadReqs(); } catch (e) { alertBox(tr(e.message)); }
+    try { const r = await adm.post(`/customers/${c.userId}/reset-link`); setLink({ name: c.name, phone: c.phone, email: c.email, url: window.location.origin + r.path, hours: r.hours }); loadReqs(); } catch (e) { alertBox(tr(e.message)); }
   };
   const dismiss = withAlert(async id => { await adm.del('/password-resets/' + id); loadReqs(); });
   const [pwFor, setPwFor] = useState(null);
@@ -49,12 +49,12 @@ export function Customers() {
       <Toolbar t={t} search={false} />
       <div className="a-table" style={{ opacity: t.loading ? .6 : 1 }}>
         <div className="sinl-min904">
-          <div className="head sinl-cucols"><span>{tr('SL')}</span><span>{tr('Customer')}</span><span>{tr('Phone')}</span><span>{tr('Orders')}</span><span>{tr('Lifetime')}</span><span>{tr('Last order')}</span><span className="sinl-right">{mayReset ? tr('Password') : ''}</span></div>
+          <div className="head sinl-cucols"><span>{tr('SL')}</span><span>{tr('Customer')}</span><span>{tr('Phone & email')}</span><span>{tr('Orders')}</span><span>{tr('Lifetime')}</span><span>{tr('Last order')}</span><span className="sinl-right">{mayReset ? tr('Password') : ''}</span></div>
           {t.data.rows.map((c, i) => (
             <div key={c.phone + c.name} className="row cu-row sinl-cucols" onClick={() => setView(c)} role="button" tabIndex={0} onKeyDown={pressKeys(() => setView(c))}>
               <span className="sl">{slNo(t, i)}</span>
-              <span className="sinl-stack"><b>{c.name}</b><span className="sinl-sub">{c.memberCode ? `${c.memberCode} · ` : ''}{c.email}</span></span>
-              <a href={'tel:' + c.phone}>{c.phone}</a><span>{c.n}</span><b>{fmtMoney(c.ltv)}</b><span className="sinl-muted">{dateF(c.last)}</span>
+              <span className="sinl-stack"><b>{c.name}</b><span className="sinl-sub">{c.memberCode || ''}</span></span>
+              <span className="sinl-stack sinl-contact"><a href={'tel:' + c.phone} onClick={e => e.stopPropagation()}>{c.phone}</a>{c.email && <a className="sinl-sub" href={'mailto:' + c.email} onClick={e => e.stopPropagation()}>{c.email}</a>}</span><span>{c.n}</span><b>{fmtMoney(c.ltv)}</b><span className="sinl-muted">{dateF(c.last)}</span>
               {!mayReset ? <span /> : c.userId ? <span className="cu-act" onClick={e => e.stopPropagation()}><button type="button" className="cu-ic" title={tr('Reset link: create a one-time link the customer can use to choose a new password')} aria-label={tr('Create reset link')} onClick={() => makeLink(c)}>{KEY_ICON}</button><button type="button" className="cu-ic" title={tr('Set password: type a new password for this customer yourself')} aria-label={tr('Set password')} onClick={() => setPw(c)}>{LOCK_ICON}</button></span> : <span className="sinl-noacct">{tr('no account')}</span>}
             </div>
           ))}

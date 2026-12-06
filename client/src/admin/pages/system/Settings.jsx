@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { adm } from '../../adminApi.js';
 import { useT } from '../../i18n/lang.jsx';
 import '../../i18n/dict/system.js';
@@ -14,8 +14,10 @@ import { NewsletterPopup } from './settings/NewsletterPopup.jsx';
 import { ServicePrices } from './settings/ServicePrices.jsx';
 import { ActiveToggle, F, SecHead, SettingsCtx } from './settings/parts.jsx';
 import { jump } from '../../hooks/scrollToId.js';
+import '../../styles/admin-settings-tabs.css';
 
-const NAV = [['st-store', 'Storefront'], ['st-pnote', 'Product page note'], ['st-home', 'Home rows'], ['st-popups', 'Popups'], ['st-checkout', 'Checkout & payments'], ['st-contact', 'Contact'], ['st-svc', 'Servicing prices']];
+// one tab per group; every pane stays mounted (only hidden) so nothing typed is lost when switching, and one Save covers all
+const TABS = [['site', '🖥️', 'Storefront'], ['popups', '🔔', 'Popups'], ['delivery', '🚚', 'Delivery & coupon'], ['pay', '💳', 'Payments'], ['contact', '📞', 'Contact & services']];
 const HINT = { fontSize: 12, color: '#6b7080' };
 
 /** Store settings page: storefront text, popups, checkout and delivery, payments, contact and servicing prices; one Save for all. */
@@ -26,7 +28,10 @@ export function Settings() {
   const [msg, setMsg] = useState('');
   const [saveErr, setErr] = useState('');
   const [saving, runSave] = useBusy();
-  const [pv, setPv] = useState(null); // which sample the Preview button is showing
+  const [tab, setTab] = useState(() => { try { return sessionStorage.getItem('st_tab') || 'site'; } catch { return 'site'; } });
+  const go = (t, then) => { setTab(t); try { sessionStorage.setItem('st_tab', t); } catch { /* not remembered */ } if (then) setTimeout(() => jump(then), 60); };
+  const [pv, setPv] = useState(null);
+  useEffect(() => { const t = setTimeout(() => window.dispatchEvent(new Event('resize')), 80); return () => clearTimeout(t); }, [tab]); // the delivery map was built while hidden: let it measure itself again // which sample the Preview button is showing
   const err = saveErr || (q.error ? tr(q.error) : '');
   const delErrs = s ? validateDelivery(s.delivery, tr) : [];
   if (!s) return err ? <div className="a-msg err">{err}</div> : <span className="spin" />;
@@ -36,7 +41,7 @@ export function Settings() {
   const setSvc = (i, k, v) => setS(x => ({ ...x, svcPrices: x.svcPrices.map((p, j) => (j === i ? { ...p, [k]: +v } : p)) }));
   const save = async e => {
     e.preventDefault(); setErr(''); setMsg('');
-    if (delErrs.length) { setErr(tr('Fix the delivery settings first: {m}', { m: delErrs[0] })); jump('st-checkout'); return; }
+    if (delErrs.length) { setErr(tr('Fix the delivery settings first: {m}', { m: delErrs[0] })); go('delivery', 'st-checkout'); return; }
     await runSave(async () => {
       try { setS(await adm.put('/settings', { ...s, delivery: deliveryPayload(s.delivery) })); setMsg('Saved — the storefront updates immediately.'); } catch (er) { setErr(tr(er.message)); }
     });
@@ -47,8 +52,11 @@ export function Settings() {
     <form onSubmit={save} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <section className="dash-hero">
         <div><small>{tr('Store settings')}</small><h2>{tr('Everything customers see and pay')}</h2><p>{tr('Website text and banners, home page, popups, delivery fees, coupon, payment methods and contact details. Save once at the bottom.')}</p></div>
-        <div className="qa">{NAV.map(([id, l]) => <button key={id} type="button" onClick={() => jump(id)}>{tr(l)} <i>↓</i></button>)}</div>
       </section>
+      <div className="st-tabs" role="tablist" aria-label={tr('Settings groups')}>
+        {TABS.map(([id, ic, l]) => <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => go(id)}><i aria-hidden="true">{ic}</i>{tr(l)}</button>)}
+      </div>
+      <div className="st-pane" hidden={tab !== 'site'}>
       <PromoViewer s={s} />
       <div className="a-card st-sec" id="st-store" style={{ '--h': 250 }}>
         <SecHead icon="🖥️" title={tr('Storefront content')} sub={tr('The ticker, home hero and offer banner every visitor sees')} />
@@ -79,6 +87,8 @@ export function Settings() {
         <div className="a-fields"><label className="a-lbl">{tr('Products per category row (1–20)')}<input className="a-input" type="number" min="1" max="20" value={s.homeRailLimit ?? 20} onChange={set('homeRailLimit')} /></label></div>
         <span style={HINT}>{tr('Each category shows its best products (with photo, price, popular or discounted first) up to this limit, scrolling round and round.')}</span>
       </div>
+      </div>
+      <div className="st-pane" hidden={tab !== 'popups'}>
       <div className="a-card st-sec" id="st-popups" style={{ '--h': 330 }}>
         <SecHead icon="🔔" title={tr('Popups')} sub={tr('The sale popup and the newsletter popup; only one opens at a time')} />
         <div className="a-fields">
@@ -97,15 +107,24 @@ export function Settings() {
         <SalePopup s={s} setS={setS} />
         <NewsletterPopup s={s} setS={setS} />
       </div>
+      </div>
+      <div className="st-pane" hidden={tab !== 'delivery'}>
       <div className="a-card st-sec" id="st-checkout" style={{ '--h': 85 }}>
-        <SecHead icon="🚚" title={tr('Checkout & delivery')} sub={tr('Delivery fees, free-delivery limit, coupon code and payment methods')} />
+        <SecHead icon="🚚" title={tr('Delivery & coupon')} sub={tr('Delivery fees, free-delivery limit, coupon code and delivery areas')} />
         <div className="a-fields">
           <F k="outsideFee" type="number" prefix="৳" label={tr('Delivery fee: outside Dhaka')} /><F k="expressFee" type="number" prefix="৳" label={tr('Express delivery fee')} /><F k="freeOver" type="number" prefix="৳" label={tr('Free delivery over (Dhaka orders, 0 = off)')} />
           <F k="coupon" prefix="🏷️" label={tr('Coupon code')} style={{ textTransform: 'uppercase' }} /><F k="couponPct" type="number" suffix="%" label={tr('Coupon discount')} />
         </div>
         <DeliveryRules s={s} setS={setS} errors={delErrs} />
+      </div>
+      </div>
+      <div className="st-pane" hidden={tab !== 'pay'}>
+      <div className="a-card st-sec" id="st-pay" style={{ '--h': 150 }}>
+        <SecHead icon="💳" title={tr('Payment methods')} sub={tr('Which ways customers can pay at checkout')} />
         <PaymentMethods payments={s.payments} onToggle={setPay} />
       </div>
+      </div>
+      <div className="st-pane" hidden={tab !== 'contact'}>
       <div className="a-card st-sec" id="st-contact" style={{ '--h': 200 }}>
         <SecHead icon="📞" title={tr('Store contact')} sub={tr('Shown in the header, footer, contact page and on invoices')} />
         <div className="a-fields"><F k="phone" prefix="☎" label={tr('Phone')} /><F k="whatsapp" prefix="💬" label={tr('WhatsApp number')} /><F k="landline" prefix="☏" label={tr('Landline (TNT)')} placeholder="+8802-58317706-07" maxLength={80} /><F k="email" prefix="✉" label={tr('Email')} /><F k="address" prefix="📍" label={tr('Address')} /></div>
@@ -113,6 +132,7 @@ export function Settings() {
       <div className="a-card st-sec" id="st-svc" style={{ '--h': 15, gap: 8 }}>
         <SecHead icon="🛠️" title={tr('Servicing price list')} sub={tr('Regular price and the current offer price for each service')} />
         <ServicePrices prices={s.svcPrices} onChange={setSvc} />
+      </div>
       </div>
       <div className="a-save"><span>{err ? <b style={{ color: '#ffb4ab' }}>{err}</b> : msg ? tr(msg) : tr('Changes apply to the storefront as soon as you save.')}</span><button className="a-btn" disabled={saving} style={{ background: 'oklch(0.82 0.13 85)', color: '#16181d', fontWeight: 800 }}>{tr('Save all settings')}</button></div>
     </form>

@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import { Suspense, useState } from 'react';
 import { PageLoader } from '../components/PageLoader.jsx';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import './admin.css';
@@ -16,6 +16,7 @@ import { useAdminSession } from './app/useAdminSession.js';
 import { LangProvider, useT, useLang } from './i18n/lang.jsx';
 import './i18n/dict/index.js';
 import './i18n/lang.css';
+import './styles/admin-phone-compact.css';
 
 // the sign-in screen is shared with the Email Center and the Delivery Hub, which import it from here
 export { Login };
@@ -33,6 +34,7 @@ function AdminShell() {
   const { pathname } = useLocation();
   const pageKey = pathname.split('/')[2] || '';
   const menu = useAdminMenu(pageKey);
+  const [reload, setReload] = useState(0); // bumped when the open page's menu item is clicked again: the page starts over and loads fresh data
 
   if (!ready) return <PageLoader label={tr('Checking your sign-in…')} />;
   if (!staff) return <Login onDone={s => { setStaff(s); }} />;
@@ -43,7 +45,7 @@ function AdminShell() {
   const mq = menu.menuQ.trim().toLowerCase();
   const shown = mq ? groups.map(([g, items]) => [g, items.filter(i => (i[1] + ' ' + g + ' ' + tr(i[1]) + ' ' + tr(g)).toLowerCase().includes(mq))]).filter(([, i]) => i.length) : groups;
   const page = pageKey || home;
-  const go = k => nav('/admin/' + k);
+  const go = k => { if (k === page) { setReload(n => n + 1); window.scrollTo({ top: 0 }); } else nav('/admin/' + k); };
   const allowed = groups.flatMap(([, i]) => i.map(x => x[0]));
   if (pathname === '/admin' || pathname === '/admin/') return <Navigate to={'/admin/' + home} replace />;
 
@@ -54,7 +56,7 @@ function AdminShell() {
         <DialogHost />
         <main className="adm-main">
           <TopBar staff={staff} groups={groups} page={page} title={allowed.includes(page) ? tr(TITLES[page] || 'Admin') : tr('No access')} go={go} logout={logout} />
-          <div className="adm-body" key={page}>
+          <div className="adm-body" key={page + ":" + reload}>
             {!allowed.includes(page) ? <div className="a-msg err">{tr('Your role cannot open this page.')}</div> : (
               <Suspense fallback={<PageLoader inline label={tr('Loading the page…')} />}>
                 <AdminRoutes staff={staff} cats={cats} loadCats={loadCats} go={go} home={home} />

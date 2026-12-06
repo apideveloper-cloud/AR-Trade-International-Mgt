@@ -2,7 +2,7 @@
 .sinl-min804.sinl-min804.sinl-min804 { min-width: 804px; }
 .sinl-min904.sinl-min904.sinl-min904 { min-width: 904px; }
 .sinl-ordcols.sinl-ordcols.sinl-ordcols { grid-template-columns: 44px 100px minmax(160px,1fr) 120px 140px 120px 110px; }
-.sinl-cucols.sinl-cucols.sinl-cucols { grid-template-columns: 44px minmax(180px,1fr) 140px 70px 110px 110px 84px; }
+.sinl-cucols.sinl-cucols.sinl-cucols { grid-template-columns: 44px minmax(150px,1fr) minmax(210px,1.2fr) 70px 110px 110px 84px; }
 .sinl-right.sinl-right.sinl-right { text-align: right; }
 .sinl-stack.sinl-stack.sinl-stack { display: flex; flex-direction: column; }
 .sinl-name.sinl-name.sinl-name { font-weight: 600; }
@@ -25,3 +25,6 @@
 .sinl-cancelbtn.sinl-cancelbtn.sinl-cancelbtn { background: #b3261e; color: #fff; }
 .sinl-del.sinl-del.sinl-del { align-self: flex-start; border: 0; background: transparent; color: oklch(0.5 0.2 350); font-size: 13px; font-weight: 700; text-decoration: underline; }
 .sinl-warranty.sinl-warranty.sinl-warranty { display: block; color: #6b7388; }
+
+.sinl-contact a { overflow-wrap: anywhere; min-width: 0; }
+.sinl-contact a:hover { text-decoration: underline; }

@@ -1,0 +1,10 @@
+/* Settings page: one tab per group of settings instead of one very long page */
+.st-pane { display: contents; }
+.st-pane[hidden] { display: none; }
+.st-pane { display: flex; flex-direction: column; gap: 16px; }
+.st-tabs { position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; flex-wrap: wrap; padding: 6px; border-radius: 14px; background: oklch(0.97 0.01 250 / .94); backdrop-filter: blur(6px); box-shadow: 0 1px 0 rgba(0, 0, 0, .06), 0 6px 18px -12px rgba(0, 0, 0, .3); }
+.st-tabs button { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 8px 14px; border: 0; border-radius: 10px; background: transparent; color: oklch(0.38 0.03 250); font-size: 13px; font-weight: 700; cursor: pointer; }
+.st-tabs button i { font-style: normal; font-size: 15px; }
+.st-tabs button:hover { background: oklch(0.93 0.02 250); }
+.st-tabs button.on { background: #fff; color: #0b1631; box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
+@media (max-width: 640px) { .st-tabs { flex-wrap: nowrap; overflow-x: auto; } .st-tabs button { flex: 0 0 auto; } }

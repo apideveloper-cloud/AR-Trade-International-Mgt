@@ -53,7 +53,7 @@ export function AdminSidebar({ shown, menu, page, go }) {
                 </button>
                 <div className="nav-items-wrap">
                   <div className="nav-items" id={id} role="group" aria-labelledby={id + '-h'}>
-                    {items.map(([k, label, ic]) => <Link key={k} to={'/admin/' + k} onClick={() => setMenuOpen(false)} className={page === k ? 'on' : ''} aria-current={page === k ? 'page' : undefined}><span className="ic"><NavIcon k={k} fallback={ic} /></span><span className="tx">{tr(label)}</span></Link>)}
+                    {items.map(([k, label, ic]) => <Link key={k} to={'/admin/' + k} onClick={e => { setMenuOpen(false); if (k === page) { e.preventDefault(); go(k); } }} className={page === k ? 'on' : ''} aria-current={page === k ? 'page' : undefined}><span className="ic"><NavIcon k={k} fallback={ic} /></span><span className="tx">{tr(label)}</span></Link>)}
                   </div>
                 </div>
               </div>
