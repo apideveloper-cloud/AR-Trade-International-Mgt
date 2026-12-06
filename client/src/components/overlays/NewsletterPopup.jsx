@@ -5,6 +5,7 @@ import { useStore } from '../../store.jsx';
 import PopupShell from './PopupShell.jsx';
 import usePopupSlot from './usePopupSlot.js';
 import usePhone, { isPhone } from './usePhone.js';
+import { nlContent } from '../../nlContent.js';
 import './overlays.css';
 
 /** Newsletter popup: after a delay and on exit intent (once per session), then the double opt-in demo mail. */
@@ -13,6 +14,7 @@ export default function NewsletterPopup() {
   const [mode, setMode] = useState(null);
   const [err, setErr] = useState('');
   const phone = usePhone();
+  const c = nlContent(site);
   const pp = content.popup || { on: true, delay: 30, exit: true };
   const pmode = site.popupMode || 'one';
   const delay = Number(site.nlDelay ?? pp.delay ?? 30);
@@ -54,7 +56,7 @@ export default function NewsletterPopup() {
     return (
       <PopupShell sheet panelClass="pxpop-nl" label="Newsletter sign-up">
         <button type="button" className="pxpop-x" onClick={close} title="Close" aria-label="Close sign-up">×</button>
-        <b className="pxpop-title">Get 10% off your first order</b>
+        <b className="pxpop-title">{c.phoneTitle}</b>
         <form onSubmit={submit} noValidate className="pxpop-form">
           <div className="pxpop-row">
             <input name="email" type="email" autoComplete="email" placeholder="Your email" aria-label="Email address" onChange={() => setErr('')} className={'pxpop-input' + (err ? ' is-err' : '')} />
@@ -75,23 +77,23 @@ export default function NewsletterPopup() {
       <div className="l">
         <img className="ov-nl-logo" src="/ar-icon-round.png" alt="AR Trade" />
         <div className="ov-nl-offer">
-          <span className="ov-nl-kicker">Welcome offer</span>
-          <span className="ov-nl-big">10%<span className="ov-nl-big-off"> off</span></span>
-          <span className="ov-nl-sub">your first order of toner, ink &amp; printers.</span>
+          <span className="ov-nl-kicker">{c.kicker}</span>
+          <span className="ov-nl-big">{c.big}{c.bigSmall && <span className="ov-nl-big-off"> {c.bigSmall}</span>}</span>
+          <span className="ov-nl-sub">{c.sub}</span>
         </div>
-        <span className="ov-nl-note">Code unlocks after you confirm your email.</span>
+        <span className="ov-nl-note">{c.note}</span>
       </div>
       <form className="r" onSubmit={submit} noValidate>
-        <h3>{mode === 'exit' ? 'Wait — before you go.' : 'Join the AR Trade list.'}</h3>
-        <span className="ov-nl-text">Get 10% off your first order, plus Friday deals and refill reminders. One or two emails a week, at most.</span>
+        <h3>{mode === 'exit' ? c.titleExit : c.titleTimed}</h3>
+        <span className="ov-nl-text">{c.text}</span>
         <input name="email" type="email" placeholder="you@company.com" aria-label="Email address" onChange={() => setErr('')} className={'ov-nl-input' + (err ? ' is-err' : '')} />
         <label className="ov-nl-agree">
           <input type="checkbox" name="agree" onChange={() => setErr('')} className="ov-nl-check" />
           <span>I agree to receive marketing emails from AR Trade International. I can unsubscribe anytime. See our <Link to="/policy/privacy" onClick={close} className="ov-nl-policy">privacy policy</Link>.</span>
         </label>
         {err && <div className="form-err ov-nl-err" role="alert">⚠ {err}</div>}
-        <button className="btn btn-grad btn-pill ov-nl-send">Send my 10% code</button>
-        <button type="button" onClick={close} className="ov-nl-later">No thanks, I'll pay full price</button>
+        <button className="btn btn-grad btn-pill ov-nl-send">{c.button}</button>
+        <button type="button" onClick={close} className="ov-nl-later">{c.later}</button>
       </form>
     </PopupShell>
   );

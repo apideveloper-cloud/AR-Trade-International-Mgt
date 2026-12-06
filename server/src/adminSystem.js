@@ -5,6 +5,7 @@ import { fail, parseJson, wrap } from './util.js';
 import { runBackup, status as backupStatus, fileOf as backupFile, deleteBackup, setDeleteCode, setDir as setBackupDir } from './backup.js';
 import { mergeDelivery, validateDelivery } from './delivery.js';
 import { promoPopupFields } from './promoPopup.js';
+import { newsletterPopupFields } from './nlPopup.js';
 import { matrix, saveRole, DEFAULTS, MASTER, MASTER_ONLY, ROLE_NAMES } from './permissions.js';
 
 export function mountSystemRoutes(router, guard) {
@@ -55,6 +56,8 @@ export function mountSystemRoutes(router, guard) {
       couponPct: 'couponPct' in b ? Math.min(90, num(b.couponPct)) : cur.couponPct,
       phone: b.phone ?? cur.phone, whatsapp: b.whatsapp ?? cur.whatsapp,
       landline: 'landline' in b ? String(b.landline ?? '').trim().slice(0, 80) : cur.landline, // office landline shown on product pages; empty hides it
+      pdNoteEn: 'pdNoteEn' in b ? String(b.pdNoteEn ?? '').replace(/\s+/g, ' ').trim().slice(0, 200) : (cur.pdNoteEn ?? ''), // the line under the price on product pages; empty = the built-in line
+      pdNoteBn: 'pdNoteBn' in b ? String(b.pdNoteBn ?? '').replace(/\s+/g, ' ').trim().slice(0, 200) : (cur.pdNoteBn ?? ''),
       email: b.email ?? cur.email, address: b.address ?? cur.address,
       delivery: 'delivery' in b ? validateDelivery(b.delivery) : cur.delivery,
       payments: b.payments ?? cur.payments, svcPrices: b.svcPrices ?? cur.svcPrices,
@@ -67,7 +70,9 @@ export function mountSystemRoutes(router, guard) {
       nlDelay: 'nlDelay' in b ? Math.min(600, Math.max(1, num(b.nlDelay))) : (cur.nlDelay ?? 30),
       nlExit: 'nlExit' in b ? !!b.nlExit : (cur.nlExit ?? true),
       // the sale popup's own texts, dates, products and button (empty = the built-in wording and the biggest discounts)
-      ...promoPopupFields(b, cur)
+      ...promoPopupFields(b, cur),
+      // the newsletter popup's wording (empty = the built-in wording)
+      ...newsletterPopupFields(b, cur)
     };
     await pool.query('UPDATE settings SET v = ? WHERE k = "site"', [JSON.stringify(next)]);
     res.json({ ...next, delivery: mergeDelivery(next.delivery) });

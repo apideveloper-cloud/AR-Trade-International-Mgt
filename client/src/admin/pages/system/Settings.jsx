@@ -10,11 +10,12 @@ import { DeliveryRules } from './settings/DeliveryRules.jsx';
 import { PaymentMethods } from './settings/PaymentMethods.jsx';
 import { PromoViewer, PvSample } from './settings/PromoPreview.jsx';
 import { SalePopup } from './settings/SalePopup.jsx';
+import { NewsletterPopup } from './settings/NewsletterPopup.jsx';
 import { ServicePrices } from './settings/ServicePrices.jsx';
 import { ActiveToggle, F, SecHead, SettingsCtx } from './settings/parts.jsx';
 import { jump } from '../../hooks/scrollToId.js';
 
-const NAV = [['st-store', 'Storefront'], ['st-home', 'Home rows'], ['st-popups', 'Popups'], ['st-checkout', 'Checkout & payments'], ['st-contact', 'Contact'], ['st-svc', 'Servicing prices']];
+const NAV = [['st-store', 'Storefront'], ['st-pnote', 'Product page note'], ['st-home', 'Home rows'], ['st-popups', 'Popups'], ['st-checkout', 'Checkout & payments'], ['st-contact', 'Contact'], ['st-svc', 'Servicing prices']];
 const HINT = { fontSize: 12, color: '#6b7080' };
 
 /** Store settings page: storefront text, popups, checkout and delivery, payments, contact and servicing prices; one Save for all. */
@@ -64,6 +65,15 @@ export function Settings() {
           <div className="a-fields"><F k="offerTitle" label={tr('Headline')} /><F k="offerSub" label={tr('Subtext')} /></div>
         </section>
       </div>
+      <div className="a-card st-sec" id="st-pnote" style={{ '--h': 200 }}>
+        <SecHead icon="📝" title={tr('Product page note')} sub={tr('The small line under the price on every product page')} />
+        <div className="a-fields">
+          <label className="a-lbl">{tr('Note in English')}<textarea className="a-input" rows={2} maxLength={200} value={s.pdNoteEn || ''} onChange={set('pdNoteEn')} placeholder="Prices include VAT · Free delivery within 2 km of our Santinagar office · Warranty available" /></label>
+          <label className="a-lbl">{tr('Note in Bangla')}<textarea className="a-input" rows={2} maxLength={200} value={s.pdNoteBn || ''} onChange={set('pdNoteBn')} placeholder="দাম ভ্যাটসহ · শান্তিনগর অফিস থেকে ২ কিমির মধ্যে ফ্রি ডেলিভারি · ওয়ারেন্টি আছে" /></label>
+        </div>
+        <div className="pv-frame"><p style={{ margin: 0, fontSize: 12.5, color: '#5d6679' }}>{s.pdNoteEn || tr('Built-in line: Prices include VAT · Free delivery within the free-delivery distance · Warranty (from each product)')}</p></div>
+        <span style={HINT}>{tr('Empty = the built-in line, which also shows the warranty of each product. A note you type replaces it on every product that has a price. Bangla visitors see the Bangla note, or the English one when that is empty.')}</span>
+      </div>
       <div className="a-card st-sec" id="st-home" style={{ '--h': 160 }}>
         <SecHead icon="🛍️" title={tr('Home page · category product rows')} sub={tr('Best products of each category, scrolling round and round')}><ActiveToggle label="" on={s.homeRails !== false} onChange={setFlag('homeRails')} /></SecHead>
         <div className="a-fields"><label className="a-lbl">{tr('Products per category row (1–20)')}<input className="a-input" type="number" min="1" max="20" value={s.homeRailLimit ?? 20} onChange={set('homeRailLimit')} /></label></div>
@@ -85,6 +95,7 @@ export function Settings() {
         <ActiveToggle label={tr('Newsletter popup also when the visitor is about to leave')} on={s.nlExit !== false} onChange={setFlag('nlExit')} />
         <span style={HINT}>{tr('Each popup shows at most once per visit. A popup never opens while another is open.')}</span>
         <SalePopup s={s} setS={setS} />
+        <NewsletterPopup s={s} setS={setS} />
       </div>
       <div className="a-card st-sec" id="st-checkout" style={{ '--h': 85 }}>
         <SecHead icon="🚚" title={tr('Checkout & delivery')} sub={tr('Delivery fees, free-delivery limit, coupon code and payment methods')} />

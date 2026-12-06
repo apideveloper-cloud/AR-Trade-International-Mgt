@@ -4,6 +4,7 @@ import { productPath } from '../../slug.js';
 import { fmt } from '../../api.js';
 import { Stars } from '../../components/Reviews.jsx';
 import { useLang } from '../../storeLang.jsx';
+import { useStore } from '../../store.jsx';
 import { genuineClaim, overviewRows, partNumber, specLabel, stockText } from './productHelpers.js';
 import './product-extra.css';
 import './product-info.css';
@@ -34,6 +35,8 @@ function PartNo({ value }) {
  *  The page also passes `full` (the detail record, may be null); not needed here because `rows` already holds its specs. */
 export default function ProductSummary({ p, cat, prev, next, rv, off, stock, rows, dlv, warranty }) {
   const { lang, t } = useLang();
+  const { site } = useStore();
+  const custom = String(site?.[lang === 'bn' ? 'pdNoteBn' : 'pdNoteEn'] ?? '').trim() || String(site?.pdNoteEn ?? '').trim(); // set in Settings → Product page note
   const claim = genuineClaim(p.name) ? [t('Genuine product', 'আসল পণ্য'), warranty && t('official warranty', 'অফিসিয়াল ওয়ারেন্টি')].filter(Boolean).join(', ') : warranty ? t('Warranty available', 'ওয়ারেন্টি আছে') : '';
   const overview = overviewRows(p, rows);
   const part = partNumber(p, rows);
@@ -55,7 +58,7 @@ export default function ProductSummary({ p, cat, prev, next, rv, off, stock, row
         {off > 0 && <div className="pd-pr regular"><small>{t('Regular price', 'নিয়মিত দাম')}</small><s>{fmt(p.old)}</s></div>}
         {off > 0 && <span className="pd-save">{t('You save', 'সাশ্রয়')} {fmt(p.old - p.price)} ({off}%)</span>}
       </div>
-      <p className="pd-pnote">{vat} · {t(`Free delivery within ${dlv.freeKm} km of our Santinagar office`, `শান্তিনগর অফিস থেকে ${dlv.freeKm} কিমির মধ্যে ফ্রি ডেলিভারি`)}{claim ? ' · ' + claim : ''}</p>
+      <p className="pd-pnote">{custom && p.price ? custom : <>{vat} · {t(`Free delivery within ${dlv.freeKm} km of our Santinagar office`, `শান্তিনগর অফিস থেকে ${dlv.freeKm} কিমির মধ্যে ফ্রি ডেলিভারি`)}{claim ? ' · ' + claim : ''}</>}</p>
       <p className="pd-stock" style={{ color: stock.tone }}>● {stockText(p, stock, lang)}</p>
 
       {overview.length > 0 && (

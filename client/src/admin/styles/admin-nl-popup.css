@@ -1,0 +1,36 @@
+/* Settings → Popups → Newsletter popup: wording on the left, a small likeness of the storefront popup on the right */
+.npop-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 440px); gap: 16px; align-items: start; }
+.npop-form { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.npop-hint { font-size: 12px; color: #6b7080; line-height: 1.5; }
+.npop-side { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.npop-tabs { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: oklch(0.95 0.01 250); align-self: flex-start; }
+.npop-tabs button { border: 0; background: none; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; color: oklch(0.4 0.03 250); cursor: pointer; min-height: 32px; }
+.npop-tabs button.on { background: #fff; color: #0b1631; box-shadow: 0 1px 3px rgba(0, 0, 0, .15); }
+
+.npop-pv { display: grid; grid-template-columns: 42% 58%; border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 14px 30px -14px rgba(0, 0, 0, .5); border: 1px solid #e1e7f0; min-width: 0; }
+.npop-l { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; padding: 16px 14px; min-width: 0; color: #fff; background: radial-gradient(120% 90% at 0% 0%, oklch(0.5 0.16 250) 0%, #0b1631 70%); }
+.npop-logo { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #fff; color: oklch(0.45 0.15 250); font-size: 9px; font-weight: 900; }
+.npop-offer { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.npop-offer em { font-style: normal; font-size: 8.5px; letter-spacing: .14em; text-transform: uppercase; color: oklch(0.82 0.1 230); overflow-wrap: anywhere; }
+.npop-big { font-size: 34px; line-height: .95; font-weight: 800; letter-spacing: -.04em; overflow-wrap: anywhere; }
+.npop-big small { font-size: 13px; letter-spacing: 0; }
+.npop-offer span { font-size: 10px; color: #c9d4ea; line-height: 1.35; overflow-wrap: anywhere; }
+.npop-l > small { font-size: 8.5px; color: #8fa0c2; line-height: 1.35; overflow-wrap: anywhere; }
+
+.npop-r { display: flex; flex-direction: column; gap: 7px; padding: 16px 14px; min-width: 0; }
+.npop-r h4 { margin: 0; font-size: 16px; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; color: #0b1631; overflow-wrap: anywhere; }
+.npop-r p { margin: 0; font-size: 9.5px; line-height: 1.5; color: #56607a; overflow-wrap: anywhere; }
+.npop-in { padding: 8px 10px; border: 1.5px solid #cfdcef; border-radius: 9px; font-size: 10px; color: #8a93a8; }
+.npop-agree { display: flex; gap: 6px; align-items: center; font-size: 8.5px; color: #3a3f4b; }
+.npop-agree i { flex: 0 0 auto; width: 10px; height: 10px; border: 1.5px solid #8a93a8; border-radius: 2px; }
+.npop-btn { padding: 8px; border-radius: 999px; text-align: center; font-size: 10.5px; font-weight: 800; color: #fff; background: linear-gradient(90deg, oklch(0.6 0.15 235), oklch(0.5 0.16 258)); overflow-wrap: anywhere; }
+.npop-r u { text-align: center; font-size: 9px; color: #646a78; overflow-wrap: anywhere; }
+
+.npop-phone { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 16px 16px 0 0; background: #fff; border: 1px solid #e1e7f0; box-shadow: 0 -8px 22px -12px rgba(0, 0, 0, .4); }
+.npop-phone b { font-size: 14px; color: #0b1631; overflow-wrap: anywhere; }
+.npop-phone-row { display: flex; gap: 6px; }
+.npop-phone-row span { flex: 1; padding: 8px 10px; border: 1.5px solid #cfdcef; border-radius: 9px; font-size: 11px; color: #8a93a8; }
+.npop-phone-row i { font-style: normal; padding: 8px 12px; border-radius: 9px; font-size: 11px; font-weight: 800; color: #fff; background: oklch(0.5 0.16 258); }
+.npop-phone small { font-size: 10px; color: #56607a; }
+
+@media (max-width: 1000px) { .npop-grid { grid-template-columns: minmax(0, 1fr); } .npop-side { position: static; } }
